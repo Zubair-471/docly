@@ -594,7 +594,7 @@ export function WatermarkQrTool() {
                         new Blob([qrOutputs.svgMarkup], {
                           type: "image/svg+xml;charset=utf-8",
                         }),
-                        "qr-code-formcalc.svg",
+                        "qr-code-fixmydocs.svg",
                       )
                     }
                     className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"

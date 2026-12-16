@@ -12,10 +12,10 @@ export function Footer() {
           <div>
             <div className="flex items-center gap-2">
               <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-primary)] text-xs font-bold text-white">
-                FC
+                FD
               </span>
               <span className="text-sm font-bold text-[var(--text-primary)]">
-                FormCalc
+                FixMyDocs
               </span>
             </div>
             <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -68,7 +68,7 @@ export function Footer() {
             <ul className="mt-2.5 space-y-1.5 text-xs text-[var(--text-secondary)]">
               <li>
                 <Link href="/about" className="hover:text-[var(--text-primary)]">
-                  About FormCalc
+                  About FixMyDocs
                 </Link>
               </li>
               <li>

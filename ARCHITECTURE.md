@@ -1,8 +1,8 @@
-# FormCalc – System Architecture
+# FixMyDocs – System Architecture
 
 ## 1. Architectural Overview
 
-FormCalc is a **100% static-exportable (`output: "export"`), client-side Next.js App Router portal**. Every route prerenders to static HTML/CSS/JS in `out/`, ensuring instant TTFB, high Core Web Vitals for Google SEO, and \$0 hosting cost.
+FixMyDocs is a **100% static-exportable (`output: "export"`), client-side Next.js App Router portal**. Every route prerenders to static HTML/CSS/JS in `out/`, ensuring instant TTFB, high Core Web Vitals for Google SEO, and \$0 hosting cost.
 
 ```text
 src/

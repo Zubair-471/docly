@@ -176,7 +176,7 @@ export async function imagesToPdf(
   const blob = new Blob([new Uint8Array(saved)], { type: "application/pdf" });
   return {
     blob,
-    filename: "images-formcalc.pdf",
+    filename: "images-fixmydocs.pdf",
     pageCount: pdfDoc.getPageCount(),
     outputBytes: blob.size,
   };
@@ -226,7 +226,7 @@ export async function mergePdfs(
   const blob = new Blob([new Uint8Array(saved)], { type: "application/pdf" });
   return {
     blob,
-    filename: "merged-formcalc.pdf",
+    filename: "merged-fixmydocs.pdf",
     pageCount: merged.getPageCount(),
     outputBytes: blob.size,
   };
@@ -258,7 +258,7 @@ export async function extractPdfPages(
     blob,
     filename: sanitizeDownloadFilename(file.name, "document", "pdf").replace(
       /\.pdf$/i,
-      "-pages-formcalc.pdf",
+      "-pages-fixmydocs.pdf",
     ),
     pageCount: outDoc.getPageCount(),
     outputBytes: blob.size,

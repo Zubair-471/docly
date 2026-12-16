@@ -1,6 +1,6 @@
-# FormCalc – Project Plan
+# FixMyDocs – Project Plan
 
-> **FormCalc** is a privacy-first, AdSense-ready multi-tool portal combining **Form Photo & PDF Tools** with **Pakistan & Global Finance Calculators**—running 100% locally in the browser with zero server uploads and zero hosting cost.
+> **FixMyDocs** is a privacy-first, AdSense-ready multi-tool portal combining **PDF, Word & Form Photo Tools** with **Pakistan & Global Finance Calculators**—running 100% locally in the browser with zero server uploads and zero hosting cost.
 
 ## 1. Product Vision & Monetization Principles
 

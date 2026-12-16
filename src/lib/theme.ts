@@ -1,6 +1,6 @@
 import type { ResolvedTheme, ThemeMode } from "@/lib/tools-registry";
 
-export const THEME_STORAGE_KEY = "formcalc-theme";
+export const THEME_STORAGE_KEY = "fixmydocs-theme";
 
 export function isThemeMode(value: unknown): value is ThemeMode {
   return value === "light" || value === "dark" || value === "system";

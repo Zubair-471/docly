@@ -116,7 +116,7 @@ export async function generateQrOutputs(input: QrCardInput): Promise<{
 
   ctx.fillStyle = "#0d6e63";
   ctx.font = "600 24px system-ui, -apple-system, sans-serif";
-  ctx.fillText("Generated locally with FormCalc", poster.width / 2, 1610);
+  ctx.fillText("Generated locally with FixMyDocs", poster.width / 2, 1610);
 
   const posterBlob = await canvasToBlob(poster, "image/png");
   return {
@@ -124,7 +124,7 @@ export async function generateQrOutputs(input: QrCardInput): Promise<{
     svgMarkup,
     pngBlob,
     posterBlob,
-    pngFilename: sanitizeDownloadFilename("qr-code-formcalc", "qr-code", "png"),
+    pngFilename: sanitizeDownloadFilename("qr-code-fixmydocs", "qr-code", "png"),
     posterFilename: sanitizeDownloadFilename(
       `${title}-qr-poster`,
       "qr-poster",

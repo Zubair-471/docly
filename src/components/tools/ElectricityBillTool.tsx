@@ -44,7 +44,7 @@ export function ElectricityBillTool() {
   const taxesShare = Math.max(0, 100 - baseShare - fcaFixedShare);
 
   const billSummaryText = [
-    "FormCalc Pakistan Electricity Bill Estimate",
+    "FixMyDocs Pakistan Electricity Bill Estimate",
     `Units: ${units} kWh (${bill.category})`,
     `Base Energy: ${formatPKR(bill.baseEnergyCost)} | FCA: ${formatPKR(bill.fcaTotal)}`,
     `Fixed + TV Fee: ${formatPKR(bill.fixedCharges + bill.tvFee)} | Duty: ${formatPKR(bill.electricityDuty)} | GST: ${formatPKR(bill.gstAmount)}`,

@@ -30,7 +30,7 @@ export function TaxCalculatorTool() {
   const salariedTaxPct = Math.max(0, 100 - salariedNetPct);
 
   const salariedSummaryText = [
-    "FormCalc Pakistan Salary Tax Summary (FY 2025-26 Reference)",
+    "FixMyDocs Pakistan Salary Tax Summary (FY 2025-26 Reference)",
     `Monthly Gross: ${formatPKR(salaried.monthlyGross)}`,
     `Monthly Tax: ${formatPKR(salaried.monthlyTax)} (${salaried.effectiveRatePercent}%)`,
     `Monthly Take-Home: ${formatPKR(salaried.monthlyNet)}`,
@@ -38,7 +38,7 @@ export function TaxCalculatorTool() {
   ].join("\n");
 
   const freelancerSummaryText = [
-    "FormCalc Pakistan IT / Freelancer Export Tax Summary",
+    "FixMyDocs Pakistan IT / Freelancer Export Tax Summary",
     `Monthly Export Earnings: USD ${monthlyUsd.toLocaleString()} @ PKR ${usdRate}`,
     `Gross PKR: ${formatPKR(freelancer.monthlyGrossPkr)}`,
     `PSEB (0.25%) Tax: ${formatPKR(freelancer.psebMonthlyTaxPkr)} | Take-Home: ${formatPKR(freelancer.psebMonthlyNetPkr)}`,

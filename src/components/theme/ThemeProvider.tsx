@@ -25,7 +25,7 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
-const THEME_CHANGE_EVENT = "formcalc-theme-change";
+const THEME_CHANGE_EVENT = "fixmydocs-theme-change";
 
 function subscribeThemeMode(cb: () => void): () => void {
   if (typeof window === "undefined") {

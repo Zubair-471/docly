@@ -15,11 +15,11 @@ export interface ToolDefinition {
 }
 
 export const SITE_CONFIG = {
-  name: "FormCalc",
-  tagline: "Form Photo, PDF & Pakistan Finance Tools",
-  url: "https://formcalc.example",
+  name: "FixMyDocs",
+  tagline: "Free Online PDF, Word, Photo & Finance Tools",
+  url: "https://fixmydocs.example",
   description:
-    "Free 100% browser-local Passport/CNIC Photo Maker, Exact-KB Image Compressor, PDF Merger/Splitter, and Pakistan FBR Tax, Electricity Bill, Zakat & EMI Calculators.",
+    "Free 100% browser-local PDF Editor, PDF to Word & JPG Converter, PDF Compressor, CNIC/Passport Photo Maker, Exact-KB Image Resizer, and Pakistan FBR Tax, Electricity Bill, Zakat & EMI Calculators.",
 } as const;
 
 export const TOOLS_REGISTRY: readonly ToolDefinition[] = [

@@ -25,10 +25,10 @@ export function Header() {
           className="flex shrink-0 items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] text-sm font-bold tracking-tight text-white">
-            FC
+            FD
           </span>
           <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-            FormCalc
+            FixMyDocs
           </span>
         </Link>
 

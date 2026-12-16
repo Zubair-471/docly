@@ -1,6 +1,6 @@
-# FormCalc — Online Form Photo, PDF & Pakistan Finance Tools
+# FixMyDocs — Online PDF, Word, Photo & Finance Tools
 
-**FormCalc** is a 100% browser-local, AdSense-ready multi-tool utility portal combining **Form Photo & PDF Tools** with **Pakistan & Global Finance Calculators** on static Next.js hosting (`output: "export"`).
+**FixMyDocs** is a 100% browser-local, AdSense-ready multi-tool utility portal combining **PDF, Word & Form Photo Tools** with **Pakistan & Global Finance Calculators** on static Next.js hosting (`output: "export"`).
 
 ## Included Tools
 
