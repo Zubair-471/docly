@@ -1,0 +1,639 @@
+"use client";
+
+import { useState } from "react";
+import {
+  AlertCircle,
+  Download,
+  FileText,
+  Image as ImageIcon,
+  RefreshCw,
+  Upload,
+} from "lucide-react";
+import { formatBytes, triggerBlobDownload } from "@/lib/download";
+import {
+  convertImageFormat,
+  convertPdfToImages,
+  convertPdfToTextOrMarkdown,
+  convertPdfToWordDocx,
+  convertTextToWordDocx,
+  convertWordDocxFile,
+  renderTextToPdfBlob,
+  type ConvertedOutputItem,
+  type ImageTargetFormat,
+  type PdfToWordMode,
+} from "@/lib/media/doc-converter";
+import {
+  validateImageUpload,
+  validatePdfUpload,
+} from "@/lib/media/file-security";
+
+type ConverterTab =
+  | "pdf-to-word"
+  | "pdf-to-images"
+  | "word-to-pdf"
+  | "text-to-docs"
+  | "image-convert";
+
+export function DocumentConverterTool() {
+  const [tab, setTab] = useState<ConverterTab>("pdf-to-word");
+
+  // PDF -> Word / Text / Markdown
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfWordMode, setPdfWordMode] =
+    useState<PdfToWordMode>("editable-text");
+  const [pdfTarget, setPdfTarget] = useState<"docx" | "txt" | "md">("docx");
+
+  // PDF -> Images
+  const [pdfImgFormat, setPdfImgFormat] =
+    useState<"image/jpeg" | "image/png">("image/jpeg");
+  const [pdfImgDpi, setPdfImgDpi] = useState(150);
+
+  // Word (.docx) -> PDF / HTML / TXT
+  const [docxFile, setDocxFile] = useState<File | null>(null);
+  const [wordTarget, setWordTarget] = useState<"pdf" | "html" | "txt">("pdf");
+
+  // Text / Markdown -> PDF / Word
+  const [plainTitle, setPlainTitle] = useState("application-letter");
+  const [plainBody, setPlainBody] = useState("");
+  const [textTarget, setTextTarget] = useState<"pdf" | "docx">("pdf");
+
+  // Image converter
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [imgTarget, setImgTarget] = useState<ImageTargetFormat>("image/jpeg");
+
+  const [outputs, setOutputs] = useState<ConvertedOutputItem[]>([]);
+  const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [isWorking, setIsWorking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const resetOutputs = () => {
+    setOutputs([]);
+    setStatusNote(null);
+    setError(null);
+  };
+
+  const handleSelectPdf = async (file?: File) => {
+    if (!file) return;
+    resetOutputs();
+    const check = await validatePdfUpload(file);
+    if (!check.ok) {
+      setError(check.message);
+      return;
+    }
+    setPdfFile(file);
+  };
+
+  const handleRunPdfToDoc = async () => {
+    if (!pdfFile) return;
+    setIsWorking(true);
+    resetOutputs();
+    try {
+      if (pdfTarget === "docx") {
+        const res = await convertPdfToWordDocx(pdfFile, pdfWordMode);
+        setOutputs([res]);
+        setStatusNote(
+          pdfWordMode === "editable-text" && res.extractedChars === 0
+            ? `Converted ${res.pageCount} pages, but no selectable text was found (likely a scanned PDF). Switch to "Visual Page Images (.docx)" for scanned PDFs.`
+            : `Converted ${res.pageCount} pages into Word (.docx) locally.`,
+        );
+      } else {
+        const res = await convertPdfToTextOrMarkdown(pdfFile, pdfTarget);
+        setOutputs([res]);
+        setStatusNote(
+          `Extracted text from ${res.pageCount} pages (${res.textContent.length.toLocaleString()} characters).`,
+        );
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Conversion failed.");
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  const handleRunPdfToImages = async () => {
+    if (!pdfFile) return;
+    setIsWorking(true);
+    resetOutputs();
+    try {
+      const items = await convertPdfToImages(pdfFile, pdfImgFormat, pdfImgDpi);
+      setOutputs(items);
+      setStatusNote(`Rendered ${items.length} page image(s) at ${pdfImgDpi} DPI.`);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to convert PDF pages.",
+      );
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  const handleRunWordConvert = async () => {
+    if (!docxFile) return;
+    setIsWorking(true);
+    resetOutputs();
+    try {
+      const item = await convertWordDocxFile(docxFile, wordTarget);
+      setOutputs([item]);
+      setStatusNote(
+        `Converted "${docxFile.name}" locally (${item.label}).`,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Word conversion failed.");
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  const handleRunTextConvert = async () => {
+    setIsWorking(true);
+    resetOutputs();
+    try {
+      const item =
+        textTarget === "pdf"
+          ? await renderTextToPdfBlob(plainBody, plainTitle)
+          : await convertTextToWordDocx(plainBody, plainTitle);
+      setOutputs([item]);
+      setStatusNote(`Created ${item.filename} (${formatBytes(item.outputBytes)}).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Text conversion failed.");
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  const handleAddImages = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    resetOutputs();
+    const valid: File[] = [];
+    for (const f of Array.from(files).slice(0, 20)) {
+      const check = await validateImageUpload(f);
+      if (!check.ok) {
+        setError(check.message);
+      } else {
+        valid.push(f);
+      }
+    }
+    if (valid.length > 0) setImageFiles(valid);
+  };
+
+  const handleRunImageConvert = async () => {
+    if (imageFiles.length === 0) return;
+    setIsWorking(true);
+    resetOutputs();
+    try {
+      const converted: ConvertedOutputItem[] = [];
+      for (const f of imageFiles) {
+        converted.push(await convertImageFormat(f, imgTarget));
+      }
+      setOutputs(converted);
+      setStatusNote(`Converted ${converted.length} image(s) locally.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Image conversion failed.");
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div
+        role="tablist"
+        aria-label="Document converter mode"
+        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+      >
+        {(
+          [
+            { id: "pdf-to-word", label: "PDF to Word / Text" },
+            { id: "pdf-to-images", label: "PDF to JPG / PNG" },
+            { id: "word-to-pdf", label: "Word (.docx) to PDF / HTML" },
+            { id: "text-to-docs", label: "Text / Notes to PDF & Word" },
+            { id: "image-convert", label: "JPG ↔ PNG ↔ WebP" },
+          ] satisfies { id: ConverterTab; label: string }[]
+        ).map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => {
+              setTab(t.id);
+              resetOutputs();
+            }}
+            className={`min-h-9 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              tab === t.id
+                ? "bg-[var(--accent-primary)] text-white"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {(tab === "pdf-to-word" || tab === "pdf-to-images") && (
+        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-primary)] sm:inline-flex">
+                <Upload className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  {tab === "pdf-to-word"
+                    ? "Convert PDF to Editable Word (.docx), Text, or Markdown"
+                    : "Export Every PDF Page to JPG or PNG Images"}
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
+                  {pdfFile
+                    ? `${pdfFile.name} (${formatBytes(pdfFile.size)})`
+                    : "Select a PDF document (100% browser-local conversion)."}
+                </p>
+              </div>
+            </div>
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]">
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              {pdfFile ? "Change PDF" : "Select PDF"}
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={(e) => {
+                  void handleSelectPdf(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          {tab === "pdf-to-word" ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <span className="text-xs font-semibold">Output Format</span>
+                <div className="mt-1.5 flex gap-2">
+                  {(
+                    [
+                      { id: "docx", label: "Word (.docx)" },
+                      { id: "txt", label: "Text (.txt)" },
+                      { id: "md", label: "Markdown (.md)" },
+                    ] as const
+                  ).map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      aria-pressed={pdfTarget === f.id}
+                      onClick={() => setPdfTarget(f.id)}
+                      className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                        pdfTarget === f.id
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {pdfTarget === "docx" && (
+                <div>
+                  <span className="text-xs font-semibold">PDF Type Mode</span>
+                  <div className="mt-1.5 flex gap-2">
+                    <button
+                      type="button"
+                      aria-pressed={pdfWordMode === "editable-text"}
+                      onClick={() => setPdfWordMode("editable-text")}
+                      className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                        pdfWordMode === "editable-text"
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                      }`}
+                    >
+                      Editable Text
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={pdfWordMode === "page-images"}
+                      onClick={() => setPdfWordMode("page-images")}
+                      className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                        pdfWordMode === "page-images"
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                      }`}
+                    >
+                      Scanned Pages
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <span className="text-xs font-semibold">Image Format</span>
+                <div className="mt-1.5 flex gap-2">
+                  {(
+                    [
+                      { id: "image/jpeg", label: "JPG (Smaller)" },
+                      { id: "image/png", label: "PNG (Lossless)" },
+                    ] as const
+                  ).map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      aria-pressed={pdfImgFormat === f.id}
+                      onClick={() => setPdfImgFormat(f.id)}
+                      className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                        pdfImgFormat === f.id
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                      }`}
+                    >
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <label className="block text-xs">
+                <span className="font-semibold">Render Resolution</span>
+                <select
+                  value={pdfImgDpi}
+                  onChange={(e) => setPdfImgDpi(Number(e.target.value))}
+                  className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
+                >
+                  <option value={120}>120 DPI (Fast Web View)</option>
+                  <option value={150}>150 DPI (Standard Clear)</option>
+                  <option value={220}>220 DPI (High Detail Print)</option>
+                </select>
+              </label>
+            </div>
+          )}
+
+          <button
+            type="button"
+            disabled={!pdfFile || isWorking}
+            onClick={() =>
+              void (tab === "pdf-to-word"
+                ? handleRunPdfToDoc()
+                : handleRunPdfToImages())
+            }
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            {isWorking
+              ? "Converting…"
+              : tab === "pdf-to-word"
+                ? `Convert PDF to ${pdfTarget.toUpperCase()}`
+                : "Export PDF Pages as Images"}
+          </button>
+        </section>
+      )}
+
+      {tab === "word-to-pdf" && (
+        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Convert Word (.docx) to PDF, HTML, or Plain Text
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
+                {docxFile
+                  ? `${docxFile.name} (${formatBytes(docxFile.size)})`
+                  : "Pick any .docx resume, application, or assignment file."}
+              </p>
+            </div>
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]">
+              <Upload className="h-4 w-4" aria-hidden="true" />
+              {docxFile ? "Change .docx" : "Select Word (.docx)"}
+              <input
+                type="file"
+                accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                onChange={(e) => {
+                  resetOutputs();
+                  setDocxFile(e.target.files?.[0] ?? null);
+                  e.target.value = "";
+                }}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          <div className="flex max-w-md gap-2">
+            {(
+              [
+                { id: "pdf", label: "Convert to PDF" },
+                { id: "html", label: "Web HTML" },
+                { id: "txt", label: "Plain Text" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={wordTarget === opt.id}
+                onClick={() => setWordTarget(opt.id)}
+                className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                  wordTarget === opt.id
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            disabled={!docxFile || isWorking}
+            onClick={() => void handleRunWordConvert()}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            {isWorking ? "Converting…" : `Export Word as ${wordTarget.toUpperCase()}`}
+          </button>
+        </section>
+      )}
+
+      {tab === "text-to-docs" && (
+        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-xs">
+              <span className="font-semibold">Output File Name</span>
+              <input
+                type="text"
+                value={plainTitle}
+                onChange={(e) => setPlainTitle(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
+              />
+            </label>
+            <div>
+              <span className="text-xs font-semibold">Output Format</span>
+              <div className="mt-1 flex gap-2">
+                <button
+                  type="button"
+                  aria-pressed={textTarget === "pdf"}
+                  onClick={() => setTextTarget("pdf")}
+                  className={`min-h-9 flex-1 rounded-lg border text-xs font-medium ${
+                    textTarget === "pdf"
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                  }`}
+                >
+                  A4 PDF (.pdf)
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={textTarget === "docx"}
+                  onClick={() => setTextTarget("docx")}
+                  className={`min-h-9 flex-1 rounded-lg border text-xs font-medium ${
+                    textTarget === "docx"
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                  }`}
+                >
+                  Word (.docx)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <label className="block text-xs">
+            <span className="font-semibold">
+              Paste Application, Cover Letter, Urdu/English Text, or Notes
+            </span>
+            <textarea
+              rows={7}
+              value={plainBody}
+              onChange={(e) => setPlainBody(e.target.value)}
+              placeholder="Write or paste your letter, notes, or affidavit text here…"
+              className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs leading-relaxed"
+            />
+          </label>
+
+          <button
+            type="button"
+            disabled={!plainBody.trim() || isWorking}
+            onClick={() => void handleRunTextConvert()}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+          >
+            <FileText className="h-4 w-4" aria-hidden="true" />
+            {isWorking
+              ? "Building…"
+              : `Create ${textTarget === "pdf" ? "PDF" : "Word (.docx)"}`}
+          </button>
+        </section>
+      )}
+
+      {tab === "image-convert" && (
+        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Batch Convert Photos (JPG ↔ PNG ↔ WebP)
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {imageFiles.length > 0
+                  ? `${imageFiles.length} image(s) ready to convert`
+                  : "Pick up to 20 images (JPEG, PNG, or WebP) to convert cleanly."}
+              </p>
+            </div>
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]">
+              <ImageIcon className="h-4 w-4" aria-hidden="true" />
+              Select Images
+              <input
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  void handleAddImages(e.target.files);
+                  e.target.value = "";
+                }}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          <div className="flex max-w-md gap-2">
+            {(
+              [
+                { id: "image/jpeg", label: "Convert to JPG" },
+                { id: "image/png", label: "Convert to PNG" },
+                { id: "image/webp", label: "Convert to WebP" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                aria-pressed={imgTarget === opt.id}
+                onClick={() => setImgTarget(opt.id)}
+                className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                  imgTarget === opt.id
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            disabled={imageFiles.length === 0 || isWorking}
+            onClick={() => void handleRunImageConvert()}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            {isWorking
+              ? "Converting…"
+              : `Convert ${imageFiles.length} Image(s)`}
+          </button>
+        </section>
+      )}
+
+      {(statusNote || outputs.length > 0) && (
+        <div className="space-y-3 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)]/25 p-5">
+          {statusNote && (
+            <p className="text-xs font-medium text-[var(--text-primary)]">
+              {statusNote}
+            </p>
+          )}
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {outputs.map((item, idx) => (
+              <div
+                key={`${item.filename}-${idx}`}
+                className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-[var(--text-primary)]">
+                    {item.filename}
+                  </div>
+                  <div className="text-[11px] text-[var(--text-secondary)] tabular-nums">
+                    {item.label} · {formatBytes(item.outputBytes)}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => triggerBlobDownload(item.blob, item.filename)}
+                  className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Save
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

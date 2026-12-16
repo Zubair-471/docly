@@ -1,0 +1,431 @@
+import { canvasToBlob, decodeImageForCanvas } from "./canvas-utils";
+import {
+  MAX_IMAGE_FILE_BYTES,
+  sanitizeDownloadFilename,
+  validateImageUpload,
+  validatePdfUpload,
+} from "./file-security";
+import {
+  closePdfDocument,
+  extractPdfTextLines,
+  openPdfDocument,
+  renderPdfPageToCanvas,
+} from "./pdfjs-client";
+
+export type PdfToWordMode = "editable-text" | "page-images";
+export type ImageTargetFormat = "image/jpeg" | "image/png" | "image/webp";
+
+export interface ConvertedOutputItem {
+  blob: Blob;
+  filename: string;
+  label: string;
+  outputBytes: number;
+}
+
+export async function validateDocxUpload(file: File): Promise<void> {
+  if (file.size <= 0) {
+    throw new Error(`"${file.name}" is empty (0 bytes).`);
+  }
+  if (file.size > MAX_IMAGE_FILE_BYTES) {
+    throw new Error(`"${file.name}" exceeds the 40 MB browser limit.`);
+  }
+  const bytes = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+  const isZip =
+    bytes.length >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    bytes[2] === 0x03 &&
+    bytes[3] === 0x04;
+  if (!isZip || !file.name.toLowerCase().endsWith(".docx")) {
+    throw new Error(`"${file.name}" is not a valid .docx Word document.`);
+  }
+}
+
+export async function convertPdfToWordDocx(
+  file: File,
+  mode: PdfToWordMode,
+): Promise<ConvertedOutputItem & { extractedChars: number; pageCount: number }> {
+  const check = await validatePdfUpload(file);
+  if (!check.ok) throw new Error(check.message);
+
+  const pdfDoc = await openPdfDocument(file);
+  const { Document, ImageRun, Packer, PageBreak, Paragraph, TextRun } =
+    await import("docx");
+
+  let extractedChars = 0;
+  const pageCount = pdfDoc.numPages;
+
+  try {
+    if (mode === "editable-text") {
+      const pages = await extractPdfTextLines(pdfDoc);
+      const children: InstanceType<typeof Paragraph>[] = [];
+
+      pages.forEach((p, idx) => {
+        if (idx > 0) {
+          children.push(new Paragraph({ children: [new PageBreak()] }));
+        }
+        if (p.lines.length === 0) {
+          children.push(
+            new Paragraph({
+              children: [
+                new TextRun({
+                  text: `[Page ${p.pageNumber}: No selectable text found — try Visual Page Images mode for scanned PDFs]`,
+                  italics: true,
+                }),
+              ],
+            }),
+          );
+        } else {
+          for (const line of p.lines) {
+            extractedChars += line.length;
+            children.push(
+              new Paragraph({
+                children: [new TextRun(line)],
+                spacing: { after: 120 },
+              }),
+            );
+          }
+        }
+      });
+
+      const doc = new Document({ sections: [{ children }] });
+      const blob = await Packer.toBlob(doc);
+      const filename = sanitizeDownloadFilename(file.name, "converted", "docx");
+      return {
+        blob,
+        filename,
+        label: "Editable Word (.docx)",
+        outputBytes: blob.size,
+        extractedChars,
+        pageCount,
+      };
+    }
+
+    // Visual page images mode (preserves scanned PDFs & complex tables cleanly)
+    const children: InstanceType<typeof Paragraph>[] = [];
+    for (let p = 1; p <= pageCount; p += 1) {
+      if (p > 1) {
+        children.push(new Paragraph({ children: [new PageBreak()] }));
+      }
+      const canvas = await renderPdfPageToCanvas(pdfDoc, p, 140);
+      try {
+        const pngBlob = await canvasToBlob(canvas, "image/png");
+        const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+        const targetWidthPx = 580;
+        const targetHeightPx = Math.max(
+          100,
+          Math.round((canvas.height / Math.max(1, canvas.width)) * targetWidthPx),
+        );
+        children.push(
+          new Paragraph({
+            children: [
+              new ImageRun({
+                type: "png",
+                data: pngBytes,
+                transformation: {
+                  width: targetWidthPx,
+                  height: targetHeightPx,
+                },
+              }),
+            ],
+          }),
+        );
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+    }
+
+    const doc = new Document({ sections: [{ children }] });
+    const blob = await Packer.toBlob(doc);
+    const filename = sanitizeDownloadFilename(file.name, "converted-visual", "docx");
+    return {
+      blob,
+      filename,
+      label: "Word (.docx) with Visual Pages",
+      outputBytes: blob.size,
+      extractedChars: pageCount,
+      pageCount,
+    };
+  } finally {
+    await closePdfDocument(pdfDoc);
+  }
+}
+
+export async function convertPdfToTextOrMarkdown(
+  file: File,
+  format: "txt" | "md",
+): Promise<ConvertedOutputItem & { textContent: string; pageCount: number }> {
+  const check = await validatePdfUpload(file);
+  if (!check.ok) throw new Error(check.message);
+
+  const pdfDoc = await openPdfDocument(file);
+  try {
+    const pages = await extractPdfTextLines(pdfDoc);
+    const textContent = pages
+      .map((p) =>
+        format === "md"
+          ? `## Page ${p.pageNumber}\n\n${p.lines.join("\n\n")}`
+          : `--- Page ${p.pageNumber} ---\n${p.lines.join("\n")}`,
+      )
+      .join("\n\n");
+
+    const blob = new Blob([textContent], {
+      type: format === "md" ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8",
+    });
+    return {
+      blob,
+      filename: sanitizeDownloadFilename(file.name, "extracted", format),
+      label: format === "md" ? "Markdown (.md)" : "Plain Text (.txt)",
+      outputBytes: blob.size,
+      textContent,
+      pageCount: pdfDoc.numPages,
+    };
+  } finally {
+    await closePdfDocument(pdfDoc);
+  }
+}
+
+export async function convertPdfToImages(
+  file: File,
+  format: "image/jpeg" | "image/png",
+  dpi = 150,
+): Promise<ConvertedOutputItem[]> {
+  const check = await validatePdfUpload(file);
+  if (!check.ok) throw new Error(check.message);
+
+  const pdfDoc = await openPdfDocument(file);
+  const ext = format === "image/png" ? "png" : "jpg";
+  const outputs: ConvertedOutputItem[] = [];
+
+  try {
+    const pageBase = file.name.replace(/\.[^/.]+$/, "");
+    for (let p = 1; p <= pdfDoc.numPages; p += 1) {
+      const canvas = await renderPdfPageToCanvas(pdfDoc, p, dpi);
+      try {
+        const blob = await canvasToBlob(canvas, format, 0.92);
+        outputs.push({
+          blob,
+          filename: sanitizeDownloadFilename(
+            `${pageBase}-page-${p}`,
+            `page-${p}`,
+            ext,
+          ),
+          label: `Page ${p} (${canvas.width} × ${canvas.height} px)`,
+          outputBytes: blob.size,
+        });
+      } finally {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+    }
+    return outputs;
+  } finally {
+    await closePdfDocument(pdfDoc);
+  }
+}
+
+/**
+ * Renders plain/UTF-8 text cleanly onto A4 canvases and packages as a crisp multi-page PDF.
+ * Using canvas rendering guarantees Urdu/Arabic/Unicode punctuation never crashes WinAnsi fonts.
+ */
+export async function renderTextToPdfBlob(
+  text: string,
+  baseFilename = "document",
+): Promise<ConvertedOutputItem & { pageCount: number }> {
+  const cleanText = text.replace(/\r\n/g, "\n").trim();
+  if (!cleanText) {
+    throw new Error("The document contains no readable text to convert.");
+  }
+
+  const PAGE_W = 1240; // ~150 DPI A4
+  const PAGE_H = 1754;
+  const MARGIN = 100;
+  const LINE_H = 38;
+  const MAX_W = PAGE_W - MARGIN * 2;
+
+  const measureCanvas = document.createElement("canvas");
+  const mCtx = measureCanvas.getContext("2d");
+  if (!mCtx) throw new Error("Canvas context unavailable.");
+  mCtx.font = "400 24px system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+  const wrappedLines: string[] = [];
+  for (const rawPara of cleanText.split("\n")) {
+    const trimmed = rawPara.trim();
+    if (!trimmed) {
+      wrappedLines.push("");
+      continue;
+    }
+    const words = trimmed.split(/\s+/);
+    let current = "";
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word;
+      if (mCtx.measureText(candidate).width <= MAX_W) {
+        current = candidate;
+      } else {
+        if (current) wrappedLines.push(current);
+        current = word;
+      }
+    }
+    if (current) wrappedLines.push(current);
+  }
+
+  const linesPerPage = Math.max(10, Math.floor((PAGE_H - MARGIN * 2) / LINE_H));
+  const { PDFDocument } = await import("pdf-lib");
+  const pdfDoc = await PDFDocument.create();
+
+  for (let start = 0; start < wrappedLines.length; start += linesPerPage) {
+    const slice = wrappedLines.slice(start, start + linesPerPage);
+    const pageCanvas = document.createElement("canvas");
+    pageCanvas.width = PAGE_W;
+    pageCanvas.height = PAGE_H;
+    const ctx = pageCanvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas context unavailable.");
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "400 24px system-ui, -apple-system, 'Segoe UI', sans-serif";
+    ctx.textBaseline = "top";
+
+    slice.forEach((line, idx) => {
+      if (line) {
+        ctx.fillText(line, MARGIN, MARGIN + idx * LINE_H);
+      }
+    });
+
+    const jpgBlob = await canvasToBlob(pageCanvas, "image/jpeg", 0.9);
+    const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
+    const embedded = await pdfDoc.embedJpg(jpgBytes);
+    const pdfPage = pdfDoc.addPage([595.28, 841.89]);
+    pdfPage.drawImage(embedded, { x: 0, y: 0, width: 595.28, height: 841.89 });
+
+    pageCanvas.width = 0;
+    pageCanvas.height = 0;
+  }
+
+  const outBytes = await pdfDoc.save();
+  const blob = new Blob([new Uint8Array(outBytes)], { type: "application/pdf" });
+  return {
+    blob,
+    filename: sanitizeDownloadFilename(baseFilename, "document", "pdf"),
+    label: "PDF Document (.pdf)",
+    outputBytes: blob.size,
+    pageCount: pdfDoc.getPageCount(),
+  };
+}
+
+export async function convertWordDocxFile(
+  file: File,
+  target: "pdf" | "html" | "txt",
+): Promise<ConvertedOutputItem & { previewText: string }> {
+  await validateDocxUpload(file);
+  const mammoth = await import("mammoth");
+  const buffer = await file.arrayBuffer();
+
+  const mammothInput = {
+    arrayBuffer: buffer,
+    buffer: new Uint8Array(buffer),
+  };
+
+  if (target === "html") {
+    const res = await mammoth.convertToHtml(mammothInput);
+    const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${file.name.replace(/[<>&"]/g, "")}</title><style>body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;line-height:1.6;padding:0 1rem;color:#111}</style></head><body>${res.value}</body></html>`;
+    const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+    return {
+      blob,
+      filename: sanitizeDownloadFilename(file.name, "document", "html"),
+      label: "Clean Web HTML (.html)",
+      outputBytes: blob.size,
+      previewText: res.value.replace(/<[^>]+>/g, " ").slice(0, 600),
+    };
+  }
+
+  const rawRes = await mammoth.extractRawText(mammothInput);
+  const text = rawRes.value.trim();
+
+  if (target === "txt") {
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    return {
+      blob,
+      filename: sanitizeDownloadFilename(file.name, "document", "txt"),
+      label: "Plain Text (.txt)",
+      outputBytes: blob.size,
+      previewText: text.slice(0, 600),
+    };
+  }
+
+  const pdfOut = await renderTextToPdfBlob(text, file.name);
+  return {
+    blob: pdfOut.blob,
+    filename: pdfOut.filename,
+    label: `PDF (${pdfOut.pageCount} pages)`,
+    outputBytes: pdfOut.outputBytes,
+    previewText: text.slice(0, 600),
+  };
+}
+
+export async function convertTextToWordDocx(
+  text: string,
+  baseFilename = "notes",
+): Promise<ConvertedOutputItem> {
+  const clean = text.replace(/\r\n/g, "\n").trim();
+  if (!clean) throw new Error("Enter or upload text before converting to Word.");
+
+  const { Document, Packer, Paragraph, TextRun } = await import("docx");
+  const paragraphs = clean.split("\n").map(
+    (line) =>
+      new Paragraph({
+        children: [new TextRun(line)],
+        spacing: { after: 120 },
+      }),
+  );
+
+  const doc = new Document({ sections: [{ children: paragraphs }] });
+  const blob = await Packer.toBlob(doc);
+  return {
+    blob,
+    filename: sanitizeDownloadFilename(baseFilename, "document", "docx"),
+    label: "Word Document (.docx)",
+    outputBytes: blob.size,
+  };
+}
+
+export async function convertImageFormat(
+  file: File,
+  targetFormat: ImageTargetFormat,
+  quality = 0.92,
+): Promise<ConvertedOutputItem> {
+  const check = await validateImageUpload(file);
+  if (!check.ok) throw new Error(check.message);
+
+  const decoded = await decodeImageForCanvas(file);
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = decoded.width;
+    canvas.height = decoded.height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas context unavailable.");
+    if (targetFormat === "image/jpeg") {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(decoded.source, 0, 0);
+
+    const blob = await canvasToBlob(canvas, targetFormat, quality);
+    const ext =
+      targetFormat === "image/png"
+        ? "png"
+        : targetFormat === "image/webp"
+          ? "webp"
+          : "jpg";
+    return {
+      blob,
+      filename: sanitizeDownloadFilename(file.name, "converted", ext),
+      label: `${ext.toUpperCase()} (${decoded.width} × ${decoded.height} px)`,
+      outputBytes: blob.size,
+    };
+  } finally {
+    decoded.release();
+  }
+}
