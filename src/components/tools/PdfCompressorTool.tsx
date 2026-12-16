@@ -147,6 +147,14 @@ export function PdfCompressorTool() {
                 </div>
               </div>
 
+              {result.outputBytes >= result.originalBytes && (
+                <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+                  This PDF is already compact vector text/data, so rasterizing at{" "}
+                  {dpi} DPI did not shrink it. Try 96 DPI or keep your original
+                  file.
+                </div>
+              )}
+
               <button
                 type="button"
                 onClick={() => triggerBlobDownload(result.blob, result.filename)}

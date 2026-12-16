@@ -62,12 +62,14 @@ export function DocumentConverterTool() {
   const [imgTarget, setImgTarget] = useState<ImageTargetFormat>("image/jpeg");
 
   const [outputs, setOutputs] = useState<ConvertedOutputItem[]>([]);
+  const [wordPreviewHtml, setWordPreviewHtml] = useState<string | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const resetOutputs = () => {
     setOutputs([]);
+    setWordPreviewHtml(null);
     setStatusNote(null);
     setError(null);
   };
@@ -134,6 +136,9 @@ export function DocumentConverterTool() {
     try {
       const item = await convertWordDocxFile(docxFile, wordTarget);
       setOutputs([item]);
+      if (item.previewHtml) {
+        setWordPreviewHtml(item.previewHtml);
+      }
       setStatusNote(
         `Converted "${docxFile.name}" locally (${item.label}).`,
       );
@@ -632,6 +637,19 @@ export function DocumentConverterTool() {
               </div>
             ))}
           </div>
+          {wordPreviewHtml && (
+            <div className="mt-3 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-white">
+              <div className="border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-600">
+                Formatted Document Preview
+              </div>
+              <iframe
+                title="Converted Word document preview"
+                sandbox=""
+                srcDoc={wordPreviewHtml}
+                className="h-72 w-full bg-white"
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

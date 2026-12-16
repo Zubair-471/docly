@@ -41,6 +41,40 @@ function safeWinAnsi(text: string): string {
   return text.replace(/[^\x20-\x7E]/g, " ").trim();
 }
 
+function placeBoxForRotation(
+  basePt: { x: number; y: number; rotDeg: number },
+  boxW: number,
+  boxH: number,
+  pageW: number,
+  pageH: number,
+): { x: number; y: number; rotDeg: number } {
+  if (basePt.rotDeg === 90) {
+    return {
+      x: Math.max(0, Math.min(pageW, basePt.x + boxH)),
+      y: Math.max(0, basePt.y),
+      rotDeg: 90,
+    };
+  }
+  if (basePt.rotDeg === 180) {
+    return {
+      x: Math.max(0, basePt.x),
+      y: Math.max(0, Math.min(pageH, basePt.y + boxH)),
+      rotDeg: 180,
+    };
+  }
+  if (basePt.rotDeg === 270) {
+    return {
+      x: Math.max(0, basePt.x - boxH),
+      y: Math.max(0, basePt.y),
+      rotDeg: 270,
+    };
+  }
+  return {
+    x: Math.max(0, basePt.x),
+    y: Math.max(0, basePt.y - boxH),
+    rotDeg: 0,
+  };
+}
 function mapVisualToMediaBox(
   xPct: number,
   yPct: number,
@@ -120,28 +154,30 @@ export async function exportEditedPdf(
       if (ann.type === "redact") {
         const boxW = (ann.widthPct ?? 0.2) * (finalRot % 180 === 0 ? width : height);
         const boxH = (ann.heightPct ?? 0.045) * (finalRot % 180 === 0 ? height : width);
+        const pos = placeBoxForRotation(basePt, boxW, boxH, width, height);
         const c = hexToRgb(ann.colorHex ?? "#ffffff");
         page.drawRectangle({
-          x: Math.max(0, basePt.x),
-          y: Math.max(0, basePt.y - (basePt.rotDeg === 0 ? boxH : 0)),
+          x: pos.x,
+          y: pos.y,
           width: boxW,
           height: boxH,
           color: rgb(c.r, c.g, c.b),
-          rotate: degrees(basePt.rotDeg),
+          rotate: degrees(pos.rotDeg),
         });
       } else if (ann.type === "signature" && ann.imageBytes) {
         const imgW = (ann.widthPct ?? 0.22) * (finalRot % 180 === 0 ? width : height);
         const imgH = (ann.heightPct ?? 0.08) * (finalRot % 180 === 0 ? height : width);
+        const pos = placeBoxForRotation(basePt, imgW, imgH, width, height);
         const embedded =
           ann.imageMime === "image/png"
             ? await outDoc.embedPng(ann.imageBytes)
             : await outDoc.embedJpg(ann.imageBytes);
         page.drawImage(embedded, {
-          x: Math.max(0, basePt.x),
-          y: Math.max(0, basePt.y - (basePt.rotDeg === 0 ? imgH : 0)),
+          x: pos.x,
+          y: pos.y,
           width: imgW,
           height: imgH,
-          rotate: degrees(basePt.rotDeg),
+          rotate: degrees(pos.rotDeg),
         });
       } else {
         const rawText =
@@ -152,14 +188,15 @@ export async function exportEditedPdf(
               : safeWinAnsi(ann.text ?? "");
         if (!rawText) continue;
         const size = Math.max(8, Math.min(48, ann.fontSize ?? 14));
+        const pos = placeBoxForRotation(basePt, size, size, width, height);
         const c = hexToRgb(ann.colorHex ?? "#0f172a");
         page.drawText(rawText, {
-          x: basePt.x,
-          y: Math.max(4, basePt.y - (basePt.rotDeg === 0 ? size : 0)),
+          x: pos.x,
+          y: pos.y,
           size,
           font,
           color: rgb(c.r, c.g, c.b),
-          rotate: degrees(basePt.rotDeg),
+          rotate: degrees(pos.rotDeg),
         });
       }
     }

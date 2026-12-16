@@ -38,10 +38,12 @@ export async function renderPdfPageToCanvas(
   pdfDoc: PDFDocumentProxy,
   pageNumber: number,
   dpi = 150,
+  rotationDelta = 0,
 ): Promise<HTMLCanvasElement> {
   const page = await pdfDoc.getPage(pageNumber);
   const scale = dpi / 72;
-  const viewport = page.getViewport({ scale });
+  const totalRot = (((page.rotate + rotationDelta) % 360) + 360) % 360;
+  const viewport = page.getViewport({ scale, rotation: totalRot });
 
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(viewport.width));

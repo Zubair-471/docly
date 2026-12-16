@@ -88,6 +88,8 @@ export function PdfEditorTool() {
   }, []);
 
   // Re-render current page preview canvas whenever file, currentPage, or rotation changes.
+  const currentRot = rotations[currentPage] ?? 0;
+
   useEffect(() => {
     let cancelled = false;
     const renderPreview = async () => {
@@ -99,6 +101,7 @@ export function PdfEditorTool() {
         proxy,
         currentPage + 1,
         115,
+        currentRot,
       );
       if (cancelled) {
         rendered.width = 0;
@@ -116,7 +119,7 @@ export function PdfEditorTool() {
     return () => {
       cancelled = true;
     };
-  }, [file, currentPage, pageCount]);
+  }, [file, currentPage, pageCount, currentRot]);
 
   const handleSelectPdf = async (selected?: File) => {
     if (!selected) return;
@@ -223,7 +226,6 @@ export function PdfEditorTool() {
   const currentPageAnnotations = annotations.filter(
     (a) => a.pageIndex === currentPage,
   );
-  const currentRot = rotations[currentPage] ?? 0;
   const isCurrentDeleted = deletedPages.has(currentPage);
 
   return (
@@ -360,9 +362,6 @@ export function PdfEditorTool() {
               <div
                 ref={previewWrapRef}
                 onClick={handleCanvasClick}
-                style={{
-                  transform: `rotate(${currentRot}deg)`,
-                }}
                 className={`relative inline-block cursor-crosshair select-none border border-[var(--border-subtle)] bg-white shadow-sm ${
                   isCurrentDeleted ? "opacity-35 grayscale" : ""
                 }`}

@@ -5,6 +5,7 @@ import {
   validateImageUpload,
   validatePdfUpload,
 } from "./file-security";
+import { renderFormattedHtmlToPdf } from "./rich-html-pdf";
 import {
   closePdfDocument,
   extractPdfTextLines,
@@ -318,7 +319,7 @@ export async function renderTextToPdfBlob(
 export async function convertWordDocxFile(
   file: File,
   target: "pdf" | "html" | "txt",
-): Promise<ConvertedOutputItem & { previewText: string }> {
+): Promise<ConvertedOutputItem & { previewHtml?: string }> {
   await validateDocxUpload(file);
   const mammoth = await import("mammoth");
   const buffer = await file.arrayBuffer();
@@ -328,40 +329,39 @@ export async function convertWordDocxFile(
     buffer: new Uint8Array(buffer),
   };
 
-  if (target === "html") {
-    const res = await mammoth.convertToHtml(mammothInput);
-    const fullHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${file.name.replace(/[<>&"]/g, "")}</title><style>body{font-family:system-ui,sans-serif;max-width:740px;margin:2rem auto;line-height:1.6;padding:0 1rem;color:#111}</style></head><body>${res.value}</body></html>`;
-    const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
-    return {
-      blob,
-      filename: sanitizeDownloadFilename(file.name, "document", "html"),
-      label: "Clean Web HTML (.html)",
-      outputBytes: blob.size,
-      previewText: res.value.replace(/<[^>]+>/g, " ").slice(0, 600),
-    };
-  }
-
-  const rawRes = await mammoth.extractRawText(mammothInput);
-  const text = rawRes.value.trim();
-
   if (target === "txt") {
+    const rawRes = await mammoth.extractRawText(mammothInput);
+    const text = rawRes.value.trim();
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     return {
       blob,
       filename: sanitizeDownloadFilename(file.name, "document", "txt"),
       label: "Plain Text (.txt)",
       outputBytes: blob.size,
-      previewText: text.slice(0, 600),
     };
   }
 
-  const pdfOut = await renderTextToPdfBlob(text, file.name);
+  const htmlRes = await mammoth.convertToHtml(mammothInput);
+  const safeHtmlDoc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${file.name.replace(/[<>&"]/g, "")}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:740px;margin:2rem auto;line-height:1.6;padding:0 1.25rem;color:#0f172a;background:#fff}h1,h2,h3,h4{margin:1.2em 0 .5em;line-height:1.3}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #cbd5e1;padding:6px 10px;text-align:left}th{background:#f1f5f9}img{max-width:100%;height:auto}</style></head><body>${htmlRes.value}</body></html>`;
+
+  if (target === "html") {
+    const blob = new Blob([safeHtmlDoc], { type: "text/html;charset=utf-8" });
+    return {
+      blob,
+      filename: sanitizeDownloadFilename(file.name, "document", "html"),
+      label: "Formatted Web HTML (.html)",
+      outputBytes: blob.size,
+      previewHtml: safeHtmlDoc,
+    };
+  }
+
+  const pdfOut = await renderFormattedHtmlToPdf(htmlRes.value);
   return {
     blob: pdfOut.blob,
-    filename: pdfOut.filename,
-    label: `PDF (${pdfOut.pageCount} pages)`,
-    outputBytes: pdfOut.outputBytes,
-    previewText: text.slice(0, 600),
+    filename: sanitizeDownloadFilename(file.name, "document", "pdf"),
+    label: `Formatted PDF (${pdfOut.pageCount} pages)`,
+    outputBytes: pdfOut.blob.size,
+    previewHtml: safeHtmlDoc,
   };
 }
 
