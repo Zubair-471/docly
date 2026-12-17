@@ -45,12 +45,12 @@ export function ToolPageShell({
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
-      <div className="bento-card studio-grid-bg mb-6 rounded-2xl p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="studio-panel studio-blueprint mb-6 overflow-hidden rounded-3xl p-5 sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-semibold text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               All Tools
@@ -58,31 +58,62 @@ export function ToolPageShell({
             <span className="text-[var(--text-secondary)]" aria-hidden="true">
               /
             </span>
-            <span className="font-medium text-[var(--text-primary)]">
+            <span className="font-mono text-[11px] font-medium text-[var(--text-secondary)]">
               {currentTool?.shortTitle ?? title}
             </span>
           </nav>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-soft-text)]">
+            <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[11px] font-bold text-[var(--accent-soft-text)]">
               {badge}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
               <ShieldCheck
-                className="h-3 w-3 text-[var(--accent-primary)]"
+                className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
                 aria-hidden="true"
               />
-              100% Local
+              Browser-Only Privacy
             </span>
           </div>
         </div>
 
-        <h1 className="font-display mt-4 text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-          {title}
-        </h1>
-        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[var(--text-secondary)]">
-          {subtitle}
-        </p>
+        <div className="mt-5 grid items-end gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+              {title}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+              {subtitle}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-3 text-center backdrop-blur-sm lg:col-span-4">
+            <div>
+              <div className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
+                STEP 01
+              </div>
+              <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                Drop Input
+              </div>
+            </div>
+            <div className="border-x border-[var(--border-subtle)]">
+              <div className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
+                STEP 02
+              </div>
+              <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                Customize
+              </div>
+            </div>
+            <div>
+              <div className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
+                STEP 03
+              </div>
+              <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                Save Local
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div>{children}</div>
@@ -96,15 +127,15 @@ export function ToolPageShell({
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <section
           aria-label="Key details"
-          className="bento-card rounded-2xl p-5 sm:p-6"
+          className="studio-panel rounded-2xl p-5 sm:p-6"
         >
-          <h2 className="text-sm font-bold text-[var(--text-primary)]">
-            How It Works &amp; Specifications
+          <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
+            Technical Specifications &amp; Workflow
           </h2>
-          <ol className="mt-3.5 space-y-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+          <ol className="mt-4 space-y-3 text-xs leading-relaxed text-[var(--text-secondary)]">
             {guidePoints.map((point, idx) => (
-              <li key={point} className="flex items-start gap-2.5">
-                <span className="font-mono mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[var(--accent-soft)] text-[10px] font-bold text-[var(--accent-soft-text)] tabular-nums">
+              <li key={point} className="flex items-start gap-3">
+                <span className="font-mono mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[10px] font-bold text-[var(--accent-soft-text)] tabular-nums">
                   {String(idx + 1).padStart(2, "0")}
                 </span>
                 <span>{point}</span>
@@ -115,9 +146,9 @@ export function ToolPageShell({
 
         <section
           aria-label="Frequently asked questions"
-          className="bento-card rounded-2xl p-5 sm:p-6"
+          className="studio-panel rounded-2xl p-5 sm:p-6"
         >
-          <h2 className="text-sm font-bold text-[var(--text-primary)]">
+          <h2 className="font-display text-sm font-bold text-[var(--text-primary)]">
             Common Questions
           </h2>
           <div className="mt-3 divide-y divide-[var(--border-subtle)] text-xs">
@@ -125,7 +156,7 @@ export function ToolPageShell({
               <details
                 key={faq.question}
                 open={idx === 0}
-                className="group py-2.5 first:pt-1 last:pb-0"
+                className="group py-3 first:pt-1 last:pb-0"
               >
                 <summary className="flex list-none items-center justify-between gap-2 font-semibold text-[var(--text-primary)] marker:hidden">
                   <span>{faq.question}</span>
@@ -134,7 +165,7 @@ export function ToolPageShell({
                     aria-hidden="true"
                   />
                 </summary>
-                <p className="mt-1.5 leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
                   {faq.answer}
                 </p>
               </details>
@@ -144,15 +175,23 @@ export function ToolPageShell({
       </div>
 
       <section aria-label="Related utilities" className="mt-8">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-          More FixMyDocs Utilities
-        </h2>
+        <div className="flex items-center justify-between">
+          <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--text-secondary)]">
+            More FixMyDocs Tools
+          </h2>
+          <Link
+            href="/"
+            className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+          >
+            View full studio →
+          </Link>
+        </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {relatedTools.map((tool) => (
             <Link
               key={tool.id}
               href={tool.href}
-              className="bento-card group flex flex-col justify-between rounded-xl p-4 hover:-translate-y-0.5"
+              className="studio-panel group flex flex-col justify-between rounded-2xl p-4 hover:-translate-y-0.5"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -164,7 +203,7 @@ export function ToolPageShell({
                     aria-hidden="true"
                   />
                 </div>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-1.5 line-clamp-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                   {tool.description}
                 </p>
               </div>

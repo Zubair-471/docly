@@ -2,39 +2,46 @@ import Link from "next/link";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
 export function Footer() {
-  const photoPdf = TOOLS_REGISTRY.filter((t) => t.category === "photo-pdf");
-  const finance = TOOLS_REGISTRY.filter((t) => t.category === "finance");
+  const pdfAndConverters = TOOLS_REGISTRY.filter((t) =>
+    ["pdf-editor", "document-converter", "pdf-compressor", "pdf-tools", "watermark-qr"].includes(t.id),
+  );
+  const photoAndFinance = TOOLS_REGISTRY.filter(
+    (t) => !pdfAndConverters.some((p) => p.id === t.id),
+  );
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+    <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+          <div className="space-y-3">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--accent-primary)] to-teal-800 text-xs font-extrabold text-white shadow-xs">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-inverted)] text-xs font-extrabold text-white dark:bg-[var(--accent-primary)]">
                 FD
               </span>
-              <span className="font-display text-sm font-extrabold tracking-tight text-[var(--text-primary)]">
+              <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)]">
                 FixMyDocs
               </span>
             </div>
-            <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Browser-native document preparation and Pakistan financial
-              calculators. Photos and PDFs stay in your browser and are never
-              uploaded.
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Browser-native document studio and Pakistan financial suite. Zero
+              uploads, zero sign-ups, built for instant private work.
             </p>
+            <div className="font-mono inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              100% CLIENT-SIDE ENGINE
+            </div>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              Photo &amp; PDF Tools
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--text-primary)]">
+              PDF &amp; Converters
             </h2>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-[var(--text-secondary)]">
-              {photoPdf.map((tool) => (
+            <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+              {pdfAndConverters.map((tool) => (
                 <li key={tool.id}>
                   <Link
                     href={tool.href}
-                    className="hover:text-[var(--text-primary)]"
+                    className="transition-colors hover:text-[var(--accent-primary)]"
                   >
                     {tool.shortTitle}
                   </Link>
@@ -44,15 +51,15 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              Finance Calculators
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--text-primary)]">
+              Forms &amp; Finance
             </h2>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-[var(--text-secondary)]">
-              {finance.map((tool) => (
+            <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+              {photoAndFinance.map((tool) => (
                 <li key={tool.id}>
                   <Link
                     href={tool.href}
-                    className="hover:text-[var(--text-primary)]"
+                    className="transition-colors hover:text-[var(--accent-primary)]"
                   >
                     {tool.shortTitle}
                   </Link>
@@ -62,19 +69,22 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              Site &amp; Legal
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--text-primary)]">
+              Trust &amp; Legal
             </h2>
-            <ul className="mt-2.5 space-y-1.5 text-xs text-[var(--text-secondary)]">
+            <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
               <li>
-                <Link href="/about" className="hover:text-[var(--text-primary)]">
+                <Link
+                  href="/about"
+                  className="transition-colors hover:text-[var(--accent-primary)]"
+                >
                   About FixMyDocs
                 </Link>
               </li>
               <li>
                 <Link
                   href="/privacy"
-                  className="hover:text-[var(--text-primary)]"
+                  className="transition-colors hover:text-[var(--accent-primary)]"
                 >
                   Privacy Policy
                 </Link>
@@ -82,7 +92,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/disclaimer"
-                  className="hover:text-[var(--text-primary)]"
+                  className="transition-colors hover:text-[var(--accent-primary)]"
                 >
                   Calculation Disclaimer
                 </Link>
@@ -91,10 +101,13 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-[var(--border-subtle)] pt-4 text-[11px] text-[var(--text-secondary)]">
-          All media processing runs client-side in browser memory. Calculation
-          outputs are estimates; verify official filings with FBR, DISCOs, or PTA
-          DIRBS.
+        <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-[11px] text-[var(--text-secondary)] sm:flex-row sm:items-center">
+          <span>
+            &copy; {new Date().getFullYear()} FixMyDocs Studio · Free Browser Utilities
+          </span>
+          <span className="font-mono">
+            Files processed strictly in local RAM
+          </span>
         </div>
       </div>
     </footer>
