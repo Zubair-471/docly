@@ -24,7 +24,7 @@
 1. Register or connect your custom domain (`.pk` or `.com`) and point nameservers to Cloudflare DNS.
 2. In **Pages → Custom domains**, add both your apex domain and `www` subdomain.
 3. Under **SSL/TLS → Overview**, enable **Full (strict)** and turn on **Always Use HTTPS** + **Automatic HTTPS Rewrites**.
-4. Configure **Rules → Redirect Rules** (or Cloudflare Bulk Redirects) to redirect `www.<your-domain>/*` → `https://<your-domain>/$1` (`301`). Update the placeholder URLs in [`public/_redirects`](public/_redirects) as well.
+4. Configure **Rules → Redirect Rules** (or Cloudflare Bulk Redirects) to redirect `www.<your-domain>/*` → `https://<your-domain>/$1` (`301`). (Cloudflare Workers Static Assets `_redirects` only supports relative paths and standard `301`/`302` codes, so domain-level `www` redirects belong in Cloudflare Redirect Rules.)
 
 ## 3. Security Headers & CSP Verification
 
