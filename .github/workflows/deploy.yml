@@ -32,6 +32,22 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
+      - name: Resolve GitHub Pages basePath and site URL
+        id: pages_env
+        shell: bash
+        run: |
+          RAW_BASE="${{ steps.pages.outputs.base_path }}"
+          ORIGIN="${{ steps.pages.outputs.origin }}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          OWNER_NAME="${GITHUB_REPOSITORY%/*}"
+          if [ -z "$RAW_BASE" ] || [ "${REPO_NAME,,}" = "${OWNER_NAME,,}.github.io" ]; then
+            echo "base_path=" >> "$GITHUB_OUTPUT"
+            echo "site_url=${ORIGIN}" >> "$GITHUB_OUTPUT"
+          else
+            echo "base_path=/${REPO_NAME}" >> "$GITHUB_OUTPUT"
+            echo "site_url=${ORIGIN}/${REPO_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install dependencies
         run: npm ci
 
@@ -43,8 +59,8 @@ jobs:
 
       - name: Build static export for GitHub Pages
         env:
-          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages_env.outputs.base_path }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.pages_env.outputs.site_url }}
         run: npm run build
 
       - name: Upload GitHub Pages artifact

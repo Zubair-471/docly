@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
+  BookOpen,
   Calendar,
   ChevronDown,
   ShieldCheck,
@@ -10,6 +11,7 @@ import {
 import { AdSlot } from "@/components/ads/AdSlot";
 import { BilingualSummary } from "@/components/tools/BilingualSummary";
 import { BRAND } from "@/lib/brand";
+import { getGuidesForTool } from "@/lib/guides";
 import {
   buildToolJsonLd,
   SEO_LAST_UPDATED_ISO,
@@ -53,6 +55,7 @@ export function ToolPageShell({
 }: ToolPageShellProps) {
   const currentTool = TOOLS_REGISTRY.find((t) => t.id === toolId);
   const currentCategory = currentTool?.category ?? "photo-pdf";
+  const matchingGuides = getGuidesForTool(toolId).slice(0, 3);
   const pickedIds = relatedIds?.length
     ? TOOLS_REGISTRY.filter((t) => t.id !== toolId && relatedIds.includes(t.id))
     : [];
@@ -269,6 +272,47 @@ export function ToolPageShell({
           ))}
         </div>
       </section>
+
+      {/* Related Guides */}
+      {matchingGuides.length > 0 && (
+        <section aria-label="Step-by-step guides" className="mt-8">
+          <div className="flex items-center justify-between">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--text-secondary)]">
+              Step-by-Step Guides
+            </h2>
+            <Link
+              href="/guides"
+              prefetch={false}
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-[var(--accent-link)] hover:underline"
+            >
+              Browse all guides →
+            </Link>
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {matchingGuides.map((guide) => (
+              <Link
+                key={guide.slug}
+                href={`/guides/${guide.slug}`}
+                prefetch={false}
+                className="studio-panel group flex flex-col justify-between rounded-2xl p-4 hover:-translate-y-0.5"
+              >
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent-link)]">
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    {guide.categoryLabel}
+                  </span>
+                  <h3 className="font-display mt-1.5 text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-link)]">
+                    {guide.headline}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {guide.description}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Related Tools (3-4 Internal Links) */}
       <section aria-label="Related utilities" className="mt-8">

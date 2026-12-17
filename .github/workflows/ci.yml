@@ -1,4 +1,4 @@
-name: CI Verification & Preview Build
+name: CI Verification
 
 on:
   push:
@@ -43,22 +43,3 @@ jobs:
           name: docly-out
           path: ./out
           retention-days: 7
-
-  preview:
-    name: Cloudflare Pages Preview Deploy
-    runs-on: ubuntu-latest
-    needs: verify
-    if: github.event_name == 'pull_request' && vars.CLOUDFLARE_PAGES_PROJECT != ''
-    steps:
-      - name: Download built static bundle
-        uses: actions/download-artifact@v4
-        with:
-          name: docly-out
-          path: ./out
-
-      - name: Deploy PR Preview to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ./out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=${{ github.head_ref }}

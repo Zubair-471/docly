@@ -12,11 +12,11 @@ const NAV_LINKS = [
   { href: "/tools/document-converter", label: "PDF & Word" },
   { href: "/tools/cnic-print", label: "Photo & CNIC" },
   { href: "/tools/tax-calculator", label: "Tax & Bills" },
-  { href: "/about", label: "About" },
+  { href: "/guides", label: "Guides" },
 ] as const;
 
 export function Header() {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? "";
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -38,7 +38,9 @@ export function Header() {
             const active =
               item.href === "/#tools"
                 ? pathname === "/"
-                : pathname === item.href;
+                : item.href === "/guides"
+                  ? pathname === "/guides" || pathname.startsWith("/guides/")
+                  : pathname === item.href;
             return (
               <Link
                 key={item.href}
@@ -87,7 +89,9 @@ export function Header() {
               const active =
                 item.href === "/#tools"
                   ? pathname === "/"
-                  : pathname === item.href;
+                  : item.href === "/guides"
+                    ? pathname === "/guides" || pathname.startsWith("/guides/")
+                    : pathname === item.href;
               return (
                 <Link
                   key={item.href}

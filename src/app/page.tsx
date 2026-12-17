@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, UserCheck } from "lucide-react";
+import { ArrowRight, BookOpen, ShieldCheck, UserCheck } from "lucide-react";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { TaskChooser } from "@/components/hub/TaskChooser";
 import { ToolDirectory } from "@/components/hub/ToolDirectory";
 import { BRAND, withBasePath } from "@/lib/brand";
+import { GUIDES_REGISTRY } from "@/lib/guides";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -40,6 +41,16 @@ const HOW_IT_WORKS_STEPS = [
 ] as const;
 
 export default function HomePage() {
+  const featuredGuides = [
+    GUIDES_REGISTRY.find(
+      (g) => g.slug === "fpsc-ppsc-nts-photo-signature-size-guide",
+    ),
+    GUIDES_REGISTRY.find((g) => g.slug === "hec-degree-attestation-pdf-under-1mb"),
+    GUIDES_REGISTRY.find(
+      (g) => g.slug === "pakistan-fbr-salary-tax-slabs-fy-2025-26-explained",
+    ),
+  ].filter((g): g is NonNullable<typeof g> => Boolean(g));
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-9">
       {/* Featured Editorial Hero + 4-Choice Task Selector */}
@@ -225,6 +236,57 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      {/* Featured Guides Strip */}
+      <section aria-label="Step-by-step guides" className="mt-12">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="font-display text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+              Step-by-step guides
+            </h2>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              Practical tutorials for Pakistani forms, PDF compression, FBR
+              taxes, and electricity slabs—linked directly to each tool.
+            </p>
+          </div>
+          <Link
+            href="/guides"
+            prefetch={false}
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-[var(--accent-link)] hover:underline"
+          >
+            <span>Browse all {GUIDES_REGISTRY.length} guides</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {featuredGuides.map((guide) => (
+            <Link
+              key={guide.slug}
+              href={`/guides/${guide.slug}`}
+              prefetch={false}
+              className="studio-card group flex flex-col justify-between rounded-2xl p-5"
+            >
+              <div>
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent-soft-text)]">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  {guide.categoryLabel}
+                </span>
+                <h3 className="font-display mt-3 text-base font-bold leading-snug text-[var(--text-primary)] group-hover:text-[var(--accent-link)]">
+                  {guide.headline}
+                </h3>
+                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {guide.description}
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-link)]">
+                <span>Read guide</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* Privacy Explanation + Maker Block */}

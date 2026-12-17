@@ -2,8 +2,15 @@
 
 **Docly** (*"Documents, sorted."*) exports a static site to `out/` configured at root `/` (`output: "export"` in [next.config.ts](next.config.ts)) with zero server runtime dependencies.
 
-## 1. Recommended Host: Cloudflare Pages
+## 1. Cloudflare Workers (Static Assets) & Cloudflare Pages
 
+**Cloudflare Workers (with Git auto-deploy `npx wrangler deploy`):**
+- [`wrangler.jsonc`](wrangler.jsonc) configures Cloudflare Workers Static Assets (`"directory": "./out"`, `"html_handling": "auto-trailing-slash"`, `"not_found_handling": "404-page"`).
+- **Build command**: `npm run build`
+- **Deploy command**: `npx wrangler deploy`
+- This serves the pre-rendered static `./out` export directly from Cloudflare's edge without triggering `@opennextjs/cloudflare`.
+
+**Cloudflare Pages (Git integration):**
 1. Connect your repository in **Cloudflare Dashboard → Workers & Pages → Create application → Pages → Connect to Git**.
 2. Configure build settings:
    - **Production branch**: `main`

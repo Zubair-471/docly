@@ -67,9 +67,18 @@ export function Footer() {
 
           <div>
             <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--text-primary)]">
-              Trust &amp; Legal
+              Guides &amp; Legal
             </h2>
             <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
+              <li>
+                <Link
+                  href="/guides"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
+                >
+                  Guides &amp; Tutorials
+                </Link>
+              </li>
               <li>
                 <Link
                   href="/about"

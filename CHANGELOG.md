@@ -2,6 +2,12 @@
 
 All notable changes to **Docly** are documented in this file.
 
+## [Phase 4] — Guides Hub & Deployment Fixes (2026-12-18)
+
+- Added `/guides` hub (`GuideDirectory`) and 15 static-exported `/guides/<slug>` editorial guides (800+ words each) linked bidirectionally with all 12 tools via `ToolPageShell`, homepage featured guides, header/footer navigation, `sitemap.xml`, `Article`/`FAQPage`/`BreadcrumbList` JSON-LD, and bilingual Urdu tips.
+- Added `wrangler.jsonc` configured for Cloudflare Workers Static Assets (`./out`, `auto-trailing-slash`, `404-page`) so `npx wrangler deploy` deploys static exports directly without failing on `@opennextjs/cloudflare`.
+- Fixed GitHub Pages `deploy.yml` subpath resolution (`/${REPO_NAME}` when not on custom domain) and moved PR-only Cloudflare preview deploys into `.github/workflows/preview.yml`.
+
 ## [Phase R] — Brand Rebrand, Design System & UX Polish (2026-12-18)
 
 ### Phase R6 — QA & Documentation

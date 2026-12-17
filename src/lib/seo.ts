@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BRAND } from "./brand";
+import type { GuideDefinition } from "./guides/types";
 
 export const SEO_LAST_UPDATED_ISO = "2026-12-18";
 export const SEO_LAST_UPDATED_LABEL = "December 18, 2026";
@@ -165,6 +166,160 @@ export function buildToolJsonLd(opts: {
             position: 2,
             name: opts.shortTitle,
             item: fullUrl,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildGuideMetadata(guide: GuideDefinition): Metadata {
+  const canonicalPath = `/guides/${guide.slug}`;
+  const ogImage = `/brand/og/${guide.primaryToolId}.png`;
+  const fullTitle = `${guide.metaTitle} | ${BRAND.name}`;
+
+  return {
+    title: guide.metaTitle,
+    description: guide.description,
+    keywords: [...guide.keywords],
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      type: "article",
+      url: `${BRAND.url}${canonicalPath}`,
+      siteName: BRAND.name,
+      title: fullTitle,
+      description: guide.description,
+      publishedTime: guide.publishedAt,
+      modifiedTime: guide.updatedAt,
+      authors: [BRAND.authorName],
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: `${guide.metaTitle} — ${BRAND.name}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: guide.description,
+      images: [ogImage],
+    },
+  };
+}
+
+export function buildGuideJsonLd(guide: GuideDefinition, wordCount: number) {
+  const fullUrl = `${BRAND.url}/guides/${guide.slug}`;
+  const guidesIndexUrl = `${BRAND.url}/guides`;
+  const ogImage = `${BRAND.url}/brand/og/${guide.primaryToolId}.png`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: guide.headline,
+        description: guide.description,
+        url: fullUrl,
+        image: ogImage,
+        datePublished: guide.publishedAt,
+        dateModified: guide.updatedAt,
+        wordCount,
+        inLanguage: ["en", "ur"],
+        keywords: guide.keywords.join(", "),
+        author: {
+          "@type": "Person",
+          name: BRAND.authorName,
+        },
+        publisher: {
+          "@type": "Organization",
+          name: BRAND.name,
+          url: BRAND.url,
+        },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": fullUrl,
+        },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: guide.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: BRAND.name,
+            item: BRAND.url,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Guides",
+            item: guidesIndexUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: guide.metaTitle,
+            item: fullUrl,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildGuidesIndexJsonLd(guides: readonly GuideDefinition[]) {
+  const guidesIndexUrl = `${BRAND.url}/guides`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `${BRAND.name} Guides & Tutorials`,
+        description:
+          "Step-by-step guides on Pakistani form photos, PDF size compression, CNIC printing, FBR taxes, electricity slabs, and Zakat.",
+        url: guidesIndexUrl,
+        inLanguage: ["en", "ur"],
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: guides.map((guide, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: `${BRAND.url}/guides/${guide.slug}`,
+            name: guide.headline,
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: BRAND.name,
+            item: BRAND.url,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Guides",
+            item: guidesIndexUrl,
           },
         ],
       },

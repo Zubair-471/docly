@@ -1,0 +1,35 @@
+name: Cloudflare Pages PR Preview
+
+on:
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  preview:
+    name: Cloudflare Pages Preview Deploy
+    runs-on: ubuntu-latest
+    if: vars.CLOUDFLARE_PAGES_PROJECT != ''
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static export at root (/)
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://your-docly-domain.example' }}
+        run: npm run build
+
+      - name: Deploy PR Preview to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ./out --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=${{ github.head_ref }}
