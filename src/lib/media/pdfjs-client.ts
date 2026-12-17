@@ -5,7 +5,8 @@ let workerConfigured = false;
 async function getPdfJs() {
   const pdfjs = await import("pdfjs-dist");
   if (!workerConfigured && typeof window !== "undefined") {
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    pdfjs.GlobalWorkerOptions.workerSrc = `${basePath}/pdf.worker.min.mjs`;
     workerConfigured = true;
   }
   return pdfjs;

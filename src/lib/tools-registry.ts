@@ -17,7 +17,7 @@ export interface ToolDefinition {
 export const SITE_CONFIG = {
   name: "FixMyDocs",
   tagline: "Free Online PDF, Word, Photo & Finance Tools",
-  url: "https://fixmydocs.example",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://fixmydocs.example",
   description:
     "Free 100% browser-local PDF Editor, PDF to Word & JPG Converter, PDF Compressor, CNIC/Passport Photo Maker, Exact-KB Image Resizer, and Pakistan FBR Tax, Electricity Bill, Zakat & EMI Calculators.",
 } as const;

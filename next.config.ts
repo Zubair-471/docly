@@ -19,8 +19,11 @@ function getLocalDevHostnames(): string[] {
   return Array.from(hosts);
 }
 
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
 const nextConfig: NextConfig = {
   output: "export",
+  ...(basePath ? { basePath } : {}),
   images: {
     unoptimized: true,
   },
