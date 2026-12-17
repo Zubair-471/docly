@@ -32,6 +32,8 @@ function hexToRgbFraction(hex: string): { r: number; g: number; b: number } {
   };
 }
 
+const MAX_WATERMARK_CANVAS_DIM = 3600;
+
 export async function watermarkImageFile(
   file: File,
   options: WatermarkOptions,
@@ -42,16 +44,22 @@ export async function watermarkImageFile(
   if (!label) throw new Error("Enter watermark text before exporting.");
 
   const decoded = await decodeImageForCanvas(file);
+  const canvas = document.createElement("canvas");
   try {
-    const canvas = document.createElement("canvas");
-    canvas.width = decoded.width;
-    canvas.height = decoded.height;
+    const scale = Math.min(
+      1,
+      MAX_WATERMARK_CANVAS_DIM / Math.max(1, decoded.width, decoded.height),
+    );
+    const outW = Math.max(1, Math.round(decoded.width * scale));
+    const outH = Math.max(1, Math.round(decoded.height * scale));
+    canvas.width = outW;
+    canvas.height = outH;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas context unavailable.");
 
-    ctx.drawImage(decoded.source, 0, 0);
+    ctx.drawImage(decoded.source, 0, 0, outW, outH);
 
-    const fontSize = Math.max(18, Math.round(Math.min(decoded.width, decoded.height) * 0.045));
+    const fontSize = Math.max(18, Math.round(Math.min(outW, outH) * 0.045));
     const { r, g, b } = hexToRgbFraction(options.colorHex);
     ctx.fillStyle = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${Math.min(0.8, Math.max(0.08, options.opacity))})`;
     ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
@@ -62,8 +70,8 @@ export async function watermarkImageFile(
     if (options.tiled) {
       const stepX = Math.max(220, ctx.measureText(label).width + 90);
       const stepY = Math.max(160, fontSize * 4);
-      for (let y = -decoded.height * 0.3; y < decoded.height * 1.3; y += stepY) {
-        for (let x = -decoded.width * 0.3; x < decoded.width * 1.3; x += stepX) {
+      for (let y = -outH * 0.3; y < outH * 1.3; y += stepY) {
+        for (let x = -outW * 0.3; x < outW * 1.3; x += stepX) {
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(rad);
@@ -73,7 +81,7 @@ export async function watermarkImageFile(
       }
     } else {
       ctx.save();
-      ctx.translate(decoded.width / 2, decoded.height / 2);
+      ctx.translate(outW / 2, outH / 2);
       ctx.rotate(rad);
       ctx.fillText(label.slice(0, 64), 0, 0);
       ctx.restore();
@@ -88,6 +96,8 @@ export async function watermarkImageFile(
       outputBytes: blob.size,
     };
   } finally {
+    canvas.width = 0;
+    canvas.height = 0;
     decoded.release();
   }
 }

@@ -37,8 +37,18 @@ function hexToRgb(hex = "#0f172a") {
   };
 }
 
-function safeWinAnsi(text: string): string {
-  return text.replace(/[^\x20-\x7E]/g, " ").trim();
+export function normalizeWinAnsiText(text: string): string {
+  return text
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u2026/g, "...")
+    .replace(/\u20A8|\u20B9/g, "Rs.")
+    .replace(/\u20AC/g, "EUR ")
+    .replace(/\u00A3/g, "GBP ")
+    .replace(/[^\x20-\x7E]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function placeBoxForRotation(
@@ -185,7 +195,7 @@ export async function exportEditedPdf(
             ? "V"
             : ann.type === "cross"
               ? "X"
-              : safeWinAnsi(ann.text ?? "");
+              : normalizeWinAnsiText(ann.text ?? "");
         if (!rawText) continue;
         const size = Math.max(8, Math.min(48, ann.fontSize ?? 14));
         const pos = placeBoxForRotation(basePt, size, size, width, height);

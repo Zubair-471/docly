@@ -26,6 +26,7 @@ import {
 } from "@/lib/media/file-security";
 import {
   exportEditedPdf,
+  normalizeWinAnsiText,
   type PdfAnnotationItem,
   type PdfAnnotationType,
 } from "@/lib/media/pdf-editor";
@@ -212,9 +213,19 @@ export function PdfEditorTool() {
     const xPct = Math.max(0.02, Math.min(0.95, (e.clientX - rect.left) / Math.max(1, rect.width)));
     const yPct = Math.max(0.02, Math.min(0.95, (e.clientY - rect.top) / Math.max(1, rect.height)));
 
-    if (activeTool === "text" && !textDraft.trim()) {
-      setError("Enter text in the sidebar before clicking to place it.");
-      return;
+    let normalizedText: string | undefined;
+    if (activeTool === "text") {
+      if (!textDraft.trim()) {
+        setError("Enter text in the sidebar before clicking to place it.");
+        return;
+      }
+      normalizedText = normalizeWinAnsiText(textDraft);
+      if (!normalizedText) {
+        setError(
+          "Standard PDF text supports English letters, numbers, and common symbols (e.g. Rs.). Non-Latin scripts like Urdu cannot be placed as text annotations — use Draw Signature/Stamp instead.",
+        );
+        return;
+      }
     }
     if (activeTool === "signature" && !sigStamp) {
       setError("Draw or upload a signature in the sidebar before clicking the page.");
@@ -229,7 +240,7 @@ export function PdfEditorTool() {
       type: activeTool,
       xPct,
       yPct,
-      text: activeTool === "text" ? textDraft : undefined,
+      text: activeTool === "text" ? normalizedText : undefined,
       fontSize,
       colorHex: activeTool === "redact" ? redactColor : colorHex,
       widthPct: activeTool === "signature" ? 0.22 : activeTool === "redact" ? 0.2 : undefined,

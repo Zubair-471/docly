@@ -391,6 +391,8 @@ export async function convertTextToWordDocx(
   };
 }
 
+const MAX_EXPORT_IMAGE_DIM = 3600;
+
 export async function convertImageFormat(
   file: File,
   targetFormat: ImageTargetFormat,
@@ -400,17 +402,23 @@ export async function convertImageFormat(
   if (!check.ok) throw new Error(check.message);
 
   const decoded = await decodeImageForCanvas(file);
+  const canvas = document.createElement("canvas");
   try {
-    const canvas = document.createElement("canvas");
-    canvas.width = decoded.width;
-    canvas.height = decoded.height;
+    const scale = Math.min(
+      1,
+      MAX_EXPORT_IMAGE_DIM / Math.max(1, decoded.width, decoded.height),
+    );
+    const outW = Math.max(1, Math.round(decoded.width * scale));
+    const outH = Math.max(1, Math.round(decoded.height * scale));
+    canvas.width = outW;
+    canvas.height = outH;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas context unavailable.");
     if (targetFormat === "image/jpeg") {
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, outW, outH);
     }
-    ctx.drawImage(decoded.source, 0, 0);
+    ctx.drawImage(decoded.source, 0, 0, outW, outH);
 
     const blob = await canvasToBlob(canvas, targetFormat, quality);
     const ext =
@@ -422,10 +430,12 @@ export async function convertImageFormat(
     return {
       blob,
       filename: sanitizeDownloadFilename(file.name, "converted", ext),
-      label: `${ext.toUpperCase()} (${decoded.width} × ${decoded.height} px)`,
+      label: `${ext.toUpperCase()} (${outW} × ${outH} px)`,
       outputBytes: blob.size,
     };
   } finally {
+    canvas.width = 0;
+    canvas.height = 0;
     decoded.release();
   }
 }

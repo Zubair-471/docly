@@ -290,12 +290,19 @@ export interface PdfPageReorderSpec {
 /**
  * Reorders, subsets/duplicates, and rotates individual pages of a PDF atomically.
  */
+export const MAX_REORDER_PAGES = 200;
+
 export async function reorderAndRotatePdfPages(
   file: File,
   sequence: readonly PdfPageReorderSpec[],
 ): Promise<PdfOutputResult> {
   if (sequence.length === 0) {
     throw new Error("Select at least one page to keep in the output PDF.");
+  }
+  if (sequence.length > MAX_REORDER_PAGES) {
+    throw new Error(
+      `At most ${MAX_REORDER_PAGES} pages can be exported in a single reorder run.`,
+    );
   }
   const check = await validatePdfUpload(file);
   if (!check.ok) {

@@ -215,36 +215,55 @@ export function parseRichHtmlBlocks(html: string): RichHtmlBlock[] {
  * properly formatted multi-page A4 PDF preserving headings, bold/italic/underline,
  * bullet & numbered lists, bordered tables, blockquotes, and embedded images.
  */
+const MAX_HTML_PDF_PAGES = 100;
+
 export async function renderFormattedHtmlToPdf(
   html: string,
 ): Promise<{ blob: Blob; pageCount: number }> {
   const parser = new DOMParser();
   const parsed = parser.parseFromString(html || "<p></p>", "text/html");
 
-  const pages: HTMLCanvasElement[] = [];
-  const createPage = () => {
-    const c = document.createElement("canvas");
-    c.width = PAGE_W;
-    c.height = PAGE_H;
-    const context = c.getContext("2d");
-    if (!context) throw new Error("Canvas 2D context unavailable.");
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, PAGE_W, PAGE_H);
-    pages.push(c);
-    return context;
+  const { PDFDocument } = await import("pdf-lib");
+  const pdfDoc = await PDFDocument.create();
+
+  const canvas = document.createElement("canvas");
+  canvas.width = PAGE_W;
+  canvas.height = PAGE_H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 2D context unavailable.");
+
+  const resetCanvas = () => {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, PAGE_W, PAGE_H);
   };
 
-  let ctx = createPage();
+  resetCanvas();
   let cursorY = MARGIN_Y;
+  let flushedPages = 0;
 
-  const ensureSpace = (neededH: number) => {
+  const flushCurrentPage = async () => {
+    if (flushedPages >= MAX_HTML_PDF_PAGES) {
+      throw new Error(
+        `Document exceeds the ${MAX_HTML_PDF_PAGES}-page browser export limit.`,
+      );
+    }
+    const jpgBlob = await canvasToBlob(canvas, "image/jpeg", 0.92);
+    const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
+    const embedded = await pdfDoc.embedJpg(jpgBytes);
+    const page = pdfDoc.addPage([595.28, 841.89]);
+    page.drawImage(embedded, { x: 0, y: 0, width: 595.28, height: 841.89 });
+    flushedPages += 1;
+    resetCanvas();
+    cursorY = MARGIN_Y;
+  };
+
+  const ensureSpace = async (neededH: number) => {
     if (cursorY + neededH > BOTTOM_LIMIT && cursorY > MARGIN_Y + 20) {
-      ctx = createPage();
-      cursorY = MARGIN_Y;
+      await flushCurrentPage();
     }
   };
 
-  const renderLines = (
+  const renderLines = async (
     runs: StyledWord[],
     opts: {
       fontSize: number;
@@ -261,8 +280,9 @@ export async function renderFormattedHtmlToPdf(
     const wrapped = wrapRuns(ctx, runs, maxW, opts.fontSize);
     if (wrapped.length === 0) return;
 
-    wrapped.forEach((line, idx) => {
-      ensureSpace(opts.lineHeight);
+    for (let idx = 0; idx < wrapped.length; idx += 1) {
+      const line = wrapped[idx]!;
+      await ensureSpace(opts.lineHeight);
       if (idx === 0 && opts.prefix) {
         ctx.font = buildFont(opts.fontSize, {
           bold: Boolean(opts.prefixBold),
@@ -283,7 +303,7 @@ export async function renderFormattedHtmlToPdf(
         opts.color ?? "#0f172a",
       );
       cursorY += opts.lineHeight;
-    });
+    }
     cursorY += opts.gapAfter ?? 12;
   };
 
@@ -298,7 +318,7 @@ export async function renderFormattedHtmlToPdf(
       const sizeMap: Record<string, number> = { h1: 38, h2: 31, h3: 26, h4: 23 };
       const size = sizeMap[tag] ?? 24;
       const lh = Math.round(size * 1.38);
-      ensureSpace(lh * 2);
+      await ensureSpace(lh * 2);
       if (cursorY > MARGIN_Y + 4) cursorY += 10;
       const runs = collectStyledRuns(el, {
         bold: true,
@@ -306,12 +326,12 @@ export async function renderFormattedHtmlToPdf(
         underline: false,
         mono: false,
       });
-      renderLines(runs, { fontSize: size, lineHeight: lh, gapAfter: 14 });
+      await renderLines(runs, { fontSize: size, lineHeight: lh, gapAfter: 14 });
       return;
     }
 
     if (tag === "hr") {
-      ensureSpace(24);
+      await ensureSpace(24);
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -329,7 +349,7 @@ export async function renderFormattedHtmlToPdf(
       const scale = Math.min(1, CONTENT_W / Math.max(1, img.naturalWidth), 680 / Math.max(1, img.naturalHeight));
       const dw = Math.round(img.naturalWidth * scale);
       const dh = Math.round(img.naturalHeight * scale);
-      ensureSpace(dh + 20);
+      await ensureSpace(dh + 20);
       ctx.drawImage(img, MARGIN_X, cursorY, dw, dh);
       cursorY += dh + 18;
       return;
@@ -361,7 +381,7 @@ export async function renderFormattedHtmlToPdf(
             underline: false,
             mono: false,
           });
-          renderLines(runs, {
+          await renderLines(runs, {
             fontSize: 22,
             lineHeight: 33,
             indentX: 44 + listDepth * 34,
@@ -456,7 +476,7 @@ export async function renderFormattedHtmlToPdf(
 
         const maxLines = Math.max(1, ...laidOut.map((c) => c.lines.length));
         const rowH = maxLines * cellLh + cellPadY * 2;
-        ensureSpace(rowH + 6);
+        await ensureSpace(rowH + 6);
 
         for (const cell of laidOut) {
           if (cell.isHeader) {
@@ -485,22 +505,26 @@ export async function renderFormattedHtmlToPdf(
 
     if (tag === "blockquote") {
       const startY = cursorY;
+      const startPage = flushedPages;
       const runs = collectStyledRuns(el, {
         bold: false,
         italic: true,
         underline: false,
         mono: false,
       });
-      renderLines(runs, {
+      await renderLines(runs, {
         fontSize: 22,
         lineHeight: 33,
         indentX: 28,
         color: "#334155",
         gapAfter: 12,
       });
-      if (cursorY > startY) {
+      if (flushedPages === startPage && cursorY > startY) {
         ctx.fillStyle = "#0d6e63";
         ctx.fillRect(MARGIN_X + 6, startY, 5, Math.min(cursorY - startY - 10, BOTTOM_LIMIT - startY));
+      } else if (flushedPages > startPage && cursorY > MARGIN_Y) {
+        ctx.fillStyle = "#0d6e63";
+        ctx.fillRect(MARGIN_X + 6, MARGIN_Y, 5, Math.min(cursorY - MARGIN_Y - 10, BOTTOM_LIMIT - MARGIN_Y));
       }
       return;
     }
@@ -516,7 +540,7 @@ export async function renderFormattedHtmlToPdf(
           underline: false,
           mono: false,
         });
-        renderLines(runs, { fontSize: 22, lineHeight: 34, gapAfter: 10 });
+        await renderLines(runs, { fontSize: 22, lineHeight: 34, gapAfter: 10 });
       }
       for (const imgEl of Array.from(nestedImages)) {
         await processElement(imgEl, listDepth);
@@ -533,7 +557,7 @@ export async function renderFormattedHtmlToPdf(
         mono: isMono,
       });
       if (runs.length > 0) {
-        renderLines(runs, { fontSize: 22, lineHeight: 34, gapAfter: 12 });
+        await renderLines(runs, { fontSize: 22, lineHeight: 34, gapAfter: 12 });
       } else {
         for (const child of Array.from(el.children)) {
           await processElement(child, listDepth);
@@ -547,38 +571,26 @@ export async function renderFormattedHtmlToPdf(
     }
   };
 
-  for (const child of Array.from(parsed.body.children)) {
-    await processElement(child);
-  }
-
-  // Fallback if body had only raw text nodes
-  if (parsed.body.children.length === 0 && parsed.body.textContent?.trim()) {
-    const runs = collectStyledRuns(parsed.body, {
-      bold: false,
-      italic: false,
-      underline: false,
-      mono: false,
-    });
-    renderLines(runs, { fontSize: 22, lineHeight: 34, gapAfter: 12 });
-  }
-
-  const { PDFDocument } = await import("pdf-lib");
-  const pdfDoc = await PDFDocument.create();
-
   try {
-    for (let i = 0; i < pages.length; i += 1) {
-      const canvas = pages[i]!;
-      const jpgBlob = await canvasToBlob(canvas, "image/jpeg", 0.92);
-      const jpgBytes = new Uint8Array(await jpgBlob.arrayBuffer());
-      const embedded = await pdfDoc.embedJpg(jpgBytes);
-      const page = pdfDoc.addPage([595.28, 841.89]);
-      page.drawImage(embedded, { x: 0, y: 0, width: 595.28, height: 841.89 });
+    for (const child of Array.from(parsed.body.children)) {
+      await processElement(child);
     }
+
+    // Fallback if body had only raw text nodes
+    if (parsed.body.children.length === 0 && parsed.body.textContent?.trim()) {
+      const runs = collectStyledRuns(parsed.body, {
+        bold: false,
+        italic: false,
+        underline: false,
+        mono: false,
+      });
+      await renderLines(runs, { fontSize: 22, lineHeight: 34, gapAfter: 12 });
+    }
+
+    await flushCurrentPage();
   } finally {
-    for (const canvas of pages) {
-      canvas.width = 0;
-      canvas.height = 0;
-    }
+    canvas.width = 0;
+    canvas.height = 0;
   }
 
   const outBytes = await pdfDoc.save({ useObjectStreams: true });
