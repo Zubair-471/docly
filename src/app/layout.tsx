@@ -83,6 +83,23 @@ export const metadata: Metadata = {
     description: SITE_CONFIG.description,
     images: ["/brand/og-default.png"],
   },
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+  process.env.NEXT_PUBLIC_BING_VERIFICATION
+    ? {
+        verification: {
+          ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+            ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
+            : {}),
+          ...(process.env.NEXT_PUBLIC_BING_VERIFICATION
+            ? {
+                other: {
+                  "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION,
+                },
+              }
+            : {}),
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {

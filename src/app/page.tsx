@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ShieldCheck, UserCheck } from "lucide-react";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { TaskChooser } from "@/components/hub/TaskChooser";
 import { ToolDirectory } from "@/components/hub/ToolDirectory";
 import { BRAND } from "@/lib/brand";
+import { buildPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  path: "/",
+  description: BRAND.description,
+});
 
 const QUICK_ACCESS_LINKS = [
   { href: "/tools/image-compressor", label: "Compress to 20 KB" },

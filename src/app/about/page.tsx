@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/about",
   title: `About ${BRAND.name}`,
   description:
     `Learn how ${BRAND.name} (${BRAND.motto}) provides fast, privacy-first PDF, Word, form photo, and Pakistan finance calculators directly in your browser.`,
-};
+});
 
 export default function AboutPage() {
   return (

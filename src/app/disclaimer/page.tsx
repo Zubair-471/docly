@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/disclaimer",
   title: "Financial & Calculation Disclaimer",
   description:
     `Important disclaimer regarding FBR tax slabs, electricity tariff estimates, PTA mobile duty estimates, and Zakat calculations on ${BRAND.name}.`,
-};
+});
 
 export default function DisclaimerPage() {
   return (

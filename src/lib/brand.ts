@@ -13,7 +13,7 @@ export const BRAND = {
   heroSubline:
     "Fix photos, PDFs and forms in seconds. Your files never leave your phone.",
   description:
-    "Docly — Documents, sorted. Free 100% browser-local PDF editor, PDF to Word & JPG converter, exact-KB photo resizer, CNIC A4 print maker, and Pakistan tax & electricity bill calculators.",
+    "Docly — Documents, sorted. Free browser-local PDF editor, Word & JPG converter, exact-KB photo resizer, CNIC print maker & Pakistan tax tools.",
   /**
    * Derived strictly from NEXT_PUBLIC_SITE_URL with a clearly marked
    * placeholder fallback until a custom domain is connected.

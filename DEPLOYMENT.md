@@ -32,3 +32,11 @@ Static security headers are defined in [`public/_headers`](public/_headers) and 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `eslint`, `tsc --noEmit`, `vitest run`, and `npm run build` on every push and PR. If you also want GitHub Actions to trigger Wrangler deployments directly, set:
 - Repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
 - Repository variables: `CLOUDFLARE_PAGES_PROJECT`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CONTACT_EMAIL`
+
+
+## Search Engine Indexing (Google Search Console & Bing Webmaster Tools)
+
+1. Confirm your final custom domain is set via `NEXT_PUBLIC_SITE_URL` (e.g., `https://docly.pk`) so `sitemap.xml`, `robots.txt`, canonical links, and JSON-LD URLs match your live domain.
+2. Verify domain ownership in **Google Search Console** (DNS TXT record recommended, or set `NEXT_PUBLIC_GSC_VERIFICATION=<token>` in Cloudflare Pages env vars to emit `<meta name="google-site-verification" ...>`).
+3. Verify domain ownership in **Bing Webmaster Tools** (import from GSC or set `NEXT_PUBLIC_BING_VERIFICATION=<token>`).
+4. Submit `https://<your-domain>/sitemap.xml` in both Google Search Console and Bing Webmaster Tools, then inspect a couple of tool URLs (`/tools/image-compressor`, `/tools/cnic-print`) with URL Inspection to confirm indexing.

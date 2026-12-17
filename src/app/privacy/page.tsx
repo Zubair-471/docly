@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/lib/brand";
+import { buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
+  path: "/privacy",
   title: "Privacy Policy",
   description:
     `${BRAND.name} privacy policy: zero file uploads, browser-local processing, localStorage preferences, and advertising disclosures.`,
-};
+});
 
 export default function PrivacyPage() {
   return (

@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { ToolPageShell } from "@/components/layout/ToolPageShell";
 import { WatermarkQrTool } from "@/components/tools/WatermarkQrTool";
+import { buildToolMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Document Watermark (Image/PDF) & WhatsApp QR Poster Maker",
+export const metadata: Metadata = buildToolMetadata({
+  slug: "watermark-qr",
+  title: "PDF & CNIC Watermark + Printable QR Maker",
   description:
-    "Stamp protective diagonal watermarks onto CNIC copies or PDFs locally, and generate printable QR codes and posters for WhatsApp chat links, Wi-Fi, or URLs.",
-};
+    "Add a protective text watermark to CNIC scans and PDFs before SIM or bank use, or create printable WhatsApp and Wi-Fi QR cards locally.",
+});
 
 export default function WatermarkQrPage() {
   return (
@@ -15,17 +17,82 @@ export default function WatermarkQrPage() {
       badge="Protect & Share"
       title="Document Watermark & Printable QR Card Maker"
       subtitle="Protect sensitive ID scans and PDFs with custom text watermarks before sharing, or generate clean QR codes and printable posters for WhatsApp, Wi-Fi, or links."
-      guidePoints={[
-        "Document / Image Watermark works on both JPEG/PNG/WebP images and multi-page PDFs with custom text, opacity, angle, and color.",
-        "QR & WhatsApp Card Maker builds direct wa.me chat links with prefilled messages, Wi-Fi login QR codes, or URLs.",
-        "Export crisp QR PNG, resolution-independent SVG, or a ready-to-print shop poster card.",
+      howToUse={[
+        "Choose either the 'Document / Image Watermark' mode for CNICs, agreements, and multi-page PDFs, or switch to 'QR Poster & Code Maker'.",
+        "For watermarks, upload any JPG, PNG, or PDF file, type your purpose label (e.g., 'ONLY FOR BANK KYC — DEC 2026'), and adjust opacity, angle, and spacing.",
+        "For QR posters, select Link, WhatsApp Chat, or Wi-Fi Login, type your details, and pick a card title for your shop desk, menu, or resume.",
+        "Download the protected watermarked PDF/image or save your high-resolution PNG QR poster ready for printing or WhatsApp sharing.",
       ]}
+      whyUse={[
+        "Watermarking ID copies, domicile certificates, or tenancy contracts with recipient name and date dramatically reduces unauthorized reuse.",
+        "Supports full multi-page PDF watermarking directly via client-side pdf-lib—stamp confidential drafts, invoices, or student portfolios without Adobe Acrobat.",
+        "Shopkeepers, cafés, tutors, and freelancers can print clean scannable QR cards for instant WhatsApp inquiries or guest Wi-Fi connections in seconds.",
+        "Your confidential documents and Wi-Fi passwords remain completely private on your device with zero tracking redirects embedded inside the QR code.",
+      ]}
+      requirements={[
+        {
+          label: "Watermark Formats",
+          detail: "Multi-page PDF files plus JPG/PNG scans with tiled or diagonal center stamp",
+        },
+        {
+          label: "QR Data Types",
+          detail: "Direct URL links, wa.me WhatsApp chat links, and WPA/WPA2 Wi-Fi auto-join codes",
+        },
+        {
+          label: "Safe ID Watermark Formula",
+          detail: "'ONLY FOR [PURPOSE] — [RECIPIENT] — [DATE]' at 25–35% opacity",
+        },
+        {
+          label: "QR Type & Lifespan",
+          detail: "Static direct-encoded QR codes—never expire and carry zero middleman ads",
+        },
+      ]}
+      bilingual={{
+        romanUrduHeading: "Documents par watermark lagayein ya WhatsApp / Wi-Fi QR card banayein",
+        romanUrduBody:
+          "Apni CNIC copy, rent agreement, ya kisi bhi PDF par purpose aur date ka watermark laga kar misuse se bachayein. Ya apni dukaan, office, ya CV ke liye WhatsApp aur Wi-Fi ka saaf printable QR code card seconds mein tayyar karein—bina kisi sign-up ke.",
+        urduHeading: "دستاویزات پر محفوظ واٹر مارک لگائیں یا واٹس ایپ اور وائی فائی QR کارڈ بنائیں",
+        urduBody:
+          "اپنے شناختی کارڈ یا پی ڈی ایف فائل کو کسی کے حوالے کرنے سے پہلے اس پر مقصد اور تاریخ کا واٹر مارک لگائیں تاکہ غلط استعمال نہ ہو سکے۔ اس کے علاوہ کاروبار یا وائی فائی شیئرنگ کے لیے فوری QR پوسٹر بھی بنائیں۔",
+        keywords: [
+          "add watermark to PDF and CNIC",
+          "WhatsApp QR code poster maker",
+          "WiFi QR card generator Pakistan",
+          "protect ID scan watermark",
+        ],
+      }}
       faqs={[
         {
-          question: "Why watermark CNIC or bank documents before sending on WhatsApp?",
+          question: "How opaque should a protective watermark be on a CNIC or PDF document?",
           answer:
-            "Adding a purpose and date watermark like 'FOR ACCOUNT OPENING ONLY – DEC 2026' helps prevent unauthorized reuse of your identity copy.",
+            "Around 25% to 35% opacity works best. It stays clearly visible across the background of the page or ID photo so no one can cleanly crop it out, while keeping underlying text, numbers, and barcodes 100% readable.",
         },
+        {
+          question: "Do the QR codes generated by Docly expire or show a landing-page ad?",
+          answer:
+            "No. Docly creates pure static QR codes that encode your exact URL, WhatsApp phone link, or Wi-Fi credentials directly inside the squares—meaning they work forever with zero subscriptions or redirect trackers.",
+        },
+        {
+          question: "Can I watermark an entire 10-page or 20-page PDF at once?",
+          answer:
+            "Yes. Upload your PDF in the Watermark tab and Docly stamps your chosen diagonal text, color, and opacity across every page inside one exported PDF.",
+        },
+        {
+          question: "How does a Wi-Fi QR poster work for guests or office visitors?",
+          answer:
+            "Enter your Wi-Fi network name (SSID), password, and security type (usually WPA/WPA2). When visitors point any modern Android or iPhone camera at the printed poster, their phone offers a one-tap 'Join Wi-Fi Network' prompt without typing the password.",
+        },
+        {
+          question: "Is my Wi-Fi password or confidential PDF sent to a server?",
+          answer:
+            "Never. Both PDF stamping and QR matrix encoding execute completely in your browser's local memory.",
+        },
+      ]}
+      relatedIds={[
+        "cnic-print",
+        "pdf-editor",
+        "pdf-tools",
+        "signature-maker",
       ]}
     >
       <WatermarkQrTool />
