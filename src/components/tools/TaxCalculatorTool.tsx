@@ -5,6 +5,7 @@ import { formatPKR } from "@/lib/download";
 import {
   calculateFreelancerExportTax,
   calculateSalariedTax,
+  calculateSalaryIncrementImpact,
   PK_SALARIED_SLABS_FY25_26,
 } from "@/lib/calculators/pk-tax";
 import { CopySummaryButton } from "./CopySummaryButton";
@@ -14,10 +15,15 @@ type TaxMode = "salaried" | "freelancer";
 export function TaxCalculatorTool() {
   const [mode, setMode] = useState<TaxMode>("salaried");
   const [monthlySalary, setMonthlySalary] = useState(150_000);
+  const [incrementPercent, setIncrementPercent] = useState(15);
   const [monthlyUsd, setMonthlyUsd] = useState(1_500);
   const [usdRate, setUsdRate] = useState(278);
 
   const salaried = calculateSalariedTax(monthlySalary);
+  const incrementImpact = calculateSalaryIncrementImpact(
+    monthlySalary,
+    incrementPercent,
+  );
   const freelancer = calculateFreelancerExportTax({
     monthlyUsd,
     usdToPkr: usdRate,
@@ -222,6 +228,63 @@ export function TaxCalculatorTool() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              <div className="mt-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-bold text-[var(--text-primary)]">
+                      Salary Raise / Increment Tax Impact
+                    </h3>
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      See how much extra income tax takes from a raise.
+                    </p>
+                  </div>
+                  <label className="flex items-center gap-1.5 text-xs">
+                    <span className="font-medium text-[var(--text-secondary)]">
+                      Raise %
+                    </span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={200}
+                      value={incrementPercent}
+                      onChange={(e) =>
+                        setIncrementPercent(
+                          Math.max(0, Number(e.target.value) || 0),
+                        )
+                      }
+                      className="w-20 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold tabular-nums"
+                    />
+                  </label>
+                </div>
+
+                <dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4 tabular-nums">
+                  <div>
+                    <dt className="text-[var(--text-secondary)]">Gross Raise</dt>
+                    <dd className="font-semibold">
+                      +{formatPKR(incrementImpact.grossRaiseMonthly)}/mo
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[var(--text-secondary)]">Extra Tax</dt>
+                    <dd className="font-semibold text-red-600 dark:text-red-400">
+                      -{formatPKR(incrementImpact.incrementalTaxMonthly)}/mo
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[var(--text-secondary)]">Net Raise</dt>
+                    <dd className="font-semibold text-[var(--accent-primary)]">
+                      +{formatPKR(incrementImpact.netRaiseMonthly)}/mo
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[var(--text-secondary)]">Net Kept</dt>
+                    <dd className="font-semibold">
+                      {incrementImpact.netCapturePercent}%
+                    </dd>
+                  </div>
+                </dl>
               </div>
             </div>
           </div>

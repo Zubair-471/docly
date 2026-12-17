@@ -155,3 +155,51 @@ export function calculateFreelancerExportTax(params: {
     standardMonthlyNetPkr: monthlyGrossPkr - standardMonthlyTaxPkr,
   };
 }
+
+export interface SalaryIncrementImpactResult {
+  currentMonthlyGross: number;
+  currentMonthlyNet: number;
+  newMonthlyGross: number;
+  newMonthlyNet: number;
+  grossRaiseMonthly: number;
+  netRaiseMonthly: number;
+  incrementalTaxMonthly: number;
+  netCapturePercent: number;
+}
+
+export function calculateSalaryIncrementImpact(
+  currentMonthlyGrossPkr: number,
+  incrementPercent: number,
+): SalaryIncrementImpactResult {
+  const safeCurrent = Math.max(
+    0,
+    Number.isFinite(currentMonthlyGrossPkr) ? currentMonthlyGrossPkr : 0,
+  );
+  const safePct = Math.max(
+    0,
+    Number.isFinite(incrementPercent) ? incrementPercent : 0,
+  );
+
+  const before = calculateSalariedTax(safeCurrent);
+  const newMonthlyGross = safeCurrent * (1 + safePct / 100);
+  const after = calculateSalariedTax(newMonthlyGross);
+
+  const grossRaiseMonthly = Math.max(0, after.monthlyGross - before.monthlyGross);
+  const netRaiseMonthly = after.monthlyNet - before.monthlyNet;
+  const incrementalTaxMonthly = Math.max(0, after.monthlyTax - before.monthlyTax);
+  const netCapturePercent =
+    grossRaiseMonthly > 0
+      ? Number(((netRaiseMonthly / grossRaiseMonthly) * 100).toFixed(1))
+      : 100;
+
+  return {
+    currentMonthlyGross: before.monthlyGross,
+    currentMonthlyNet: before.monthlyNet,
+    newMonthlyGross: after.monthlyGross,
+    newMonthlyNet: after.monthlyNet,
+    grossRaiseMonthly,
+    netRaiseMonthly,
+    incrementalTaxMonthly,
+    netCapturePercent,
+  };
+}

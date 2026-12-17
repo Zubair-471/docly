@@ -30,6 +30,23 @@ export function parsePageRanges(rangeInput: string, totalPages: number): number[
   const parts = trimmed.split(",").map((p) => p.trim()).filter(Boolean);
 
   for (const part of parts) {
+    const lowerPart = part.toLowerCase();
+    if (lowerPart === "odd" || lowerPart === "even") {
+      let matched = 0;
+      for (let p = 1; p <= totalPages; p += 1) {
+        if ((lowerPart === "odd" && p % 2 === 1) || (lowerPart === "even" && p % 2 === 0)) {
+          indices.add(p - 1);
+          matched += 1;
+        }
+      }
+      if (matched === 0) {
+        throw new Error(
+          `No matching pages for "${part}" in a ${totalPages}-page PDF.`,
+        );
+      }
+      continue;
+    }
+
     if (/^\d+$/.test(part)) {
       const page = Number.parseInt(part, 10);
       if (page < 1 || page > totalPages) {
@@ -259,6 +276,67 @@ export async function extractPdfPages(
     filename: sanitizeDownloadFilename(file.name, "document", "pdf").replace(
       /\.pdf$/i,
       "-pages-fixmydocs.pdf",
+    ),
+    pageCount: outDoc.getPageCount(),
+    outputBytes: blob.size,
+  };
+}
+
+export interface PdfPageReorderSpec {
+  pageNumber: number; // 1-based page index
+  rotateDeg?: 0 | 90 | 180 | 270;
+}
+
+/**
+ * Reorders, subsets/duplicates, and rotates individual pages of a PDF atomically.
+ */
+export async function reorderAndRotatePdfPages(
+  file: File,
+  sequence: readonly PdfPageReorderSpec[],
+): Promise<PdfOutputResult> {
+  if (sequence.length === 0) {
+    throw new Error("Select at least one page to keep in the output PDF.");
+  }
+  const check = await validatePdfUpload(file);
+  if (!check.ok) {
+    throw new Error(check.message);
+  }
+
+  const { PDFDocument, degrees } = await import("pdf-lib");
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const src = await PDFDocument.load(bytes);
+  const totalPages = src.getPageCount();
+
+  for (const item of sequence) {
+    if (item.pageNumber < 1 || item.pageNumber > totalPages) {
+      throw new Error(
+        `Page ${item.pageNumber} is out of bounds (PDF has ${totalPages} pages).`,
+      );
+    }
+  }
+
+  const outDoc = await PDFDocument.create();
+  const indices = sequence.map((item) => item.pageNumber - 1);
+  const copied = await outDoc.copyPages(src, indices);
+
+  copied.forEach((page, idx) => {
+    outDoc.addPage(page);
+    const delta = sequence[idx]?.rotateDeg ?? 0;
+    if (delta !== 0) {
+      const currentAngle = page.getRotation().angle;
+      page.setRotation(degrees((currentAngle + delta) % 360));
+    }
+  });
+
+  const saved = await outDoc.save({ useObjectStreams: true });
+  const blob = new Blob([new Uint8Array(saved)], { type: "application/pdf" });
+  const stem = file.name.replace(/\.[^/.]+$/, "");
+  return {
+    blob,
+    filename: sanitizeDownloadFilename(
+      `${stem}-reordered-fixmydocs`,
+      "reordered-fixmydocs",
+      "pdf",
     ),
     pageCount: outDoc.getPageCount(),
     outputBytes: blob.size,

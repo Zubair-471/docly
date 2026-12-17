@@ -21,6 +21,7 @@ const MARGIN_X = 96;
 const MARGIN_Y = 96;
 const CONTENT_W = PAGE_W - MARGIN_X * 2;
 const BOTTOM_LIMIT = PAGE_H - MARGIN_Y;
+const IGNORED_HTML_TAGS = new Set(["script", "style", "noscript", "template"]);
 
 function buildFont(
   sizePx: number,
@@ -48,6 +49,10 @@ function collectStyledRuns(node: Node, inherited: InlineStyle): StyledWord[] {
   if (node.nodeType !== 1 /* ELEMENT_NODE */) return [];
   const el = node as Element;
   const tag = el.tagName.toLowerCase();
+
+  if (IGNORED_HTML_TAGS.has(tag)) {
+    return [];
+  }
 
   if (tag === "br") {
     return [{ text: "\n", ...inherited }];
@@ -142,6 +147,69 @@ async function loadImageFromSrc(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
+export type RichHtmlBlock =
+  | { kind: "heading"; level: 1 | 2 | 3 | 4; runs: StyledWord[] }
+  | { kind: "paragraph"; runs: StyledWord[] }
+  | { kind: "list"; ordered: boolean; items: StyledWord[][] }
+  | { kind: "table"; rows: { header: boolean; runs: StyledWord[] }[][] }
+  | { kind: "hr" };
+
+/**
+ * Safely extracts sanitized structured blocks (headings, paragraphs, lists, tables)
+ * from HTML while stripping script, style, and hidden executable markup.
+ */
+export function parseRichHtmlBlocks(html: string): RichHtmlBlock[] {
+  const parsed = new DOMParser().parseFromString(html || "", "text/html");
+  const blocks: RichHtmlBlock[] = [];
+  const defaultStyle: InlineStyle = {
+    bold: false,
+    italic: false,
+    underline: false,
+    mono: false,
+  };
+
+  for (const el of Array.from(parsed.body.children)) {
+    const tag = el.tagName.toLowerCase();
+    if (IGNORED_HTML_TAGS.has(tag)) {
+      continue;
+    }
+    if (tag === "h1" || tag === "h2" || tag === "h3" || tag === "h4") {
+      const level = Number(tag[1]) as 1 | 2 | 3 | 4;
+      blocks.push({
+        kind: "heading",
+        level,
+        runs: collectStyledRuns(el, { ...defaultStyle, bold: true }),
+      });
+    } else if (tag === "hr") {
+      blocks.push({ kind: "hr" });
+    } else if (tag === "ul" || tag === "ol") {
+      const items = Array.from(el.children)
+        .filter((c) => c.tagName.toLowerCase() === "li")
+        .map((li) => collectStyledRuns(li, defaultStyle));
+      blocks.push({ kind: "list", ordered: tag === "ol", items });
+    } else if (tag === "table") {
+      const rows = Array.from(el.querySelectorAll("tr")).map((tr) =>
+        Array.from(tr.querySelectorAll("th,td")).map((cell) => {
+          const header = cell.tagName.toLowerCase() === "th";
+          return {
+            header,
+            runs: collectStyledRuns(cell, { ...defaultStyle, bold: header }),
+          };
+        }),
+      );
+      if (rows.length > 0) {
+        blocks.push({ kind: "table", rows });
+      }
+    } else {
+      const runs = collectStyledRuns(el, defaultStyle);
+      if (runs.length > 0) {
+        blocks.push({ kind: "paragraph", runs });
+      }
+    }
+  }
+  return blocks;
+}
+
 /**
  * Renders semantic HTML (such as mammoth.convertToHtml output from .docx) into a
  * properly formatted multi-page A4 PDF preserving headings, bold/italic/underline,
@@ -221,6 +289,10 @@ export async function renderFormattedHtmlToPdf(
 
   const processElement = async (el: Element, listDepth = 0): Promise<void> => {
     const tag = el.tagName.toLowerCase();
+
+    if (IGNORED_HTML_TAGS.has(tag)) {
+      return;
+    }
 
     if (tag === "h1" || tag === "h2" || tag === "h3" || tag === "h4") {
       const sizeMap: Record<string, number> = { h1: 38, h2: 31, h3: 26, h4: 23 };

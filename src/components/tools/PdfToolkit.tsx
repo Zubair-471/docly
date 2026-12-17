@@ -487,7 +487,7 @@ export function PdfToolkit() {
                 <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
                   {extractFile
                     ? `${extractFile.file.name} (${extractFile.pages} total pages)`
-                    : "Drop a PDF here and enter pages like 1-3, 5."}
+                    : "Drop a PDF here and enter pages like 1-3, 5, odd, or even."}
                 </p>
               </div>
             </div>
@@ -516,7 +516,7 @@ export function PdfToolkit() {
                   type="text"
                   value={rangeInput}
                   onChange={(e) => setRangeInput(e.target.value)}
-                  placeholder="e.g. 1-3, 5"
+                  placeholder="e.g. 1-3, 5, odd, even"
                   className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
                 />
               </label>
