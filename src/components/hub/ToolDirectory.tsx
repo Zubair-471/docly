@@ -139,9 +139,9 @@ export function ToolDirectory() {
               role="tab"
               aria-selected={category === tab.id}
               onClick={() => setCategory(tab.id)}
-              className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
+              className={`min-h-11 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 ${
                 category === tab.id
-                  ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
+                  ? "bg-[var(--bg-surface)] text-[var(--accent-link)] shadow-xs"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -161,14 +161,14 @@ export function ToolDirectory() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search PDF to Word, edit, compress, CNIC, tax…"
-            className="min-h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 py-2 pr-9 pl-10 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
+            className="min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 py-2 pr-11 pl-10 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="absolute top-1/2 right-2.5 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+              className="absolute top-1/2 right-1.5 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -188,7 +188,7 @@ export function ToolDirectory() {
               setQuery("");
               setCategory("all");
             }}
-            className="mt-4 inline-flex min-h-9 items-center rounded-xl bg-[var(--accent-primary)] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+            className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--accent-primary)] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
           >
             Reset Filters
           </button>
@@ -231,15 +231,15 @@ export function ToolDirectory() {
                     </div>
                   </div>
 
-                  <h2 className="font-display mt-4 text-[15px] font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                  <h2 className="font-display mt-4 text-base font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-link)]">
                     {tool.title}
                   </h2>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
                     {tool.description}
                   </p>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-xs font-semibold text-[var(--accent-primary)]">
+                <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-sm font-semibold text-[var(--accent-link)]">
                   <span>Open tool</span>
                   <ArrowUpRight
                     className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
