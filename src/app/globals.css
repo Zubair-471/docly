@@ -3,83 +3,110 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #fafaf9;
+  /* Core Surfaces & Typography */
+  --bg-canvas: #faf7f2;
   --bg-surface: #ffffff;
-  --bg-elevated: #f1f2f5;
-  --bg-glass: rgba(255, 255, 255, 0.84);
-  --bg-inverted: #090b10;
-  --text-inverted: #f8fafc;
-  --border-subtle: #e4e5ea;
-  --border-strong: #c8cbd6;
-  --text-primary: #090b10;
-  --text-secondary: #525866;
-  --accent-primary: #1d4ed8;
-  --accent-primary-hover: #1e40af;
-  --accent-soft: #e0eaff;
-  --accent-soft-text: #1e3a8a;
-  --cat-pdf: #1d4ed8;
-  --cat-pdf-soft: #dbeafe;
-  --cat-photo: #c2410c;
-  --cat-photo-soft: #ffedd5;
-  --cat-finance: #047857;
-  --cat-finance-soft: #d1fae5;
+  --bg-elevated: #f2ede4;
+  --bg-inverted: #1b1f1d;
+  --text-inverted: #faf7f2;
+  --border-subtle: #e2ddd3;
+  --border-strong: #c8c1b4;
+  --text-primary: #1b1f1d;
+  --text-secondary: #4a524e;
+
+  /* Brand Palette: Deep Green + Warm Yellow */
+  --accent-primary: #0b6b4f;
+  --accent-primary-hover: #08543e;
+  --accent-link: #0b6b4f;
+  --accent-soft: #e6f3ee;
+  --accent-soft-text: #08543e;
+
+  --accent-warm: #f5b83d;
+  --accent-warm-soft: #fef5e1;
+  --accent-warm-text: #6b4700;
+
+  /* Category Accents (Accessible AA) */
+  --cat-pdf: #0b6b4f;
+  --cat-pdf-soft: #e6f3ee;
+  --cat-photo: #9a4a00;
+  --cat-photo-soft: #fef3e2;
+  --cat-finance: #14532d;
+  --cat-finance-soft: #dcfce7;
+
+  /* Semantic Status */
+  --status-success: #0b6b4f;
+  --status-success-bg: #e6f3ee;
+  --status-warning: #854d0e;
+  --status-warning-bg: #fef9c3;
+  --status-error: #b91c1c;
+  --status-error-bg: #fee2e2;
+
+  /* Elevation & Radius */
+  --radius-md: 0.75rem; /* 12px */
+  --radius-lg: 1rem; /* 16px */
   --shadow-card:
-    0 1px 2px rgba(9, 11, 16, 0.04),
-    0 6px 18px -10px rgba(9, 11, 16, 0.08);
+    0 1px 2px rgba(27, 31, 29, 0.04),
+    0 4px 14px -6px rgba(27, 31, 29, 0.07);
   --shadow-card-hover:
-    0 4px 12px rgba(29, 78, 216, 0.08),
-    0 20px 38px -14px rgba(29, 78, 216, 0.16);
+    0 2px 6px rgba(11, 107, 79, 0.08),
+    0 10px 24px -10px rgba(11, 107, 79, 0.14);
 }
 
 .dark {
-  --bg-canvas: #05070b;
-  --bg-surface: #0c1018;
-  --bg-elevated: #141a26;
-  --bg-glass: rgba(12, 16, 24, 0.82);
-  --bg-inverted: #0e1420;
-  --text-inverted: #f8fafc;
-  --border-subtle: #1e2636;
-  --border-strong: #2e3950;
-  --text-primary: #f4f6fa;
-  --text-secondary: #98a2b3;
-  --accent-primary: #3b82f6;
-  --accent-primary-hover: #60a5fa;
-  --accent-soft: rgba(59, 130, 246, 0.18);
-  --accent-soft-text: #93c5fd;
-  --cat-pdf: #60a5fa;
-  --cat-pdf-soft: rgba(59, 130, 246, 0.16);
-  --cat-photo: #fb923c;
-  --cat-photo-soft: rgba(249, 115, 22, 0.16);
-  --cat-finance: #34d399;
-  --cat-finance-soft: rgba(16, 185, 129, 0.16);
+  --bg-canvas: #0f1412;
+  --bg-surface: #161d1a;
+  --bg-elevated: #1f2924;
+  --bg-inverted: #1c2622;
+  --text-inverted: #faf7f2;
+  --border-subtle: #2b3831;
+  --border-strong: #3e5046;
+  --text-primary: #f4f1ea;
+  --text-secondary: #b8c4be;
+
+  --accent-primary: #147a5b;
+  --accent-primary-hover: #0e6148;
+  --accent-link: #56d4aa;
+  --accent-soft: rgba(20, 122, 91, 0.24);
+  --accent-soft-text: #86efcd;
+
+  --accent-warm: #f5b83d;
+  --accent-warm-soft: rgba(245, 184, 61, 0.18);
+  --accent-warm-text: #fcd34d;
+
+  --cat-pdf: #56d4aa;
+  --cat-pdf-soft: rgba(20, 122, 91, 0.22);
+  --cat-photo: #fbbf24;
+  --cat-photo-soft: rgba(245, 184, 61, 0.18);
+  --cat-finance: #6ee7b7;
+  --cat-finance-soft: rgba(16, 185, 129, 0.2);
+
+  --status-success: #6ee7b7;
+  --status-success-bg: rgba(16, 185, 129, 0.16);
+  --status-warning: #fcd34d;
+  --status-warning-bg: rgba(245, 184, 61, 0.16);
+  --status-error: #fca5a5;
+  --status-error-bg: rgba(239, 68, 68, 0.16);
+
   --shadow-card:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 10px 28px -12px rgba(0, 0, 0, 0.65);
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 6px 18px -8px rgba(0, 0, 0, 0.55);
   --shadow-card-hover:
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    0 20px 42px -12px rgba(59, 130, 246, 0.25);
+    0 4px 12px rgba(0, 0, 0, 0.45),
+    0 14px 28px -10px rgba(20, 122, 91, 0.24);
 }
 
 html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  font-size: 16px;
   scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(
-      ellipse 70% 42% at 15% -8%,
-      rgba(29, 78, 216, 0.08),
-      transparent 65%
-    ),
-    radial-gradient(
-      ellipse 55% 36% at 88% -6%,
-      rgba(194, 65, 12, 0.05),
-      transparent 65%
-    );
   color: var(--text-primary);
+  font-size: 1rem;
+  line-height: 1.6;
   font-family:
     var(--font-sans),
     ui-sans-serif,
@@ -92,23 +119,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-.dark body {
-  background-image:
-    radial-gradient(
-      ellipse 70% 42% at 15% -8%,
-      rgba(59, 130, 246, 0.16),
-      transparent 65%
-    ),
-    radial-gradient(
-      ellipse 55% 36% at 88% -6%,
-      rgba(249, 115, 22, 0.08),
-      transparent 65%
-    );
-}
-
 h1,
 h2,
 h3,
+h4,
 .font-display {
   font-family:
     var(--font-display),
@@ -127,6 +141,15 @@ code {
     Menlo,
     Consolas,
     monospace;
+}
+
+.font-urdu {
+  font-family:
+    var(--font-urdu),
+    "Noto Nastaliq Urdu",
+    "Jameel Noori Nastaleeq",
+    serif;
+  line-height: 2.15;
 }
 
 .tabular-nums {
@@ -149,17 +172,19 @@ button:disabled {
 .studio-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
 }
 
 .studio-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   transition:
-    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 200ms ease,
-    box-shadow 220ms ease;
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .studio-panel:hover {
@@ -168,11 +193,22 @@ button:disabled {
 }
 
 .studio-blueprint {
-  background-image: radial-gradient(
-    rgba(113, 119, 134, 0.18) 1px,
-    transparent 1px
-  );
-  background-size: 20px 20px;
+  background-color: var(--bg-surface);
+}
+
+@keyframes docly-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.docly-check-pop {
+  animation: docly-check-pop 160ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
