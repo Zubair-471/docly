@@ -23,12 +23,12 @@ export function Footer() {
               </span>
             </div>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Browser-native document studio and Pakistan financial suite. Zero
-              uploads, zero sign-ups, built for instant private work.
+              Free document, photo, and Pakistan finance utilities that work
+              right inside your browser—with zero uploads and no sign-ups.
             </p>
             <div className="font-mono inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              100% CLIENT-SIDE ENGINE
+              PRIVATE IN-BROWSER TOOLS
             </div>
           </div>
 
@@ -103,10 +103,10 @@ export function Footer() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-[11px] text-[var(--text-secondary)] sm:flex-row sm:items-center">
           <span>
-            &copy; {new Date().getFullYear()} FixMyDocs Studio · Free Browser Utilities
+            &copy; {new Date().getFullYear()} FixMyDocs · Free Browser Utilities
           </span>
           <span className="font-mono">
-            Files processed strictly in local RAM
+            Your files stay on your device
           </span>
         </div>
       </div>

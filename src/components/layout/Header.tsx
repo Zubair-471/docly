@@ -7,13 +7,11 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const NAV_LINKS = [
-  { href: "/tools/pdf-editor", label: "Edit PDF" },
-  { href: "/tools/document-converter", label: "PDF ↔ Word" },
-  { href: "/tools/pdf-compressor", label: "Compress" },
-  { href: "/tools/cnic-print", label: "CNIC Print" },
-  { href: "/tools/passport-photo", label: "Passport" },
-  { href: "/tools/tax-calculator", label: "Tax" },
-  { href: "/tools/electricity-bill", label: "Electricity" },
+  { href: "/#tools", label: "All Tools" },
+  { href: "/tools/document-converter", label: "PDF & Word" },
+  { href: "/tools/cnic-print", label: "Photo & CNIC" },
+  { href: "/tools/tax-calculator", label: "Tax & Bills" },
+  { href: "/about", label: "About" },
 ] as const;
 
 export function Header() {
@@ -39,23 +37,26 @@ export function Header() {
               FixMyDocs
             </span>
             <span className="font-mono hidden text-[10px] font-medium tracking-wider text-[var(--text-secondary)] uppercase sm:block">
-              Zero-Upload Studio
+              Private Browser Tools
             </span>
           </div>
         </Link>
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-0.5 rounded-xl bg-[var(--bg-elevated)]/80 p-1 lg:flex"
+          className="hidden items-center gap-1 rounded-xl bg-[var(--bg-elevated)]/80 p-1 lg:flex"
         >
           {NAV_LINKS.map((item) => {
-            const active = pathname === item.href;
+            const active =
+              item.href === "/#tools"
+                ? pathname === "/"
+                : pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all duration-150 ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 ${
                   active
                     ? "bg-[var(--bg-surface)] font-semibold text-[var(--accent-primary)] shadow-xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -68,13 +69,6 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/tools/document-converter"
-            className="hidden items-center gap-1 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--accent-primary-hover)] xl:inline-flex"
-          >
-            <span>Convert</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
           <ThemeToggle />
           <button
             type="button"
@@ -83,7 +77,7 @@ export function Header() {
             aria-label={
               mobileOpen ? "Close navigation menu" : "Open navigation menu"
             }
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -99,9 +93,12 @@ export function Header() {
           aria-label="Mobile navigation"
           className="mx-auto mt-2 max-w-6xl rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-xl lg:hidden"
         >
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {NAV_LINKS.map((item) => {
-              const active = pathname === item.href;
+              const active =
+                item.href === "/#tools"
+                  ? pathname === "/"
+                  : pathname === item.href;
               return (
                 <Link
                   key={item.href}
@@ -119,14 +116,6 @@ export function Header() {
                 </Link>
               );
             })}
-            <Link
-              href="/about"
-              onClick={() => setMobileOpen(false)}
-              className="flex min-h-11 items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/70 px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
-            >
-              <span>About FixMyDocs</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
-            </Link>
           </div>
         </nav>
       )}

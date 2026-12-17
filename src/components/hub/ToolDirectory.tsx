@@ -34,8 +34,6 @@ const PHOTO_TOOL_IDS = new Set([
   "signature-maker",
 ]);
 
-const FLAGSHIP_IDS = new Set(["pdf-editor", "document-converter"]);
-
 function getToolVisuals(tool: ToolDefinition) {
   let Icon = Sparkles;
   switch (tool.id) {
@@ -120,16 +118,8 @@ export function ToolDirectory() {
     );
   });
 
-  const showSpotlightSplit = category === "all" && !normalizedQuery;
-  const flagshipTools = showSpotlightSplit
-    ? filteredTools.filter((t) => FLAGSHIP_IDS.has(t.id))
-    : [];
-  const matrixTools = showSpotlightSplit
-    ? filteredTools.filter((t) => !FLAGSHIP_IDS.has(t.id))
-    : filteredTools;
-
   return (
-    <section aria-label="All tools directory" className="mt-8">
+    <section id="tools" aria-label="All tools directory" className="mt-8 scroll-mt-24">
       <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div
           role="tablist"
@@ -204,136 +194,61 @@ export function ToolDirectory() {
           </button>
         </div>
       ) : (
-        <div className="mt-5 space-y-4">
-          {flagshipTools.length > 0 && (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {flagshipTools.map((tool) => {
-                const { Icon, accentVar, softVar, groupLabel } =
-                  getToolVisuals(tool);
-                return (
-                  <Link
-                    key={tool.id}
-                    href={tool.href}
-                    className="studio-panel group relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
-                          style={{
-                            backgroundColor: softVar,
-                            color: accentVar,
-                          }}
-                        >
-                          <Icon className="h-5 w-5" aria-hidden="true" />
-                        </span>
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              className="font-mono rounded-md px-2 py-0.5 text-[10px] font-bold uppercase"
-                              style={{
-                                backgroundColor: softVar,
-                                color: accentVar,
-                              }}
-                            >
-                              Flagship · {groupLabel}
-                            </span>
-                            <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
-                              {tool.badge}
-                            </span>
-                          </div>
-                          <h2 className="font-display mt-2 text-lg font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                            {tool.title}
-                          </h2>
-                        </div>
-                      </div>
-                    </div>
-
-                    <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
-                      {tool.description}
-                    </p>
-
-                    <div className="mt-5 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3.5 text-xs font-bold text-[var(--accent-primary)]">
-                      <div className="font-mono flex flex-wrap gap-1.5 text-[10px] font-medium text-[var(--text-secondary)]">
-                        {tool.keywords.slice(0, 4).map((kw) => (
-                          <span
-                            key={kw}
-                            className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 uppercase"
-                          >
-                            {kw}
-                          </span>
-                        ))}
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1">
-                        Open workspace
-                        <ArrowUpRight
-                          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          aria-hidden="true"
-                        />
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredTools.map((tool) => {
+            const { Icon, accentVar, softVar, groupLabel } =
+              getToolVisuals(tool);
+            return (
+              <Link
+                key={tool.id}
+                href={tool.href}
+                className="studio-panel group flex flex-col justify-between rounded-2xl p-5 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="inline-flex h-10 w-10 items-center justify-center rounded-xl"
+                      style={{
+                        backgroundColor: softVar,
+                        color: accentVar,
+                      }}
+                    >
+                      <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                        {groupLabel}
                       </span>
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {matrixTools.map((tool) => {
-              const { Icon, accentVar, softVar, groupLabel } =
-                getToolVisuals(tool);
-              return (
-                <Link
-                  key={tool.id}
-                  href={tool.href}
-                  className="studio-panel group flex flex-col justify-between rounded-2xl p-5 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
                       <span
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl"
+                        className="rounded-md px-2 py-0.5 text-[10px] font-semibold"
                         style={{
                           backgroundColor: softVar,
                           color: accentVar,
                         }}
                       >
-                        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                        {tool.badge}
                       </span>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
-                          {groupLabel}
-                        </span>
-                        <span
-                          className="rounded-md px-2 py-0.5 text-[10px] font-semibold"
-                          style={{
-                            backgroundColor: softVar,
-                            color: accentVar,
-                          }}
-                        >
-                          {tool.badge}
-                        </span>
-                      </div>
                     </div>
-
-                    <h2 className="font-display mt-4 text-[15px] font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
-                      {tool.title}
-                    </h2>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      {tool.description}
-                    </p>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-xs font-semibold text-[var(--accent-primary)]">
-                    <span>Open utility</span>
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+                  <h2 className="font-display mt-4 text-[15px] font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                    {tool.title}
+                  </h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {tool.description}
+                  </p>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3 text-xs font-semibold text-[var(--accent-primary)]">
+                  <span>Open tool</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </div>
+              </Link>
+            );
+          })}
         </div>
       )}
     </section>
