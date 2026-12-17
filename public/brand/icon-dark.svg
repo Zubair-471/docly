@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Docly icon">
+  <rect x="1" y="1" width="30" height="30" rx="8" fill="#138A67" />
+  <path d="M9.5 6.5h8.2L23 11.8V24a1.8 1.8 0 0 1-1.8 1.8H9.5A1.8 1.8 0 0 1 7.7 24V8.3a1.8 1.8 0 0 1 1.8-1.8Z" fill="#FAF7F2" />
+  <path d="M17.7 6.5v3.8a1.5 1.5 0 0 0 1.5 1.5H23l-5.3-5.3Z" fill="#F5B83D" />
+  <path d="m11.6 17.5 2.8 2.8 5.4-5.7" fill="none" stroke="#0B6B4F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

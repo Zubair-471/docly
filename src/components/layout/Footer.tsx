@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DoclyLogo } from "@/components/brand/DoclyLogo";
 import { BRAND } from "@/lib/brand";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
@@ -15,14 +16,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-inverted)] text-xs font-extrabold text-white dark:bg-[var(--accent-primary)]">
-                {BRAND.name.slice(0, 1)}
-              </span>
-              <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)]">
-                {BRAND.name}
-              </span>
-            </div>
+            <DoclyLogo size="sm" showMotto />
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               Free document, photo, and Pakistan finance utilities that work
               right inside your browser—with zero uploads and no sign-ups.
