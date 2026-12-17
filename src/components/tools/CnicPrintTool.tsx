@@ -11,6 +11,9 @@ import {
 } from "@/lib/media/cnic-print";
 import { validateImageUpload } from "@/lib/media/file-security";
 import { ObjectUrlRegistry } from "@/lib/object-url";
+import { saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 export function CnicPrintTool() {
   const frontInputRef = useRef<HTMLInputElement>(null);
@@ -37,11 +40,38 @@ export function CnicPrintTool() {
     return registryRef.current;
   };
 
+  useRestoredToolPrefs(
+    "cnic-print",
+    {
+      layout: "stacked" as CnicPrintLayout,
+      exportFormat: "image/jpeg" as CnicExportFormat,
+    },
+    (saved) => {
+      if (
+        saved.layout === "stacked" ||
+        saved.layout === "side-by-side" ||
+        saved.layout === "two-sets"
+      ) {
+        setLayout(saved.layout);
+      }
+      if (
+        saved.exportFormat === "image/jpeg" ||
+        saved.exportFormat === "application/pdf"
+      ) {
+        setExportFormat(saved.exportFormat);
+      }
+    },
+  );
+
   useEffect(() => {
     return () => {
       registryRef.current?.revokeAll();
     };
   }, []);
+
+  useEffect(() => {
+    saveToolPrefs("cnic-print", { layout, exportFormat });
+  }, [layout, exportFormat]);
 
   const runRender = async (
     nextFront: File | null,
@@ -123,6 +153,7 @@ export function CnicPrintTool() {
                   ref={ref}
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
+                  aria-label={`Upload CNIC ${side} photo`}
                   onChange={(e) => {
                     void handleSelectSide(side, e.target.files?.[0]);
                     e.target.value = "";
@@ -332,11 +363,27 @@ export function CnicPrintTool() {
           type="button"
           disabled={!frontFile || isWorking}
           onClick={() => void runRender(frontFile, backFile)}
-          className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
         >
           {isWorking ? "Rendering A4…" : "Refresh A4 Preview"}
         </button>
       </aside>
+
+      {result && (
+        <div className="lg:col-span-2">
+          <MobileStickyDownloadBar
+            filename={result.filename}
+            sizeLabel={`${result.width} × ${result.height} px · ${formatBytes(result.blob.size)}`}
+            buttonLabel={
+              exportFormat === "application/pdf"
+                ? "Download CNIC PDF"
+                : "Download CNIC A4"
+            }
+            shareMessage="Format CNIC front & back at exact 85.6 × 54 mm size on A4 without uploading your ID card:"
+            onDownload={() => triggerBlobDownload(result.blob, result.filename)}
+          />
+        </div>
+      )}
     </div>
   );
 }

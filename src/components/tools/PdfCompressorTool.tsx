@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertCircle, Download, FileDown, Upload } from "lucide-react";
 import { formatBytes, triggerBlobDownload } from "@/lib/download";
 import { validatePdfUpload } from "@/lib/media/file-security";
@@ -8,6 +8,9 @@ import {
   compressPdfFile,
   type PdfCompressResult,
 } from "@/lib/media/pdf-compress";
+import { formatFriendlyDocError, saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 type DpiPreset = 96 | 130 | 170;
 
@@ -22,6 +25,30 @@ export function PdfCompressorTool() {
   const [isWorking, setIsWorking] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useRestoredToolPrefs(
+    "pdf-compressor",
+    {
+      dpi: 130 as DpiPreset,
+      quality: 0.68,
+    },
+    (saved) => {
+      if (saved.dpi === 96 || saved.dpi === 130 || saved.dpi === 170) {
+        setDpi(saved.dpi);
+      }
+      if (
+        Number.isFinite(saved.quality) &&
+        saved.quality >= 0.4 &&
+        saved.quality <= 0.9
+      ) {
+        setQuality(saved.quality);
+      }
+    },
+  );
+
+  useEffect(() => {
+    saveToolPrefs("pdf-compressor", { dpi, quality });
+  }, [dpi, quality]);
 
   const handleSelectFile = async (selected?: File) => {
     if (!selected) return;
@@ -50,7 +77,7 @@ export function PdfCompressorTool() {
       });
       setResult(output);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to compress PDF.");
+      setError(formatFriendlyDocError(err, "pdf"));
     } finally {
       setIsWorking(false);
       setProgress(null);
@@ -251,6 +278,18 @@ export function PdfCompressorTool() {
           {isWorking ? "Compressing PDF…" : "Compress PDF Locally"}
         </button>
       </aside>
+
+      {result && (
+        <div className="lg:col-span-2">
+          <MobileStickyDownloadBar
+            filename={result.filename}
+            sizeLabel={`${formatBytes(result.outputBytes)} (${result.savedPercent}% saved · ${result.pageCount} pages)`}
+            buttonLabel="Download PDF"
+            shareMessage={`I shrunk a ${result.pageCount}-page PDF to ${formatBytes(result.outputBytes)} locally in my browser with Docly:`}
+            onDownload={() => triggerBlobDownload(result.blob, result.filename)}
+          />
+        </div>
+      )}
     </div>
   );
 }

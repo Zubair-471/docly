@@ -18,6 +18,7 @@ import {
   convertTextToWordDocx,
   convertWordDocxFile,
   renderTextToPdfBlob,
+  validateDocxUpload,
   type ConvertedOutputItem,
   type ImageTargetFormat,
   type PdfToWordMode,
@@ -26,7 +27,9 @@ import {
   validateImageUpload,
   validatePdfUpload,
 } from "@/lib/media/file-security";
+import { formatFriendlyDocError } from "@/lib/tool-storage";
 import { CopySummaryButton } from "./CopySummaryButton";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 type ConverterTab =
   | "pdf-to-word"
@@ -149,9 +152,20 @@ export function DocumentConverterTool() {
         `Converted "${docxFile.name}" locally (${item.label}).`,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Word conversion failed.");
+      setError(formatFriendlyDocError(err, "docx"));
     } finally {
       setIsWorking(false);
+    }
+  };
+
+  const handleSelectDocx = async (file?: File) => {
+    if (!file) return;
+    resetOutputs();
+    try {
+      await validateDocxUpload(file);
+      setDocxFile(file);
+    } catch (err) {
+      setError(formatFriendlyDocError(err, "docx"));
     }
   };
 
@@ -429,8 +443,7 @@ export function DocumentConverterTool() {
                 type="file"
                 accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 onChange={(e) => {
-                  resetOutputs();
-                  setDocxFile(e.target.files?.[0] ?? null);
+                  void handleSelectDocx(e.target.files?.[0]);
                   e.target.value = "";
                 }}
                 className="sr-only"
@@ -653,7 +666,7 @@ export function DocumentConverterTool() {
                 <button
                   type="button"
                   onClick={() => triggerBlobDownload(item.blob, item.filename)}
-                  className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-md bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   Save
@@ -689,6 +702,30 @@ export function DocumentConverterTool() {
                 className="h-72 w-full bg-white"
               />
             </div>
+          )}
+
+          {outputs[0] && (
+            <MobileStickyDownloadBar
+              filename={
+                outputs.length > 1
+                  ? `${outputs.length} converted files`
+                  : outputs[0].filename
+              }
+              sizeLabel={`${outputs[0].label} · ${formatBytes(outputs[0].outputBytes)}`}
+              buttonLabel={
+                outputs.length > 1
+                  ? `Download All (${outputs.length})`
+                  : "Download Converted File"
+              }
+              shareMessage="Convert PDF to Word, Word to PDF, and images offline in your browser with Docly:"
+              onDownload={() => {
+                outputs.forEach((item, idx) => {
+                  window.setTimeout(() => {
+                    triggerBlobDownload(item.blob, item.filename);
+                  }, idx * 120);
+                });
+              }}
+            />
           )}
         </div>
       )}

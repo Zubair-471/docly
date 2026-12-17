@@ -14,6 +14,9 @@ import {
   type WatermarkOutput,
 } from "@/lib/media/watermark-media";
 import { ObjectUrlRegistry } from "@/lib/object-url";
+import { formatFriendlyDocError, saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 type TabMode = "watermark" | "qr";
 
@@ -65,11 +68,52 @@ export function WatermarkQrTool() {
     return registryRef.current;
   };
 
+  useRestoredToolPrefs(
+    "watermark-qr",
+    {
+      tab: "watermark" as TabMode,
+      wmOpacity: 0.28,
+      wmAngle: -35,
+      wmTiled: true,
+      qrMode: "whatsapp" as QrMode,
+    },
+    (saved) => {
+      if (saved.tab === "watermark" || saved.tab === "qr") setTab(saved.tab);
+      if (
+        Number.isFinite(saved.wmOpacity) &&
+        saved.wmOpacity >= 0.1 &&
+        saved.wmOpacity <= 0.7
+      ) {
+        setWmOpacity(saved.wmOpacity);
+      }
+      if (
+        Number.isFinite(saved.wmAngle) &&
+        saved.wmAngle >= -60 &&
+        saved.wmAngle <= 60
+      ) {
+        setWmAngle(saved.wmAngle);
+      }
+      if (typeof saved.wmTiled === "boolean") setWmTiled(saved.wmTiled);
+      if (
+        saved.qrMode === "whatsapp" ||
+        saved.qrMode === "url" ||
+        saved.qrMode === "wifi" ||
+        saved.qrMode === "text"
+      ) {
+        setQrMode(saved.qrMode);
+      }
+    },
+  );
+
   useEffect(() => {
     return () => {
       registryRef.current?.revokeAll();
     };
   }, []);
+
+  useEffect(() => {
+    saveToolPrefs("watermark-qr", { tab, wmOpacity, wmAngle, wmTiled, qrMode });
+  }, [tab, wmOpacity, wmAngle, wmTiled, qrMode]);
 
   const applyWatermark = async (
     target = wmFile,
@@ -104,7 +148,7 @@ export function WatermarkQrTool() {
       setWmResult(output);
       setWmPreviewUrl(nextPreview);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to watermark file.");
+      setError(formatFriendlyDocError(err, "pdf"));
     } finally {
       setIsWorking(false);
     }
@@ -228,6 +272,7 @@ export function WatermarkQrTool() {
                 ref={wmInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp,application/pdf,.pdf"
+                aria-label="Upload image or PDF to watermark"
                 onChange={(e) => {
                   void handleSelectWmFile(e.target.files?.[0]);
                   e.target.value = "";
@@ -629,6 +674,28 @@ export function WatermarkQrTool() {
             )}
           </div>
         </div>
+      )}
+
+      {tab === "watermark" && wmResult && (
+        <MobileStickyDownloadBar
+          filename={wmResult.filename}
+          sizeLabel={formatBytes(wmResult.outputBytes)}
+          buttonLabel="Download Watermarked File"
+          shareMessage="Protect CNIC copies and PDFs with custom watermarks locally using Docly:"
+          onDownload={() => triggerBlobDownload(wmResult.blob, wmResult.filename)}
+        />
+      )}
+
+      {tab === "qr" && qrOutputs && (
+        <MobileStickyDownloadBar
+          filename={qrOutputs.posterFilename}
+          sizeLabel={`PNG & printable poster · ${formatBytes(qrOutputs.posterBlob.size)}`}
+          buttonLabel="Download QR Poster"
+          shareMessage="Create custom WhatsApp, Wi-Fi, and URL QR cards offline with Docly:"
+          onDownload={() =>
+            triggerBlobDownload(qrOutputs.posterBlob, qrOutputs.posterFilename)
+          }
+        />
       )}
     </div>
   );

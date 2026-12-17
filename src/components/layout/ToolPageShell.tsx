@@ -45,13 +45,13 @@ export function ToolPageShell({
   const relatedTools = [...sameCategory, ...others].slice(0, 3);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 sm:px-6 sm:pb-8 lg:py-8">
       <div className="studio-panel studio-blueprint mb-6 overflow-hidden rounded-3xl p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-semibold text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-semibold text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-link)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               All Tools
@@ -88,32 +88,35 @@ export function ToolPageShell({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-3 text-center backdrop-blur-sm lg:col-span-4">
-            <div>
-              <div className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
-                STEP 01
+          <ol
+            aria-label="3-step workflow"
+            className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-center lg:col-span-4"
+          >
+            <li className="rounded-xl bg-[var(--bg-surface)] px-2 py-2">
+              <div className="font-mono text-[11px] font-bold text-[var(--accent-link)]">
+                01
               </div>
-              <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
-                Drop Input
+              <div className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
+                Upload
               </div>
-            </div>
-            <div className="border-x border-[var(--border-subtle)]">
-              <div className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
-                STEP 02
+            </li>
+            <li className="rounded-xl bg-[var(--bg-surface)] px-2 py-2">
+              <div className="font-mono text-[11px] font-bold text-[var(--accent-link)]">
+                02
               </div>
-              <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
-                Customize
+              <div className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
+                Adjust
               </div>
-            </div>
-            <div>
-              <div className="font-mono text-[10px] font-semibold text-[var(--accent-primary)]">
-                STEP 03
+            </li>
+            <li className="rounded-xl bg-[var(--bg-surface)] px-2 py-2">
+              <div className="font-mono text-[11px] font-bold text-[var(--accent-link)]">
+                03
               </div>
-              <div className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
-                Save Local
+              <div className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
+                Download
               </div>
-            </div>
-          </div>
+            </li>
+          </ol>
         </div>
       </div>
 

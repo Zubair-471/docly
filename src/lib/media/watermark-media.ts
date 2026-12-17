@@ -4,6 +4,7 @@ import {
   validateImageUpload,
   validatePdfUpload,
 } from "./file-security";
+import { formatFriendlyDocError } from "../tool-storage";
 
 export interface WatermarkOptions {
   text: string;
@@ -123,7 +124,12 @@ export async function watermarkPdfFile(
 
   const { PDFDocument, StandardFonts, degrees, rgb } = await import("pdf-lib");
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const doc = await PDFDocument.load(bytes);
+  let doc;
+  try {
+    doc = await PDFDocument.load(bytes);
+  } catch (err) {
+    throw new Error(formatFriendlyDocError(err, "pdf"));
+  }
   const font = await doc.embedFont(StandardFonts.HelveticaBold);
   const { r, g, b } = hexToRgbFraction(options.colorHex);
   const opacity = Math.min(0.8, Math.max(0.08, options.opacity));

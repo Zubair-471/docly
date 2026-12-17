@@ -32,7 +32,7 @@ export function ThemeToggle() {
             onClick={() => setThemeMode(mode)}
             aria-pressed={active}
             aria-label={`Use ${label.toLowerCase()} theme`}
-            className={`inline-flex min-h-8 min-w-8 items-center justify-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] ${
               active
                 ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

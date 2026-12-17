@@ -36,6 +36,8 @@ import {
   renderPdfPageToCanvas,
 } from "@/lib/media/pdfjs-client";
 import { ObjectUrlRegistry } from "@/lib/object-url";
+import { formatFriendlyDocError } from "@/lib/tool-storage";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 export function PdfEditorTool() {
   const previewWrapRef = useRef<HTMLDivElement>(null);
@@ -268,9 +270,7 @@ export function PdfEditorTool() {
       });
       setExportResult(res);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to export edited PDF.",
-      );
+      setError(formatFriendlyDocError(err, "pdf"));
     } finally {
       setIsExporting(false);
     }
@@ -734,6 +734,20 @@ export function PdfEditorTool() {
           {isExporting ? "Exporting PDF…" : "Export Edited PDF"}
         </button>
       </aside>
+
+      {exportResult && (
+        <div className="lg:col-span-2">
+          <MobileStickyDownloadBar
+            filename={exportResult.filename}
+            sizeLabel={`${exportResult.pageCount} pages · ${formatBytes(exportResult.outputBytes)}`}
+            buttonLabel="Download Edited PDF"
+            shareMessage="Edit, sign, redact, and rotate PDFs privately in your browser with Docly:"
+            onDownload={() =>
+              triggerBlobDownload(exportResult.blob, exportResult.filename)
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }

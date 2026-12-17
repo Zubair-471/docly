@@ -1,4 +1,5 @@
 import { canvasToBlob, decodeImageForCanvas } from "./canvas-utils";
+import { formatFriendlyDocError } from "../tool-storage";
 import {
   MAX_IMAGE_FILE_BYTES,
   sanitizeDownloadFilename,
@@ -329,8 +330,13 @@ export async function convertWordDocxFile(
     buffer: new Uint8Array(buffer),
   };
 
+  let rawRes;
   if (target === "txt") {
-    const rawRes = await mammoth.extractRawText(mammothInput);
+    try {
+      rawRes = await mammoth.extractRawText(mammothInput);
+    } catch (err) {
+      throw new Error(formatFriendlyDocError(err, "docx"));
+    }
     const text = rawRes.value.trim();
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     return {
@@ -341,7 +347,12 @@ export async function convertWordDocxFile(
     };
   }
 
-  const htmlRes = await mammoth.convertToHtml(mammothInput);
+  let htmlRes;
+  try {
+    htmlRes = await mammoth.convertToHtml(mammothInput);
+  } catch (err) {
+    throw new Error(formatFriendlyDocError(err, "docx"));
+  }
   const safeHtmlDoc = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${file.name.replace(/[<>&"]/g, "")}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:740px;margin:2rem auto;line-height:1.6;padding:0 1.25rem;color:#0f172a;background:#fff}h1,h2,h3,h4{margin:1.2em 0 .5em;line-height:1.3}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #cbd5e1;padding:6px 10px;text-align:left}th{background:#f1f5f9}img{max-width:100%;height:auto}</style></head><body>${htmlRes.value}</body></html>`;
 
   if (target === "html") {

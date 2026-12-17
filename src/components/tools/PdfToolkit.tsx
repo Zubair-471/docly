@@ -6,7 +6,6 @@ import {
   ArrowDown,
   ArrowUp,
   Copy,
-  Download,
   FilePlus2,
   FileText,
   RotateCw,
@@ -29,6 +28,8 @@ import {
   type PdfOutputResult,
   type PdfPageMode,
 } from "@/lib/media/pdf-operations";
+import { formatFriendlyDocError } from "@/lib/tool-storage";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 type PdfTab = "images-to-pdf" | "merge" | "extract" | "reorder";
 
@@ -152,7 +153,7 @@ export function PdfToolkit() {
       const res = await mergePdfs(mergeFiles.map((item) => item.file));
       setLastResult(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to merge PDFs.");
+      setError(formatFriendlyDocError(err, "pdf"));
     } finally {
       setIsWorking(false);
     }
@@ -172,7 +173,7 @@ export function PdfToolkit() {
       setExtractFile({ file, pages });
       setRangeInput(pages > 1 ? `1-${Math.min(2, pages)}` : "1");
     } catch {
-      setError(`Could not read "${file.name}". Ensure it is a valid PDF.`);
+      setError(`Could not read "${file.name}". Ensure it is a valid, non-encrypted PDF.`);
     }
   };
 
@@ -185,9 +186,7 @@ export function PdfToolkit() {
       const res = await extractPdfPages(extractFile.file, rangeInput);
       setLastResult(res);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to extract PDF pages.",
-      );
+      setError(formatFriendlyDocError(err, "pdf"));
     } finally {
       setIsWorking(false);
     }
@@ -751,26 +750,15 @@ export function PdfToolkit() {
       )}
 
       {lastResult && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--accent-primary)] bg-[var(--accent-soft)]/35 p-4">
-          <div className="text-xs">
-            <div className="font-semibold text-[var(--text-primary)]">
-              Ready: {lastResult.filename}
-            </div>
-            <div className="text-[var(--text-secondary)] tabular-nums">
-              {lastResult.pageCount} pages · {formatBytes(lastResult.outputBytes)}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              triggerBlobDownload(lastResult.blob, lastResult.filename)
-            }
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            Download PDF
-          </button>
-        </div>
+        <MobileStickyDownloadBar
+          filename={lastResult.filename}
+          sizeLabel={`${lastResult.pageCount} pages · ${formatBytes(lastResult.outputBytes)}`}
+          buttonLabel="Download PDF"
+          shareMessage="Merge, split, and turn photos into clean PDFs locally with Docly:"
+          onDownload={() =>
+            triggerBlobDownload(lastResult.blob, lastResult.filename)
+          }
+        />
       )}
     </div>
   );

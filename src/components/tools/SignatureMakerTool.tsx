@@ -12,6 +12,9 @@ import {
   type SignatureResult,
 } from "@/lib/media/signature-canvas";
 import { ObjectUrlRegistry } from "@/lib/object-url";
+import { saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 type SigMode = "draw" | "upload";
 
@@ -43,11 +46,61 @@ export function SignatureMakerTool() {
     return registryRef.current;
   };
 
+  useRestoredToolPrefs(
+    "signature-maker",
+    {
+      presetId: "fpsc-nts" as SignaturePresetId,
+      threshold: 195,
+      transparentBg: false,
+      inkColor: "black" as SignatureInkColor,
+      targetKb: 20,
+    },
+    (saved) => {
+      if (SIGNATURE_PRESETS.some((p) => p.id === saved.presetId)) {
+        setPresetId(saved.presetId);
+      }
+      if (
+        Number.isFinite(saved.threshold) &&
+        saved.threshold >= 80 &&
+        saved.threshold <= 245
+      ) {
+        setThreshold(saved.threshold);
+      }
+      if (typeof saved.transparentBg === "boolean") {
+        setTransparentBg(saved.transparentBg);
+      }
+      if (
+        saved.inkColor === "black" ||
+        saved.inkColor === "blue" ||
+        saved.inkColor === "original"
+      ) {
+        setInkColor(saved.inkColor);
+      }
+      if (
+        Number.isFinite(saved.targetKb) &&
+        saved.targetKb >= 5 &&
+        saved.targetKb <= 200
+      ) {
+        setTargetKb(saved.targetKb);
+      }
+    },
+  );
+
   useEffect(() => {
     return () => {
       registryRef.current?.revokeAll();
     };
   }, []);
+
+  useEffect(() => {
+    saveToolPrefs("signature-maker", {
+      presetId,
+      threshold,
+      transparentBg,
+      inkColor,
+      targetKb,
+    });
+  }, [presetId, threshold, transparentBg, inkColor, targetKb]);
 
   const clearPad = () => {
     const c = drawCanvasRef.current;
@@ -180,6 +233,7 @@ export function SignatureMakerTool() {
                 ref={uploadInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
+                aria-label="Upload signature photo"
                 onChange={(e) => {
                   void handleSelectFile(e.target.files?.[0]);
                   e.target.value = "";
@@ -380,7 +434,7 @@ export function SignatureMakerTool() {
                     setInkColor(c.id);
                     void runClean(undefined, { inkColor: c.id });
                   }}
-                  className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                  className={`min-h-11 flex-1 rounded-lg border px-2 text-xs font-medium ${
                     inkColor === c.id
                       ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
                       : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
@@ -426,12 +480,22 @@ export function SignatureMakerTool() {
             type="button"
             disabled={isWorking}
             onClick={() => void runClean()}
-            className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
           >
             {isWorking ? "Processing…" : "Clean & Resize Signature"}
           </button>
         </aside>
       </div>
+
+      {result && (
+        <MobileStickyDownloadBar
+          filename={result.filename}
+          sizeLabel={`${result.width} × ${result.height} px · ${formatBytes(result.outputBytes)}`}
+          buttonLabel="Download Signature"
+          shareMessage="Clean and resize signatures under 20 KB or transparent PNG locally with Docly:"
+          onDownload={() => triggerBlobDownload(result.blob, result.filename)}
+        />
+      )}
     </div>
   );
 }

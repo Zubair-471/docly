@@ -24,6 +24,9 @@ import {
   type PassportPresetId,
 } from "@/lib/media/passport-canvas";
 import { ObjectUrlRegistry } from "@/lib/object-url";
+import { saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 const BG_SWATCHES = [
   { hex: "#ffffff", label: "White" },
@@ -76,11 +79,34 @@ export function PassportPhotoTool() {
     return registryRef.current;
   };
 
+  useRestoredToolPrefs(
+    "passport-photo",
+    {
+      presetId: "pk-passport" as PassportPresetId,
+      backgroundColor: "#ffffff",
+    },
+    (saved) => {
+      if (PASSPORT_PRESETS.some((p) => p.id === saved.presetId)) {
+        setPresetId(saved.presetId);
+      }
+      if (
+        typeof saved.backgroundColor === "string" &&
+        /^#[0-9a-f]{6}$/i.test(saved.backgroundColor)
+      ) {
+        setBackgroundColor(saved.backgroundColor);
+      }
+    },
+  );
+
   useEffect(() => {
     return () => {
       registryRef.current?.revokeAll();
     };
   }, []);
+
+  useEffect(() => {
+    saveToolPrefs("passport-photo", { presetId, backgroundColor });
+  }, [presetId, backgroundColor]);
 
   const runRender = async (
     file: File,
@@ -229,6 +255,7 @@ export function PassportPhotoTool() {
             ref={inputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            aria-label="Upload portrait photo"
             onChange={(e) => {
               void handleFileChange(e.target.files?.[0]);
               e.target.value = "";
@@ -441,7 +468,7 @@ export function PassportPhotoTool() {
                     type="button"
                     disabled={!singleResult || isWorking}
                     onClick={() => void handleMakeSheet(6)}
-                    className="min-h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] disabled:opacity-50"
+                    className="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] disabled:opacity-50"
                   >
                     6 Photos (A4)
                   </button>
@@ -449,7 +476,7 @@ export function PassportPhotoTool() {
                     type="button"
                     disabled={!singleResult || isWorking}
                     onClick={() => void handleMakeSheet(8)}
-                    className="min-h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] disabled:opacity-50"
+                    className="min-h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] disabled:opacity-50"
                   >
                     8 Photos (A4)
                   </button>
@@ -609,6 +636,54 @@ export function PassportPhotoTool() {
           />
         </label>
       </aside>
+
+      {(sheetResult || singleResult) && (
+        <div className="lg:col-span-2">
+          <MobileStickyDownloadBar
+            filename={
+              sheetResult
+                ? sanitizeDownloadFilename(
+                    `a4-sheet-${sheetResult.copies}photos`,
+                    "a4-sheet",
+                    "jpg",
+                  )
+                : sanitizeDownloadFilename(
+                    `passport-${presetId}`,
+                    "passport-photo",
+                    "jpg",
+                  )
+            }
+            sizeLabel={
+              sheetResult
+                ? `2480 × 3508 px (${sheetResult.copies} copies) · ${formatBytes(sheetResult.blob.size)}`
+                : `${singleResult!.width} × ${singleResult!.height} px · ${formatBytes(singleResult!.blob.size)}`
+            }
+            buttonLabel={sheetResult ? "Download A4 Sheet" : "Download Photo"}
+            shareMessage="I formatted my passport/form photo right in my browser with Docly — zero uploads:"
+            onDownload={() => {
+              if (sheetResult) {
+                triggerBlobDownload(
+                  sheetResult.blob,
+                  sanitizeDownloadFilename(
+                    `a4-sheet-${sheetResult.copies}photos`,
+                    "a4-sheet",
+                    "jpg",
+                  ),
+                );
+              } else if (singleResult) {
+                triggerBlobDownload(
+                  singleResult.blob,
+                  sanitizeDownloadFilename(
+                    `passport-${presetId}`,
+                    "passport-photo",
+                    "jpg",
+                  ),
+                );
+              }
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }

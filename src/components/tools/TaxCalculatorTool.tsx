@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatPKR } from "@/lib/download";
 import {
   calculateFreelancerExportTax,
@@ -8,7 +8,10 @@ import {
   calculateSalaryIncrementImpact,
   PK_SALARIED_SLABS_FY25_26,
 } from "@/lib/calculators/pk-tax";
+import { saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
 import { CopySummaryButton } from "./CopySummaryButton";
+import { WhatsAppShareButton } from "./WhatsAppShareButton";
 
 type TaxMode = "salaried" | "freelancer";
 
@@ -18,6 +21,42 @@ export function TaxCalculatorTool() {
   const [incrementPercent, setIncrementPercent] = useState(15);
   const [monthlyUsd, setMonthlyUsd] = useState(1_500);
   const [usdRate, setUsdRate] = useState(278);
+
+  useRestoredToolPrefs(
+    "tax-calculator",
+    {
+      mode: "salaried" as TaxMode,
+      monthlySalary: 150_000,
+      incrementPercent: 15,
+      monthlyUsd: 1_500,
+      usdRate: 278,
+    },
+    (saved) => {
+      setMode(saved.mode === "freelancer" ? "freelancer" : "salaried");
+      if (Number.isFinite(saved.monthlySalary) && saved.monthlySalary > 0) {
+        setMonthlySalary(saved.monthlySalary);
+      }
+      if (Number.isFinite(saved.incrementPercent)) {
+        setIncrementPercent(saved.incrementPercent);
+      }
+      if (Number.isFinite(saved.monthlyUsd) && saved.monthlyUsd > 0) {
+        setMonthlyUsd(saved.monthlyUsd);
+      }
+      if (Number.isFinite(saved.usdRate) && saved.usdRate > 0) {
+        setUsdRate(saved.usdRate);
+      }
+    },
+  );
+
+  useEffect(() => {
+    saveToolPrefs("tax-calculator", {
+      mode,
+      monthlySalary,
+      incrementPercent,
+      monthlyUsd,
+      usdRate,
+    });
+  }, [mode, monthlySalary, incrementPercent, monthlyUsd, usdRate]);
 
   const salaried = calculateSalariedTax(monthlySalary);
   const incrementImpact = calculateSalaryIncrementImpact(
@@ -63,7 +102,7 @@ export function TaxCalculatorTool() {
           role="tab"
           aria-selected={mode === "salaried"}
           onClick={() => setMode("salaried")}
-          className={`min-h-9 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
+          className={`min-h-11 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
             mode === "salaried"
               ? "bg-[var(--accent-primary)] text-white"
               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -76,7 +115,7 @@ export function TaxCalculatorTool() {
           role="tab"
           aria-selected={mode === "freelancer"}
           onClick={() => setMode("freelancer")}
-          className={`min-h-9 rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors ${
+          className={`min-h-11 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
             mode === "freelancer"
               ? "bg-[var(--accent-primary)] text-white"
               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -154,11 +193,15 @@ export function TaxCalculatorTool() {
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   Annual Summary (FY 2025–26 Reference Slabs)
                 </h2>
-                <CopySummaryButton text={salariedSummaryText} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <CopySummaryButton text={salariedSummaryText} />
+                  <WhatsAppShareButton message={salariedSummaryText} label="Share" />
+                </div>
               </div>
 
               <div className="mt-3 space-y-1.5">
                 <div
+                  role="img"
                   className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
                   aria-label="Take-home versus tax proportion bar"
                 >
@@ -354,8 +397,9 @@ export function TaxCalculatorTool() {
                 </p>
               </div>
             </div>
-            <div className="flex justify-end">
+            <div className="flex flex-wrap justify-end gap-2">
               <CopySummaryButton text={freelancerSummaryText} />
+              <WhatsAppShareButton message={freelancerSummaryText} label="Share" />
             </div>
           </div>
         </div>

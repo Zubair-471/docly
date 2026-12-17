@@ -10,6 +10,9 @@ import {
   type CompressorFormat,
 } from "@/lib/media/image-kb";
 import { ObjectUrlRegistry } from "@/lib/object-url";
+import { saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
+import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
 
 const KB_PRESETS = [15, 20, 30, 50, 100, 200] as const;
 
@@ -34,11 +37,39 @@ export function ImageCompressorTool() {
     return registryRef.current;
   };
 
+  useRestoredToolPrefs(
+    "image-compressor",
+    {
+      targetKb: 50,
+      format: "image/jpeg" as CompressorFormat,
+      maxDimension: 1200,
+    },
+    (saved) => {
+      if (
+        Number.isFinite(saved.targetKb) &&
+        saved.targetKb >= 5 &&
+        saved.targetKb <= 2000
+      ) {
+        setTargetKb(saved.targetKb);
+      }
+      if (saved.format === "image/jpeg" || saved.format === "image/webp") {
+        setFormat(saved.format);
+      }
+      if ([600, 1200, 1800].includes(saved.maxDimension)) {
+        setMaxDimension(saved.maxDimension);
+      }
+    },
+  );
+
   useEffect(() => {
     return () => {
       registryRef.current?.revokeAll();
     };
   }, []);
+
+  useEffect(() => {
+    saveToolPrefs("image-compressor", { targetKb, format, maxDimension });
+  }, [targetKb, format, maxDimension]);
 
   const handleCompress = async (
     targetFile = file,
@@ -130,6 +161,7 @@ export function ImageCompressorTool() {
             ref={inputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
+            aria-label="Upload image to compress"
             onChange={(e) => {
               void handleSelectedFile(e.target.files?.[0]);
               e.target.value = "";
@@ -264,7 +296,7 @@ export function ImageCompressorTool() {
                   }
                 }}
                 aria-pressed={targetKb === kb}
-                className={`min-h-8 rounded-lg border px-2 py-1 text-xs font-medium ${
+                className={`min-h-11 rounded-lg border px-2 py-1 text-xs font-medium ${
                   targetKb === kb
                     ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50 text-[var(--text-primary)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
@@ -312,7 +344,7 @@ export function ImageCompressorTool() {
                   }
                 }}
                 aria-pressed={format === item.f}
-                className={`min-h-8 flex-1 rounded-lg border px-2 py-1 text-xs font-medium ${
+                className={`min-h-11 flex-1 rounded-lg border px-2 py-1 text-xs font-medium ${
                   format === item.f
                     ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50 text-[var(--text-primary)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
@@ -348,6 +380,18 @@ export function ImageCompressorTool() {
           {isCompressing ? "Compressing…" : `Compress Under ${targetKb} KB`}
         </button>
       </aside>
+
+      {result && (
+        <div className="lg:col-span-2">
+          <MobileStickyDownloadBar
+            filename={result.filename}
+            sizeLabel={`${formatBytes(result.outputBytes)} (${savedPercent}% smaller · ${result.width} × ${result.height} px)`}
+            buttonLabel="Download Compressed Image"
+            shareMessage={`I shrunk my photo to ${formatBytes(result.outputBytes)} offline in my browser using Docly:`}
+            onDownload={() => triggerBlobDownload(result.blob, result.filename)}
+          />
+        </div>
+      )}
     </div>
   );
 }

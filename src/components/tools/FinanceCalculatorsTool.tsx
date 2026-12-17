@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatPKR } from "@/lib/download";
 import {
   calculateLoanEmi,
@@ -11,7 +11,10 @@ import {
   type NisabStandard,
   type PtaRegistrationType,
 } from "@/lib/calculators/finance";
+import { saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
 import { CopySummaryButton } from "./CopySummaryButton";
+import { WhatsAppShareButton } from "./WhatsAppShareButton";
 
 type FinanceTab = "zakat" | "pta" | "emi";
 
@@ -37,6 +40,28 @@ export function FinanceCalculatorsTool() {
   const [principal, setPrincipal] = useState(2_000_000);
   const [annualRate, setAnnualRate] = useState(16);
   const [months, setMonths] = useState(36);
+
+  useRestoredToolPrefs(
+    "finance-calculators",
+    {
+      tab: "zakat" as FinanceTab,
+      nisabStandard: "silver" as NisabStandard,
+      ptaUsdRate: 278,
+    },
+    (saved) => {
+      if (saved.tab === "pta" || saved.tab === "emi") setTab(saved.tab);
+      if (saved.nisabStandard === "gold" || saved.nisabStandard === "silver") {
+        setNisabStandard(saved.nisabStandard);
+      }
+      if (Number.isFinite(saved.ptaUsdRate) && saved.ptaUsdRate > 0) {
+        setPtaUsdRate(saved.ptaUsdRate);
+      }
+    },
+  );
+
+  useEffect(() => {
+    saveToolPrefs("finance-calculators", { tab, nisabStandard, ptaUsdRate });
+  }, [tab, nisabStandard, ptaUsdRate]);
 
   const zakat = calculateZakat({
     cashAndBankPkr: cash,
@@ -230,11 +255,14 @@ export function FinanceCalculatorsTool() {
           </div>
 
           <div className="studio-card space-y-4 rounded-2xl p-5 tabular-nums">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-[var(--text-secondary)]">
                 Total Zakat Due (2.5%)
               </div>
-              <CopySummaryButton text={zakatSummaryText} />
+              <div className="flex flex-wrap items-center gap-2">
+                <CopySummaryButton text={zakatSummaryText} />
+                <WhatsAppShareButton message={zakatSummaryText} label="Share" />
+              </div>
             </div>
             <div className="text-3xl font-bold text-[var(--accent-primary)]">
               {formatPKR(zakat.zakatDuePkr)}
@@ -324,7 +352,10 @@ export function FinanceCalculatorsTool() {
               <div className="text-xs text-[var(--text-secondary)]">
                 Indicative PTA Duty ({pta.estimatedTierLabel})
               </div>
-              <CopySummaryButton text={ptaSummaryText} />
+              <div className="flex flex-wrap items-center gap-2">
+                <CopySummaryButton text={ptaSummaryText} />
+                <WhatsAppShareButton message={ptaSummaryText} label="Share" />
+              </div>
             </div>
             <div className="mt-2 text-3xl font-bold text-[var(--accent-primary)]">
               {formatPKR(pta.estimatedDutyPkr)}
@@ -412,9 +443,13 @@ export function FinanceCalculatorsTool() {
                 <span className="font-semibold text-[var(--text-primary)]">
                   Principal vs. Total Markup Split
                 </span>
-                <CopySummaryButton text={emiSummaryText} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <CopySummaryButton text={emiSummaryText} />
+                  <WhatsAppShareButton message={emiSummaryText} label="Share" />
+                </div>
               </div>
               <div
+                role="img"
                 className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
                 aria-label="Principal versus markup bar"
               >

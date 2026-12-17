@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatPKR } from "@/lib/download";
 import {
   calculateElectricityBill,
   type ConsumerCategory,
 } from "@/lib/calculators/electricity-bill";
+import { saveToolPrefs } from "@/lib/tool-storage";
+import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
 import { CopySummaryButton } from "./CopySummaryButton";
+import { WhatsAppShareButton } from "./WhatsAppShareButton";
 
 export function ElectricityBillTool() {
   const [units, setUnits] = useState(250);
@@ -16,6 +19,39 @@ export function ElectricityBillTool() {
   const [tvFee, setTvFee] = useState(35);
   const [gstPercent, setGstPercent] = useState(18);
   const [dutyPercent, setDutyPercent] = useState(1.5);
+
+  useRestoredToolPrefs(
+    "electricity-bill",
+    {
+      units: 250,
+      category: "unprotected" as ConsumerCategory,
+      fcaPerUnit: 0,
+      fixedCharges: 200,
+    },
+    (saved) => {
+      if (Number.isFinite(saved.units) && saved.units >= 0) {
+        setUnits(saved.units);
+        setCategory(
+          saved.units <= 200 && saved.category === "protected"
+            ? "protected"
+            : "unprotected",
+        );
+      }
+      if (Number.isFinite(saved.fcaPerUnit)) setFcaPerUnit(saved.fcaPerUnit);
+      if (Number.isFinite(saved.fixedCharges)) {
+        setFixedCharges(saved.fixedCharges);
+      }
+    },
+  );
+
+  useEffect(() => {
+    saveToolPrefs("electricity-bill", {
+      units,
+      category,
+      fcaPerUnit,
+      fixedCharges,
+    });
+  }, [units, category, fcaPerUnit, fixedCharges]);
 
   const bill = calculateElectricityBill({
     units,
@@ -195,14 +231,18 @@ export function ElectricityBillTool() {
 
         <div className="studio-card rounded-2xl p-5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-              Unit Slab &amp; Tax Breakdown
-            </h2>
-            <CopySummaryButton text={billSummaryText} />
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                Unit Slab &amp; Tax Breakdown
+              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <CopySummaryButton text={billSummaryText} />
+                <WhatsAppShareButton message={billSummaryText} label="Share" />
+              </div>
           </div>
 
           <div className="mt-3 space-y-1.5">
             <div
+              role="img"
               className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
               aria-label="Bill cost share visualization"
             >

@@ -45,7 +45,7 @@ export function CopySummaryButton({
       type="button"
       onClick={() => void handleCopy()}
       aria-live="polite"
-      className="inline-flex min-h-8 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-xs transition-all hover:border-[var(--accent-primary)] hover:bg-[var(--bg-surface)]"
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] shadow-xs transition-all hover:border-[var(--accent-primary)] hover:bg-[var(--bg-surface)]"
     >
       {status === "copied" ? (
         <>
