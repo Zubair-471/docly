@@ -3,53 +3,164 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-canvas: #f6f5f2;
+  --bg-canvas: #f5f4ef;
   --bg-surface: #ffffff;
-  --bg-elevated: #f0eee9;
-  --border-subtle: #e2dfd7;
-  --text-primary: #14171a;
-  --text-secondary: #525866;
-  --accent-primary: #0d6e63;
-  --accent-primary-hover: #09564d;
-  --accent-soft: #e0f2ef;
-  --accent-soft-text: #09564d;
+  --bg-elevated: #eeece5;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --border-subtle: #e0ddd3;
+  --border-strong: #c9c4b7;
+  --text-primary: #11151c;
+  --text-secondary: #4a5160;
+  --accent-primary: #0b6e63;
+  --accent-primary-hover: #08544c;
+  --accent-soft: #dbf2ee;
+  --accent-soft-text: #074f47;
+  --cat-pdf: #0b6e63;
+  --cat-pdf-soft: #e0f2ef;
+  --cat-photo: #b45309;
+  --cat-photo-soft: #fef3c7;
+  --cat-finance: #1d4ed8;
+  --cat-finance-soft: #dbeafe;
+  --shadow-card:
+    0 1px 2px rgba(17, 21, 28, 0.04),
+    0 8px 24px -12px rgba(17, 21, 28, 0.08);
+  --shadow-card-hover:
+    0 1px 3px rgba(17, 21, 28, 0.06),
+    0 16px 32px -12px rgba(11, 110, 99, 0.14);
 }
 
 .dark {
-  --bg-canvas: #0b0d11;
-  --bg-surface: #13171e;
-  --bg-elevated: #1a2029;
-  --border-subtle: #252c38;
-  --text-primary: #f3f4f6;
-  --text-secondary: #9ca3af;
+  --bg-canvas: #080b10;
+  --bg-surface: #11161f;
+  --bg-elevated: #18202c;
+  --bg-glass: rgba(17, 22, 31, 0.78);
+  --border-subtle: #232c3b;
+  --border-strong: #334055;
+  --text-primary: #f3f5f8;
+  --text-secondary: #9aa5b6;
   --accent-primary: #14b8a6;
   --accent-primary-hover: #2dd4bf;
-  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-soft: rgba(20, 184, 166, 0.16);
   --accent-soft-text: #5eead4;
+  --cat-pdf: #2dd4bf;
+  --cat-pdf-soft: rgba(20, 184, 166, 0.15);
+  --cat-photo: #fbbf24;
+  --cat-photo-soft: rgba(245, 158, 11, 0.15);
+  --cat-finance: #60a5fa;
+  --cat-finance-soft: rgba(59, 130, 246, 0.16);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 18px 36px -12px rgba(20, 184, 166, 0.22);
 }
 
 html {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--bg-canvas);
+  background-image: radial-gradient(
+    ellipse 85% 45% at 50% -12%,
+    rgba(11, 110, 99, 0.08),
+    transparent 70%
+  );
   color: var(--text-primary);
   font-family:
+    var(--font-sans),
     ui-sans-serif,
     system-ui,
     -apple-system,
-    BlinkMacSystemFont,
     "Segoe UI",
     Roboto,
-    "Helvetica Neue",
-    Arial,
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+.dark body {
+  background-image: radial-gradient(
+    ellipse 85% 45% at 50% -12%,
+    rgba(20, 184, 166, 0.13),
+    transparent 70%
+  );
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family:
+    var(--font-display),
+    var(--font-sans),
+    ui-sans-serif,
+    system-ui,
+    sans-serif;
+}
+
+.font-mono,
+code {
+  font-family:
+    var(--font-mono),
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* UI/UX Pro Max interaction & accessibility rules */
+button,
+[role="tab"],
+[role="radio"],
+a,
+summary,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.bento-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.bento-card:hover {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-card-hover);
+}
+
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(120, 125, 138, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 125, 138, 0.07) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

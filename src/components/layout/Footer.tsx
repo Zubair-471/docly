@@ -10,11 +10,11 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--accent-primary)] text-xs font-bold text-white">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[var(--accent-primary)] to-teal-800 text-xs font-extrabold text-white shadow-xs">
                 FD
               </span>
-              <span className="text-sm font-bold text-[var(--text-primary)]">
+              <span className="font-display text-sm font-extrabold tracking-tight text-[var(--text-primary)]">
                 FixMyDocs
               </span>
             </div>
