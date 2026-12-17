@@ -1,5 +1,19 @@
 const ENV_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 
+export const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "")
+  .trim()
+  .replace(/\/+$/, "");
+
+/**
+ * Prefixes root-relative static asset paths (images, PDF worker, manifest)
+ * with NEXT_PUBLIC_BASE_PATH when hosted under a subpath like GitHub Pages,
+ * while remaining an empty prefix at root (/).
+ */
+export function withBasePath(path: string): string {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${BASE_PATH}${normalized}`;
+}
+
 /**
  * Central brand configuration for Docly.
  * Change `name`, `motto`, or set `NEXT_PUBLIC_SITE_URL` and

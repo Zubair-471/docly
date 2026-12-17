@@ -1,11 +1,12 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
+import { withBasePath } from "@/lib/brand";
 
 let workerConfigured = false;
 
 async function getPdfJs() {
   const pdfjs = await import("pdfjs-dist");
   if (!workerConfigured && typeof window !== "undefined") {
-    pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    pdfjs.GlobalWorkerOptions.workerSrc = withBasePath("/pdf.worker.min.mjs");
     workerConfigured = true;
   }
   return pdfjs;

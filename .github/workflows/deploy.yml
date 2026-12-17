@@ -1,16 +1,71 @@
-name: Production Deploy (Cloudflare Pages)
+name: Deploy Docly (GitHub Pages & Optional Cloudflare Pages)
 
 on:
   push:
     branches: ["main"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 concurrency:
-  group: "production-deploy"
+  group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
+  build_github_pages:
+    if: ${{ vars.USE_CLOUDFLARE_PAGES != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify lint, typecheck & tests
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+
+      - name: Build static export for GitHub Pages
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.origin }}${{ steps.pages.outputs.base_path }}
+        run: npm run build
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+
+  deploy_github_pages:
+    if: ${{ vars.USE_CLOUDFLARE_PAGES != 'true' }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build_github_pages
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  deploy_cloudflare_pages:
+    if: ${{ vars.USE_CLOUDFLARE_PAGES == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -36,7 +91,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://your-docly-domain.example' }}
         run: npm run build
 
-      - name: Deploy to Cloudflare Pages (when credentials are configured)
+      - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -45,5 +100,5 @@ jobs:
           if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
             npx --yes wrangler@latest pages deploy ./out --project-name="$CLOUDFLARE_PAGES_PROJECT" --branch=main
           else
-            echo "Skipping Wrangler deploy: configure CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID or connect Cloudflare Pages Git integration directly."
+            echo "Skipping Wrangler deploy: configure CLOUDFLARE_API_TOKEN & CLOUDFLARE_ACCOUNT_ID."
           fi

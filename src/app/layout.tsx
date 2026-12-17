@@ -43,7 +43,7 @@ const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
-  manifest: "/manifest.webmanifest",
+  manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/manifest.webmanifest`,
   title: {
     default: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     template: `%s | ${SITE_CONFIG.name}`,
@@ -51,13 +51,13 @@ export const metadata: Metadata = {
   description: SITE_CONFIG.description,
   icons: {
     icon: [
-      { url: "/brand/favicon.ico", sizes: "32x32" },
-      { url: "/brand/icon-light.svg", type: "image/svg+xml" },
+      { url: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/brand/favicon.ico`, sizes: "32x32" },
+      { url: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/brand/icon-light.svg`, type: "image/svg+xml" },
     ],
-    shortcut: "/favicon.ico",
+    shortcut: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/brand/favicon.ico`,
     apple: [
       {
-        url: "/brand/apple-touch-icon.png",
+        url: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/brand/apple-touch-icon.png`,
         sizes: "180x180",
         type: "image/png",
       },
