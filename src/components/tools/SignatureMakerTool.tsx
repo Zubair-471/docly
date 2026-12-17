@@ -129,7 +129,7 @@ export function SignatureMakerTool() {
       <div
         role="tablist"
         aria-label="Signature input mode"
-        className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+        className="studio-card inline-flex rounded-2xl p-1"
       >
         <button
           type="button"
@@ -174,7 +174,7 @@ export function SignatureMakerTool() {
                 e.preventDefault();
                 void handleSelectFile(e.dataTransfer.files?.[0]);
               }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+              className="studio-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5"
             >
               <input
                 ref={uploadInputRef}
@@ -211,7 +211,7 @@ export function SignatureMakerTool() {
               </button>
             </div>
           ) : (
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+            <div className="studio-card rounded-2xl p-5">
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span className="font-semibold text-[var(--text-primary)]">
                   Draw Inside Box Below
@@ -272,7 +272,7 @@ export function SignatureMakerTool() {
             </div>
           )}
 
-          <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          <div className="studio-card flex flex-col items-center justify-center rounded-2xl p-6">
             <span className="mb-3 self-start text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
               Cleaned Form Signature Preview
             </span>
@@ -309,7 +309,7 @@ export function SignatureMakerTool() {
           </div>
         </div>
 
-        <aside className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <aside className="studio-card space-y-4 rounded-2xl p-5">
           <h2 className="text-sm font-semibold text-[var(--text-primary)]">
             Cleanup &amp; Size Controls
           </h2>

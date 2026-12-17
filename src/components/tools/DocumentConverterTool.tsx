@@ -26,6 +26,7 @@ import {
   validateImageUpload,
   validatePdfUpload,
 } from "@/lib/media/file-security";
+import { CopySummaryButton } from "./CopySummaryButton";
 
 type ConverterTab =
   | "pdf-to-word"
@@ -63,6 +64,9 @@ export function DocumentConverterTool() {
 
   const [outputs, setOutputs] = useState<ConvertedOutputItem[]>([]);
   const [wordPreviewHtml, setWordPreviewHtml] = useState<string | null>(null);
+  const [extractedTextPreview, setExtractedTextPreview] = useState<
+    string | null
+  >(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +74,7 @@ export function DocumentConverterTool() {
   const resetOutputs = () => {
     setOutputs([]);
     setWordPreviewHtml(null);
+    setExtractedTextPreview(null);
     setStatusNote(null);
     setError(null);
   };
@@ -101,6 +106,7 @@ export function DocumentConverterTool() {
       } else {
         const res = await convertPdfToTextOrMarkdown(pdfFile, pdfTarget);
         setOutputs([res]);
+        setExtractedTextPreview(res.textContent);
         setStatusNote(
           `Extracted text from ${res.pageCount} pages (${res.textContent.length.toLocaleString()} characters).`,
         );
@@ -204,7 +210,7 @@ export function DocumentConverterTool() {
       <div
         role="tablist"
         aria-label="Document converter mode"
-        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+        className="studio-card inline-flex flex-wrap gap-1.5 rounded-2xl p-1"
       >
         {(
           [
@@ -246,7 +252,7 @@ export function DocumentConverterTool() {
       )}
 
       {(tab === "pdf-to-word" || tab === "pdf-to-images") && (
-        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <section className="studio-card space-y-4 rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-primary)] sm:inline-flex">
@@ -404,7 +410,7 @@ export function DocumentConverterTool() {
       )}
 
       {tab === "word-to-pdf" && (
-        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <section className="studio-card space-y-4 rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -469,7 +475,7 @@ export function DocumentConverterTool() {
       )}
 
       {tab === "text-to-docs" && (
-        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <section className="studio-card space-y-4 rounded-2xl p-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-xs">
               <span className="font-semibold">Output File Name</span>
@@ -539,7 +545,7 @@ export function DocumentConverterTool() {
       )}
 
       {tab === "image-convert" && (
-        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <section className="studio-card space-y-4 rounded-2xl p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-[var(--text-primary)]">
@@ -607,11 +613,29 @@ export function DocumentConverterTool() {
 
       {(statusNote || outputs.length > 0) && (
         <div className="space-y-3 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)]/25 p-5">
-          {statusNote && (
-            <p className="text-xs font-medium text-[var(--text-primary)]">
-              {statusNote}
-            </p>
-          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {statusNote && (
+              <p className="text-xs font-medium text-[var(--text-primary)]">
+                {statusNote}
+              </p>
+            )}
+            {outputs.length > 1 && (
+              <button
+                type="button"
+                onClick={() => {
+                  outputs.forEach((item, idx) => {
+                    window.setTimeout(() => {
+                      triggerBlobDownload(item.blob, item.filename);
+                    }, idx * 120);
+                  });
+                }}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                Save All ({outputs.length} Files)
+              </button>
+            )}
+          </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {outputs.map((item, idx) => (
               <div
@@ -637,6 +661,22 @@ export function DocumentConverterTool() {
               </div>
             ))}
           </div>
+          {extractedTextPreview !== null && (
+            <div className="mt-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--text-primary)]">
+                  Extracted Text Preview
+                </span>
+                <CopySummaryButton
+                  text={extractedTextPreview}
+                  label="Copy Text"
+                />
+              </div>
+              <pre className="max-h-56 overflow-auto whitespace-pre-wrap rounded-md bg-[var(--bg-elevated)] p-3 text-[11px] leading-relaxed text-[var(--text-primary)]">
+                {extractedTextPreview || "(No selectable text layer detected)"}
+              </pre>
+            </div>
+          )}
           {wordPreviewHtml && (
             <div className="mt-3 overflow-hidden rounded-lg border border-[var(--border-subtle)] bg-white">
               <div className="border-b border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] font-semibold text-slate-600">

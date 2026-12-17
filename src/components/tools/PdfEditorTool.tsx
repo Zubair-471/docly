@@ -16,8 +16,10 @@ import {
   Type,
   Undo2,
   Upload,
+  X,
 } from "lucide-react";
 import { formatBytes, triggerBlobDownload } from "@/lib/download";
+import { canvasToBlob } from "@/lib/media/canvas-utils";
 import {
   validateImageUpload,
   validatePdfUpload,
@@ -37,6 +39,8 @@ import { ObjectUrlRegistry } from "@/lib/object-url";
 export function PdfEditorTool() {
   const previewWrapRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLCanvasElement>(null);
+  const sigDrawRef = useRef<HTMLCanvasElement>(null);
+  const sigDrawingRef = useRef(false);
   const pdfProxyRef = useRef<PDFDocumentProxy | null>(null);
   const registryRef = useRef<ObjectUrlRegistry | null>(null);
 
@@ -50,12 +54,16 @@ export function PdfEditorTool() {
   const [colorHex, setColorHex] = useState("#0f172a");
   const [redactColor, setRedactColor] = useState("#ffffff");
 
-  // Signature stamp buffer
+  // Signature stamp buffer & per-annotation preview URLs
+  const [hasDrawnSig, setHasDrawnSig] = useState(false);
   const [sigStamp, setSigStamp] = useState<{
     bytes: Uint8Array;
     mime: "image/png" | "image/jpeg";
     previewUrl: string;
   } | null>(null);
+  const [sigPreviewByAnnId, setSigPreviewByAnnId] = useState<
+    Record<string, string>
+  >({});
 
   const [annotations, setAnnotations] = useState<PdfAnnotationItem[]>([]);
   const [rotations, setRotations] = useState<Record<number, 0 | 90 | 180 | 270>>(
@@ -161,9 +169,39 @@ export function PdfEditorTool() {
     const bytes = new Uint8Array(await imgFile.arrayBuffer());
     const registry = getRegistry();
     const url = registry.create(imgFile);
-    if (sigStamp?.previewUrl) registry.revoke(sigStamp.previewUrl);
     setSigStamp({ bytes, mime: check.mimeType, previewUrl: url });
     setActiveTool("signature");
+  };
+
+  const getSigPadPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const c = sigDrawRef.current;
+    if (!c) return { x: 0, y: 0 };
+    const rect = c.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / Math.max(1, rect.width)) * c.width,
+      y: ((e.clientY - rect.top) / Math.max(1, rect.height)) * c.height,
+    };
+  };
+
+  const handleUseDrawnSignature = async () => {
+    const c = sigDrawRef.current;
+    if (!c || !hasDrawnSig) {
+      setError("Draw your signature in the pad before applying it.");
+      return;
+    }
+    setError(null);
+    const pngBlob = await canvasToBlob(c, "image/png");
+    const bytes = new Uint8Array(await pngBlob.arrayBuffer());
+    const url = getRegistry().create(pngBlob);
+    setSigStamp({ bytes, mime: "image/png", previewUrl: url });
+    setActiveTool("signature");
+  };
+
+  const handleClearDrawnSignature = () => {
+    const c = sigDrawRef.current;
+    if (!c) return;
+    c.getContext("2d")?.clearRect(0, 0, c.width, c.height);
+    setHasDrawnSig(false);
   };
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -179,13 +217,14 @@ export function PdfEditorTool() {
       return;
     }
     if (activeTool === "signature" && !sigStamp) {
-      setError("Upload your PNG/JPEG signature image in the sidebar first.");
+      setError("Draw or upload a signature in the sidebar before clicking the page.");
       return;
     }
 
     setError(null);
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     const item: PdfAnnotationItem = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id,
       pageIndex: currentPage,
       type: activeTool,
       xPct,
@@ -198,6 +237,9 @@ export function PdfEditorTool() {
       imageBytes: activeTool === "signature" ? sigStamp?.bytes : undefined,
       imageMime: activeTool === "signature" ? sigStamp?.mime : undefined,
     };
+    if (activeTool === "signature" && sigStamp) {
+      setSigPreviewByAnnId((prev) => ({ ...prev, [id]: sigStamp.previewUrl }));
+    }
     setAnnotations((prev) => [...prev, item]);
     setExportResult(null);
   };
@@ -237,7 +279,7 @@ export function PdfEditorTool() {
             e.preventDefault();
             void handleSelectPdf(e.dataTransfer.files?.[0]);
           }}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+          className="studio-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4"
         >
           <div className="flex items-start gap-3">
             <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-primary)] sm:inline-flex">
@@ -280,7 +322,7 @@ export function PdfEditorTool() {
         )}
 
         {file ? (
-          <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <div className="studio-card space-y-3 rounded-2xl p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3 text-xs">
               <div className="flex items-center gap-1.5 tabular-nums">
                 <button
@@ -371,43 +413,66 @@ export function PdfEditorTool() {
                   className="block max-h-[620px] max-w-full"
                 />
 
-                {currentPageAnnotations.map((ann) => (
-                  <div
-                    key={ann.id}
-                    style={{
-                      left: `${ann.xPct * 100}%`,
-                      top: `${ann.yPct * 100}%`,
-                      width: ann.widthPct ? `${ann.widthPct * 100}%` : undefined,
-                      height: ann.heightPct
-                        ? `${ann.heightPct * 100}%`
-                        : undefined,
-                      color: ann.colorHex,
-                    }}
-                    className="pointer-events-none absolute font-bold leading-none"
-                  >
-                    {ann.type === "redact" ? (
-                      <div
-                        className="h-full w-full border border-dashed border-slate-400"
-                        style={{ backgroundColor: ann.colorHex }}
-                      />
-                    ) : ann.type === "signature" && sigStamp ? (
-                      /* eslint-disable-next-line @next/next/no-img-element -- local blob: signature overlay */
-                      <img
-                        src={sigStamp.previewUrl}
-                        alt="Placed signature"
-                        className="h-full w-full object-contain"
-                      />
-                    ) : ann.type === "check" ? (
-                      <span className="text-lg">✓</span>
-                    ) : ann.type === "cross" ? (
-                      <span className="text-lg">✗</span>
-                    ) : (
-                      <span style={{ fontSize: `${Math.max(10, (ann.fontSize ?? 14) * 0.9)}px` }}>
-                        {ann.text}
-                      </span>
-                    )}
-                  </div>
-                ))}
+                {currentPageAnnotations.map((ann) => {
+                  const sigImgUrl = sigPreviewByAnnId[ann.id] ?? sigStamp?.previewUrl;
+                  return (
+                    <div
+                      key={ann.id}
+                      style={{
+                        left: `${ann.xPct * 100}%`,
+                        top: `${ann.yPct * 100}%`,
+                        width: ann.widthPct ? `${ann.widthPct * 100}%` : undefined,
+                        height: ann.heightPct
+                          ? `${ann.heightPct * 100}%`
+                          : undefined,
+                        color: ann.colorHex,
+                      }}
+                      className="group pointer-events-auto absolute font-bold leading-none"
+                    >
+                      <button
+                        type="button"
+                        aria-label={`Remove ${ann.type} annotation`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setAnnotations((prev) =>
+                            prev.filter((item) => item.id !== ann.id),
+                          );
+                          setExportResult(null);
+                        }}
+                        className="absolute -top-2.5 -right-2.5 z-10 hidden h-5 w-5 items-center justify-center rounded-full bg-red-600 text-white shadow-sm group-hover:inline-flex hover:bg-red-700"
+                      >
+                        <X className="h-3 w-3" aria-hidden="true" />
+                      </button>
+
+                      {ann.type === "redact" ? (
+                        <div
+                          className="h-full w-full border border-dashed border-slate-400"
+                          style={{ backgroundColor: ann.colorHex }}
+                        />
+                      ) : ann.type === "signature" && sigImgUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element -- local blob: signature overlay */
+                        <img
+                          src={sigImgUrl}
+                          alt="Placed signature"
+                          draggable={false}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : ann.type === "check" ? (
+                        <span className="text-lg">✓</span>
+                      ) : ann.type === "cross" ? (
+                        <span className="text-lg">✗</span>
+                      ) : (
+                        <span
+                          style={{
+                            fontSize: `${Math.max(10, (ann.fontSize ?? 14) * 0.9)}px`,
+                          }}
+                        >
+                          {ann.text}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
@@ -436,14 +501,14 @@ export function PdfEditorTool() {
             )}
           </div>
         ) : (
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-20 text-center text-xs text-[var(--text-secondary)]">
+          <div className="studio-card rounded-2xl py-20 text-center text-xs text-[var(--text-secondary)]">
             Open any PDF to edit text, place your signature stamp, tick checkboxes,
             whiteout sensitive numbers, rotate, or delete pages.
           </div>
         )}
       </div>
 
-      <aside className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <aside className="studio-card space-y-4 rounded-2xl p-5">
         <h2 className="text-sm font-semibold text-[var(--text-primary)]">
           Editor Tools (Click Page to Place)
         </h2>
@@ -505,24 +570,87 @@ export function PdfEditorTool() {
         )}
 
         {activeTool === "signature" && (
-          <div className="space-y-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs">
-            <p className="text-[11px] text-[var(--text-secondary)]">
-              Upload a PNG or JPEG signature (you can clean one first in the
-              Signature Maker tool), then click anywhere on the PDF page.
-            </p>
-            <label className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-md bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-white">
-              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-              {sigStamp ? "Change Signature" : "Upload Signature PNG/JPG"}
-              <input
-                type="file"
-                accept="image/png,image/jpeg"
-                onChange={(e) => {
-                  void handleSelectSignatureStamp(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-                className="sr-only"
-              />
-            </label>
+          <div className="space-y-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="font-semibold text-[var(--text-primary)]">
+                Draw Signature Here
+              </span>
+              <button
+                type="button"
+                onClick={handleClearDrawnSignature}
+                className="rounded px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
+              >
+                Clear
+              </button>
+            </div>
+            <canvas
+              ref={sigDrawRef}
+              width={320}
+              height={110}
+              aria-label="Inline signature drawing pad"
+              onPointerDown={(e) => {
+                const c = sigDrawRef.current;
+                const ctx = c?.getContext("2d");
+                if (!c || !ctx) return;
+                c.setPointerCapture(e.pointerId);
+                sigDrawingRef.current = true;
+                const { x, y } = getSigPadPos(e);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineWidth = 4;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.strokeStyle = colorHex;
+                setHasDrawnSig(true);
+              }}
+              onPointerMove={(e) => {
+                if (!sigDrawingRef.current) return;
+                const ctx = sigDrawRef.current?.getContext("2d");
+                if (!ctx) return;
+                const { x, y } = getSigPadPos(e);
+                ctx.lineTo(x, y);
+                ctx.stroke();
+              }}
+              onPointerUp={() => {
+                sigDrawingRef.current = false;
+              }}
+              className="h-24 w-full touch-none cursor-crosshair rounded-md border border-dashed border-[var(--border-strong)] bg-white"
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void handleUseDrawnSignature()}
+                className="inline-flex min-h-8 flex-1 items-center justify-center rounded-md bg-[var(--accent-primary)] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]"
+              >
+                Use Drawn Signature
+              </button>
+              <label className="inline-flex min-h-8 cursor-pointer items-center justify-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)]">
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                Upload PNG/JPG
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg"
+                  onChange={(e) => {
+                    void handleSelectSignatureStamp(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+            {sigStamp && (
+              <div className="flex items-center justify-between rounded-md border border-[var(--border-subtle)] bg-white px-2.5 py-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element -- local blob: active signature */}
+                <img
+                  src={sigStamp.previewUrl}
+                  alt="Active signature stamp"
+                  className="h-7 max-w-[130px] object-contain"
+                />
+                <span className="text-[10px] font-semibold text-emerald-700">
+                  Ready · Click PDF
+                </span>
+              </div>
+            )}
           </div>
         )}
 

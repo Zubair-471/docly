@@ -5,9 +5,11 @@ import {
   AlertCircle,
   ArrowDown,
   ArrowUp,
+  Copy,
   Download,
   FilePlus2,
   FileText,
+  RotateCw,
   Scissors,
   Trash2,
   Upload,
@@ -23,11 +25,18 @@ import {
   imagesToPdf,
   inspectPdfPageCount,
   mergePdfs,
+  reorderAndRotatePdfPages,
   type PdfOutputResult,
   type PdfPageMode,
 } from "@/lib/media/pdf-operations";
 
-type PdfTab = "images-to-pdf" | "merge" | "extract";
+type PdfTab = "images-to-pdf" | "merge" | "extract" | "reorder";
+
+interface ReorderPageItem {
+  uid: string;
+  pageNumber: number;
+  rotateDeg: 0 | 90 | 180 | 270;
+}
 
 export function PdfToolkit() {
   const [activeTab, setActiveTab] = useState<PdfTab>("images-to-pdf");
@@ -47,6 +56,10 @@ export function PdfToolkit() {
     pages: number;
   } | null>(null);
   const [rangeInput, setRangeInput] = useState("1");
+
+  // Reorder & rotate pages state
+  const [reorderFile, setReorderFile] = useState<File | null>(null);
+  const [reorderItems, setReorderItems] = useState<ReorderPageItem[]>([]);
 
   const [isWorking, setIsWorking] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -180,18 +193,66 @@ export function PdfToolkit() {
     }
   };
 
+  const handleSelectReorderPdf = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    setLastResult(null);
+    const check = await validatePdfUpload(file);
+    if (!check.ok) {
+      setError(check.message);
+      return;
+    }
+    try {
+      const pages = await inspectPdfPageCount(file);
+      setReorderFile(file);
+      setReorderItems(
+        Array.from({ length: pages }, (_, i) => ({
+          uid: `${Date.now()}-${i}`,
+          pageNumber: i + 1,
+          rotateDeg: 0,
+        })),
+      );
+    } catch {
+      setError(`Could not read "${file.name}". Ensure it is a valid PDF.`);
+    }
+  };
+
+  const handleSaveReordered = async () => {
+    if (!reorderFile || reorderItems.length === 0) return;
+    setIsWorking(true);
+    setError(null);
+    setLastResult(null);
+    try {
+      const res = await reorderAndRotatePdfPages(
+        reorderFile,
+        reorderItems.map(({ pageNumber, rotateDeg }) => ({
+          pageNumber,
+          rotateDeg,
+        })),
+      );
+      setLastResult(res);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to reorder PDF pages.",
+      );
+    } finally {
+      setIsWorking(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div
         role="tablist"
         aria-label="PDF tool mode"
-        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+        className="studio-card inline-flex flex-wrap gap-1.5 rounded-2xl p-1"
       >
         {(
           [
             { id: "images-to-pdf", label: "Images to PDF" },
             { id: "merge", label: "Merge PDFs" },
             { id: "extract", label: "Split / Extract Pages" },
+            { id: "reorder", label: "Reorder & Rotate Pages" },
           ] satisfies { id: PdfTab; label: string }[]
         ).map((tab) => (
           <button
@@ -237,10 +298,10 @@ export function PdfToolkit() {
             setIsDragging(false);
             void handleAddImages(e.dataTransfer.files);
           }}
-          className={`rounded-xl border transition-colors p-5 ${
+          className={`studio-card rounded-2xl transition-colors p-5 ${
             isDragging
               ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/35"
-              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+              : ""
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -363,10 +424,10 @@ export function PdfToolkit() {
             setIsDragging(false);
             void handleAddMergePdfs(e.dataTransfer.files);
           }}
-          className={`rounded-xl border transition-colors p-5 ${
+          className={`studio-card rounded-2xl transition-colors p-5 ${
             isDragging
               ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/35"
-              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+              : ""
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -469,10 +530,10 @@ export function PdfToolkit() {
             setIsDragging(false);
             void handleSelectExtractPdf(e.dataTransfer.files?.[0]);
           }}
-          className={`rounded-xl border transition-colors p-5 ${
+          className={`studio-card rounded-2xl transition-colors p-5 ${
             isDragging
               ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/35"
-              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+              : ""
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -530,6 +591,161 @@ export function PdfToolkit() {
                 {isWorking ? "Extracting…" : "Extract Selected Pages"}
               </button>
             </div>
+          )}
+        </section>
+      )}
+
+      {activeTab === "reorder" && (
+        <section
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            void handleSelectReorderPdf(e.dataTransfer.files?.[0]);
+          }}
+          className={`studio-card rounded-2xl p-5 transition-colors ${
+            isDragging
+              ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/35"
+              : ""
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-primary)] sm:inline-flex">
+                <Upload className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Reorder, Rotate &amp; Duplicate PDF Pages
+                </h2>
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)] tabular-nums">
+                  {reorderFile
+                    ? `${reorderFile.name} · ${reorderItems.length} page(s) in output`
+                    : "Drop a PDF here to rearrange page order, rotate +90°, or drop pages."}
+                </p>
+              </div>
+            </div>
+            <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)]">
+              <FilePlus2 className="h-4 w-4" aria-hidden="true" />
+              {reorderFile ? "Change PDF" : "Select PDF"}
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={(e) => {
+                  void handleSelectReorderPdf(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          {reorderItems.length > 0 && (
+            <>
+              <ul className="mt-4 space-y-2">
+                {reorderItems.map((item, idx) => (
+                  <li
+                    key={item.uid}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs tabular-nums"
+                  >
+                    <span className="font-medium text-[var(--text-primary)]">
+                      Output #{idx + 1} · Original Page {item.pageNumber}
+                      {item.rotateDeg !== 0 && (
+                        <span className="ml-2 rounded bg-[var(--accent-soft)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--accent-soft-text)]">
+                          +{item.rotateDeg}°
+                        </span>
+                      )}
+                    </span>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        aria-label={`Move original page ${item.pageNumber} up`}
+                        onClick={() =>
+                          setReorderItems((p) => moveItem(p, idx, -1))
+                        }
+                        className="rounded p-1.5 hover:bg-[var(--bg-surface)]"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Move original page ${item.pageNumber} down`}
+                        onClick={() =>
+                          setReorderItems((p) => moveItem(p, idx, 1))
+                        }
+                        className="rounded p-1.5 hover:bg-[var(--bg-surface)]"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Rotate original page ${item.pageNumber} 90 degrees`}
+                        onClick={() =>
+                          setReorderItems((p) =>
+                            p.map((entry, i) =>
+                              i === idx
+                                ? {
+                                    ...entry,
+                                    rotateDeg: ((entry.rotateDeg + 90) %
+                                      360) as 0 | 90 | 180 | 270,
+                                  }
+                                : entry,
+                            ),
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium hover:bg-[var(--bg-surface)]"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" />
+                        90°
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Duplicate original page ${item.pageNumber}`}
+                        onClick={() =>
+                          setReorderItems((p) => {
+                            const copy = [...p];
+                            copy.splice(idx + 1, 0, {
+                              ...item,
+                              uid: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                            });
+                            return copy;
+                          })
+                        }
+                        className="rounded p-1.5 hover:bg-[var(--bg-surface)]"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove original page ${item.pageNumber}`}
+                        onClick={() =>
+                          setReorderItems((p) => p.filter((_, i) => i !== idx))
+                        }
+                        className="rounded p-1.5 text-red-500 hover:bg-[var(--bg-surface)]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                type="button"
+                disabled={reorderItems.length === 0 || isWorking}
+                onClick={() => void handleSaveReordered()}
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[var(--accent-primary-hover)] disabled:opacity-50"
+              >
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                {isWorking
+                  ? "Saving PDF…"
+                  : `Save Reordered PDF (${reorderItems.length} pages)`}
+              </button>
+            </>
           )}
         </section>
       )}

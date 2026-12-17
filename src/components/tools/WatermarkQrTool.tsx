@@ -167,7 +167,7 @@ export function WatermarkQrTool() {
       <div
         role="tablist"
         aria-label="Watermark and QR tool selector"
-        className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+        className="studio-card inline-flex rounded-2xl p-1"
       >
         <button
           type="button"
@@ -222,7 +222,7 @@ export function WatermarkQrTool() {
                 e.preventDefault();
                 void handleSelectWmFile(e.dataTransfer.files?.[0]);
               }}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5"
+              className="studio-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5"
             >
               <input
                 ref={wmInputRef}
@@ -259,7 +259,7 @@ export function WatermarkQrTool() {
               </button>
             </div>
 
-            <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+            <div className="studio-card flex flex-col items-center justify-center rounded-2xl p-6">
               {wmResult ? (
                 <>
                   {wmPreviewUrl ? (
@@ -299,7 +299,7 @@ export function WatermarkQrTool() {
             </div>
           </div>
 
-          <aside className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <aside className="studio-card space-y-4 rounded-2xl p-5">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               Watermark Settings
             </h2>
@@ -393,7 +393,7 @@ export function WatermarkQrTool() {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
-          <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card space-y-4 rounded-2xl p-5">
             <div>
               <span className="text-xs font-semibold">QR Content Type</span>
               <div className="mt-1.5 grid grid-cols-2 gap-1.5">

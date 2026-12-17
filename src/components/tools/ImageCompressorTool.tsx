@@ -120,10 +120,10 @@ export function ImageCompressorTool() {
             setIsDragging(false);
             void handleSelectedFile(e.dataTransfer.files?.[0]);
           }}
-          className={`rounded-xl border transition-colors p-5 ${
+          className={`studio-card rounded-xl transition-colors p-5 ${
             isDragging
               ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/35"
-              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+              : ""
           }`}
         >
           <input
@@ -173,7 +173,7 @@ export function ImageCompressorTool() {
           </div>
         )}
 
-        <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+        <div className="studio-card flex flex-col items-center justify-center rounded-2xl p-6">
           {result && resultUrl ? (
             <>
               <div className="mb-4 grid w-full grid-cols-3 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-center tabular-nums">
@@ -243,7 +243,7 @@ export function ImageCompressorTool() {
         </div>
       </div>
 
-      <aside className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <aside className="studio-card space-y-4 rounded-2xl p-5">
         <h2 className="text-sm font-semibold text-[var(--text-primary)]">
           Compression Settings
         </h2>

@@ -146,6 +146,12 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.studio-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
 .studio-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);

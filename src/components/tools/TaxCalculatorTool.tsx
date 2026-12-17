@@ -56,7 +56,7 @@ export function TaxCalculatorTool() {
       <div
         role="tablist"
         aria-label="Tax calculator mode"
-        className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+        className="studio-card inline-flex rounded-2xl p-1"
       >
         <button
           type="button"
@@ -88,7 +88,7 @@ export function TaxCalculatorTool() {
 
       {mode === "salaried" ? (
         <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card space-y-4 rounded-2xl p-5">
             <label className="block text-xs">
               <span className="font-semibold text-[var(--text-primary)]">
                 Monthly Gross Salary (PKR)
@@ -123,7 +123,7 @@ export function TaxCalculatorTool() {
 
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-3 tabular-nums">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <div className="studio-card rounded-2xl p-4">
                 <div className="text-xs text-[var(--text-secondary)]">
                   Monthly Tax
                 </div>
@@ -131,7 +131,7 @@ export function TaxCalculatorTool() {
                   {formatPKR(salaried.monthlyTax)}
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <div className="studio-card rounded-2xl p-4">
                 <div className="text-xs text-[var(--text-secondary)]">
                   Monthly Take-Home
                 </div>
@@ -139,7 +139,7 @@ export function TaxCalculatorTool() {
                   {formatPKR(salaried.monthlyNet)}
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+              <div className="studio-card rounded-2xl p-4">
                 <div className="text-xs text-[var(--text-secondary)]">
                   Effective Rate
                 </div>
@@ -149,7 +149,7 @@ export function TaxCalculatorTool() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-xs">
+            <div className="studio-card rounded-2xl p-5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   Annual Summary (FY 2025–26 Reference Slabs)
@@ -291,7 +291,7 @@ export function TaxCalculatorTool() {
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card space-y-4 rounded-2xl p-5">
             <label className="block text-xs">
               <span className="font-semibold text-[var(--text-primary)]">
                 Monthly Export Earnings (USD)
@@ -339,7 +339,7 @@ export function TaxCalculatorTool() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <div className="studio-card rounded-2xl p-5">
                 <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-secondary)]">
                   Standard Export Remittance (1%)
                 </span>

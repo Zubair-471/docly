@@ -53,7 +53,7 @@ export function ElectricityBillTool() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-      <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <div className="studio-card space-y-4 rounded-2xl p-5">
         <label className="block text-xs">
           <span className="font-semibold text-[var(--text-primary)]">
             Units Consumed (kWh)
@@ -175,7 +175,7 @@ export function ElectricityBillTool() {
 
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 tabular-nums">
-          <div className="rounded-xl border border-[var(--accent-primary)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card rounded-2xl border-[var(--accent-primary)] p-5">
             <div className="text-xs text-[var(--text-secondary)]">
               Estimated Monthly Bill
             </div>
@@ -183,7 +183,7 @@ export function ElectricityBillTool() {
               {formatPKR(bill.estimatedTotalBill)}
             </div>
           </div>
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card rounded-2xl p-5">
             <div className="text-xs text-[var(--text-secondary)]">
               Effective Rate (incl. taxes)
             </div>
@@ -193,7 +193,7 @@ export function ElectricityBillTool() {
           </div>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-xs">
+        <div className="studio-card rounded-2xl p-5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">
               Unit Slab &amp; Tax Breakdown

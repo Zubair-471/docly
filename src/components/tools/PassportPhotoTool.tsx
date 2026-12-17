@@ -219,10 +219,10 @@ export function PassportPhotoTool() {
             setIsDraggingFile(false);
             void handleFileChange(e.dataTransfer.files?.[0]);
           }}
-          className={`rounded-xl border transition-colors p-5 ${
+          className={`studio-card rounded-2xl transition-colors p-5 ${
             isDraggingFile
               ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/35"
-              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+              : ""
           }`}
         >
           <input
@@ -278,7 +278,7 @@ export function PassportPhotoTool() {
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card flex flex-col items-center justify-between rounded-2xl p-5">
             <div className="mb-3 flex w-full items-center justify-between gap-2">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                 Single Photo Preview
@@ -380,7 +380,7 @@ export function PassportPhotoTool() {
             )}
           </div>
 
-          <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card flex flex-col items-center justify-center rounded-2xl p-5">
             <h3 className="mb-3 self-start text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
               Printable A4 Sheet (300 DPI)
             </h3>
@@ -460,7 +460,7 @@ export function PassportPhotoTool() {
         </div>
       </div>
 
-      <aside className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <aside className="studio-card space-y-4 rounded-2xl p-5">
         <h2 className="text-sm font-semibold text-[var(--text-primary)]">
           2. Size Preset &amp; Crop Controls
         </h2>

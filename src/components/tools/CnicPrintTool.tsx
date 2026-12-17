@@ -117,7 +117,7 @@ export function CnicPrintTool() {
                   e.preventDefault();
                   void handleSelectSide(side, e.dataTransfer.files?.[0]);
                 }}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+                className="studio-card flex flex-col justify-between gap-3 rounded-2xl p-4"
               >
                 <input
                   ref={ref}
@@ -169,7 +169,7 @@ export function CnicPrintTool() {
           </div>
         )}
 
-        <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+        <div className="studio-card flex flex-col items-center justify-center rounded-2xl p-5">
           <div className="mb-3 flex w-full items-center justify-between text-xs">
             <span className="font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
               300 DPI A4 Sheet Preview
@@ -216,7 +216,7 @@ export function CnicPrintTool() {
         </div>
       </div>
 
-      <aside className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <aside className="studio-card space-y-4 rounded-2xl p-5">
         <h2 className="text-sm font-semibold text-[var(--text-primary)]">
           Layout &amp; Privacy Options
         </h2>

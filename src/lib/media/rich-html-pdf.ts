@@ -381,19 +381,11 @@ export async function renderFormattedHtmlToPdf(
     if (tag === "table") {
       const rows = Array.from(el.querySelectorAll("tr"));
       if (rows.length === 0) return;
-      const maxCols = Math.max(
-        1,
-        ...rows.map((r) => r.querySelectorAll("th,td").length),
-      );
-      const colW = CONTENT_W / maxCols;
-      const cellPadX = 12;
-      const cellPadY = 10;
-      const fontSize = 20;
-      const cellLh = 28;
 
-      for (const row of rows) {
-        const cells = Array.from(row.querySelectorAll("th,td"));
-        const wrappedCells = cells.map((cell) => {
+      const parsedRows = rows.map((row) =>
+        Array.from(row.querySelectorAll("th,td")).map((cell) => {
+          const spanRaw = Number.parseInt(cell.getAttribute("colspan") ?? "1", 10);
+          const colspan = Number.isFinite(spanRaw) && spanRaw > 1 ? spanRaw : 1;
           const isHeader = cell.tagName.toLowerCase() === "th";
           const runs = collectStyledRuns(cell, {
             bold: isHeader,
@@ -401,37 +393,89 @@ export async function renderFormattedHtmlToPdf(
             underline: false,
             mono: false,
           });
+          const textLen = Math.max(
+            4,
+            runs.reduce((acc, w) => acc + w.text.length + 1, 0),
+          );
+          return { colspan, isHeader, runs, textLen };
+        }),
+      );
+
+      const maxCols = Math.max(
+        1,
+        ...parsedRows.map((r) => r.reduce((acc, c) => acc + c.colspan, 0)),
+      );
+
+      const rawWeights = Array<number>(maxCols).fill(8);
+      for (const r of parsedRows) {
+        let colCursor = 0;
+        for (const cell of r) {
+          const perColLen = Math.min(72, Math.max(8, cell.textLen / cell.colspan));
+          for (let s = 0; s < cell.colspan && colCursor < maxCols; s += 1) {
+            rawWeights[colCursor] = Math.max(
+              rawWeights[colCursor] ?? 8,
+              perColLen,
+            );
+            colCursor += 1;
+          }
+        }
+      }
+      const totalWeight = rawWeights.reduce((a, b) => a + b, 0) || maxCols;
+      const colWidths = rawWeights.map((w) => (w / totalWeight) * CONTENT_W);
+
+      const cellPadX = 12;
+      const cellPadY = 10;
+      const fontSize = 20;
+      const cellLh = 28;
+
+      for (const r of parsedRows) {
+        let colCursor = 0;
+        const laidOut = r.map((cell) => {
+          let spanWidth = 0;
+          let xOffset = 0;
+          for (let k = 0; k < colCursor && k < maxCols; k += 1) {
+            xOffset += colWidths[k] ?? 0;
+          }
+          for (let s = 0; s < cell.colspan && colCursor < maxCols; s += 1) {
+            spanWidth += colWidths[colCursor] ?? 0;
+            colCursor += 1;
+          }
+          const safeSpanW = Math.max(40, spanWidth);
           return {
-            isHeader,
-            lines: wrapRuns(ctx, runs, Math.max(40, colW - cellPadX * 2), fontSize),
+            isHeader: cell.isHeader,
+            x: MARGIN_X + xOffset,
+            w: safeSpanW,
+            lines: wrapRuns(
+              ctx,
+              cell.runs,
+              Math.max(30, safeSpanW - cellPadX * 2),
+              fontSize,
+            ),
           };
         });
-        const maxLines = Math.max(1, ...wrappedCells.map((c) => c.lines.length));
+
+        const maxLines = Math.max(1, ...laidOut.map((c) => c.lines.length));
         const rowH = maxLines * cellLh + cellPadY * 2;
         ensureSpace(rowH + 6);
 
-        for (let colIdx = 0; colIdx < maxCols; colIdx += 1) {
-          const cell = wrappedCells[colIdx];
-          const x = MARGIN_X + colIdx * colW;
-          if (cell?.isHeader) {
+        for (const cell of laidOut) {
+          if (cell.isHeader) {
             ctx.fillStyle = "#f1f5f9";
-            ctx.fillRect(x, cursorY, colW, rowH);
+            ctx.fillRect(cell.x, cursorY, cell.w, rowH);
           }
           ctx.strokeStyle = "#cbd5e1";
           ctx.lineWidth = 1.5;
-          ctx.strokeRect(x, cursorY, colW, rowH);
+          ctx.strokeRect(cell.x, cursorY, cell.w, rowH);
 
-          if (cell) {
-            cell.lines.forEach((line, lIdx) => {
-              drawStyledLine(
-                ctx,
-                line,
-                x + cellPadX,
-                cursorY + cellPadY + lIdx * cellLh,
-                fontSize,
-              );
-            });
-          }
+          cell.lines.forEach((line, lIdx) => {
+            drawStyledLine(
+              ctx,
+              line,
+              cell.x + cellPadX,
+              cursorY + cellPadY + lIdx * cellLh,
+              fontSize,
+            );
+          });
         }
         cursorY += rowH;
       }

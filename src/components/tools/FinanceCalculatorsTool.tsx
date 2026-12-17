@@ -94,7 +94,7 @@ export function FinanceCalculatorsTool() {
       <div
         role="tablist"
         aria-label="Finance calculator selector"
-        className="inline-flex flex-wrap gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1"
+        className="studio-card inline-flex flex-wrap gap-1.5 rounded-2xl p-1"
       >
         {(
           [
@@ -122,7 +122,7 @@ export function FinanceCalculatorsTool() {
 
       {tab === "zakat" && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <div className="grid gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 sm:grid-cols-2">
+          <div className="studio-card grid gap-3 rounded-2xl p-5 sm:grid-cols-2">
             <label className="block text-xs sm:col-span-2">
               <span className="font-semibold">Cash &amp; Bank Balances (PKR)</span>
               <input
@@ -229,7 +229,7 @@ export function FinanceCalculatorsTool() {
             </div>
           </div>
 
-          <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 tabular-nums">
+          <div className="studio-card space-y-4 rounded-2xl p-5 tabular-nums">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs text-[var(--text-secondary)]">
                 Total Zakat Due (2.5%)
@@ -267,7 +267,7 @@ export function FinanceCalculatorsTool() {
 
       {tab === "pta" && (
         <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card space-y-4 rounded-2xl p-5">
             <label className="block text-xs">
               <span className="font-semibold">Phone Customs Value (USD)</span>
               <input
@@ -319,7 +319,7 @@ export function FinanceCalculatorsTool() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 tabular-nums">
+          <div className="studio-card rounded-2xl p-5 tabular-nums">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs text-[var(--text-secondary)]">
                 Indicative PTA Duty ({pta.estimatedTierLabel})
@@ -340,7 +340,7 @@ export function FinanceCalculatorsTool() {
 
       {tab === "emi" && (
         <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+          <div className="studio-card space-y-4 rounded-2xl p-5">
             <label className="block text-xs">
               <span className="font-semibold">Loan / Financed Amount (PKR)</span>
               <input
@@ -381,7 +381,7 @@ export function FinanceCalculatorsTool() {
 
           <div className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3 tabular-nums">
-              <div className="rounded-xl border border-[var(--accent-primary)] bg-[var(--bg-surface)] p-5">
+              <div className="studio-card rounded-2xl border-[var(--accent-primary)] p-5">
                 <div className="text-xs text-[var(--text-secondary)]">
                   Monthly Installment
                 </div>
@@ -389,7 +389,7 @@ export function FinanceCalculatorsTool() {
                   {formatPKR(emi.monthlyEmi)}
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <div className="studio-card rounded-2xl p-5">
                 <div className="text-xs text-[var(--text-secondary)]">
                   Total Markup
                 </div>
@@ -397,7 +397,7 @@ export function FinanceCalculatorsTool() {
                   {formatPKR(emi.totalMarkup)}
                 </div>
               </div>
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+              <div className="studio-card rounded-2xl p-5">
                 <div className="text-xs text-[var(--text-secondary)]">
                   Total Payable
                 </div>
@@ -407,7 +407,7 @@ export function FinanceCalculatorsTool() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-xs">
+            <div className="studio-card rounded-2xl p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold text-[var(--text-primary)]">
                   Principal vs. Total Markup Split

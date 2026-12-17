@@ -71,10 +71,10 @@ export function PdfCompressorTool() {
             setIsDragging(false);
             void handleSelectFile(e.dataTransfer.files?.[0]);
           }}
-          className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-5 transition-colors ${
+          className={`studio-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-5 transition-colors ${
             isDragging
               ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/35"
-              : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+              : ""
           }`}
         >
           <div className="flex items-start gap-3">
@@ -117,7 +117,7 @@ export function PdfCompressorTool() {
           </div>
         )}
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+        <div className="studio-card rounded-2xl p-6">
           {result ? (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-center tabular-nums">
@@ -174,7 +174,7 @@ export function PdfCompressorTool() {
         </div>
       </div>
 
-      <aside className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
+      <aside className="studio-card space-y-4 rounded-2xl p-5">
         <h2 className="text-sm font-semibold text-[var(--text-primary)]">
           Compression Preset
         </h2>
