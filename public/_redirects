@@ -1,3 +1,4 @@
-http://fixmydocs.pk/* https://fixmydocs.pk/:splat 301!
-http://www.fixmydocs.pk/* https://fixmydocs.pk/:splat 301!
-https://www.fixmydocs.pk/* https://fixmydocs.pk/:splat 301!
+# Replace your-docly-domain.example with your live custom domain once purchased
+http://your-docly-domain.example/* https://your-docly-domain.example/:splat 301!
+http://www.your-docly-domain.example/* https://your-docly-domain.example/:splat 301!
+https://www.your-docly-domain.example/* https://your-docly-domain.example/:splat 301!

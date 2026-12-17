@@ -21,7 +21,7 @@ export function buildCompressedFilename(
     originalName,
     "compressed",
     mimeType === "image/webp" ? "webp" : "jpg",
-  ).replace(/(\.[a-z0-9]+)$/i, "-fixmydocs$1");
+  ).replace(/(\.[a-z0-9]+)$/i, "-docly$1");
 }
 
 async function decodeImage(file: Blob): Promise<{

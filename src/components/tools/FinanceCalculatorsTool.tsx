@@ -68,7 +68,7 @@ export function FinanceCalculatorsTool() {
   const emiMarkupPct = Math.max(0, 100 - emiPrincipalPct);
 
   const zakatSummaryText = [
-    "FixMyDocs Zakat Summary (2.5%)",
+    "Docly Zakat Summary (2.5%)",
     `Net Zakatable Wealth: ${formatPKR(zakat.netZakatableWealthPkr)}`,
     `Nisab (${nisabStandard}): ${formatPKR(zakat.nisabThresholdPkr)}`,
     `Status: ${zakat.isEligible ? "Zakat Applicable" : "Below Nisab"}`,
@@ -76,14 +76,14 @@ export function FinanceCalculatorsTool() {
   ].join("\n");
 
   const ptaSummaryText = [
-    "FixMyDocs PTA Mobile Tax Estimate",
+    "Docly PTA Mobile Tax Estimate",
     `Phone Customs Value: USD ${phoneUsd} @ PKR ${ptaUsdRate}`,
     `Registration: ${ptaRegType.toUpperCase()} (${pta.estimatedTierLabel})`,
     `Indicative Duty: ${formatPKR(pta.estimatedDutyPkr)}`,
   ].join("\n");
 
   const emiSummaryText = [
-    "FixMyDocs Loan / Car / Home EMI Summary",
+    "Docly Loan / Car / Home EMI Summary",
     `Principal: ${formatPKR(principal)} @ ${annualRate}% APR for ${months} months`,
     `Monthly Installment: ${formatPKR(emi.monthlyEmi)}`,
     `Total Markup: ${formatPKR(emi.totalMarkup)} | Total Payable: ${formatPKR(emi.totalPayment)}`,

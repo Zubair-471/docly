@@ -1,3 +1,5 @@
+import { BRAND } from "./brand";
+
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
@@ -15,14 +17,12 @@ export interface ToolDefinition {
 }
 
 export const SITE_CONFIG = {
-  name: "FixMyDocs",
-  tagline: "Free Online PDF, Word, Photo & Finance Tools",
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://fixmydocs.pk").replace(
-    /\/+$/,
-    "",
-  ),
-  description:
-    "Free 100% browser-local PDF Editor, PDF to Word & JPG Converter, PDF Compressor, CNIC/Passport Photo Maker, Exact-KB Image Resizer, and Pakistan FBR Tax, Electricity Bill, Zakat & EMI Calculators.",
+  name: BRAND.name,
+  motto: BRAND.motto,
+  tagline: BRAND.tagline,
+  url: BRAND.url,
+  email: BRAND.email,
+  description: BRAND.description,
 } as const;
 
 export const TOOLS_REGISTRY: readonly ToolDefinition[] = [

@@ -35,7 +35,7 @@ describe("TDD Spec 1: PDF odd/even extraction & page reorder/rotate", () => {
     ]);
 
     expect(out.pageCount).toBe(2);
-    expect(out.filename).toBe("ordered-reordered-fixmydocs.pdf");
+    expect(out.filename).toBe("ordered-reordered-docly.pdf");
 
     const parsed = await PDFDocument.load(await out.blob.arrayBuffer());
     expect(parsed.getPageCount()).toBe(2);

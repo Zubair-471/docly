@@ -1,22 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  title: "About FixMyDocs",
+  title: `About ${BRAND.name}`,
   description:
-    "Learn how FixMyDocs provides fast, privacy-first PDF, Word, form photo, and Pakistan finance calculators directly in your browser.",
+    `Learn how ${BRAND.name} (${BRAND.motto}) provides fast, privacy-first PDF, Word, form photo, and Pakistan finance calculators directly in your browser.`,
 };
 
 export default function AboutPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-[var(--text-primary)] sm:text-3xl">
-        About FixMyDocs
+        About {BRAND.name}
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-        FixMyDocs is a free, browser-native suite of everyday document and
-        finance utilities built for students, job applicants, freelancers, and
-        households in Pakistan and worldwide.
+        {BRAND.name} ({BRAND.motto}) is a free, browser-native suite of everyday
+        document and finance utilities built for students, job applicants,
+        freelancers, and households in Pakistan and worldwide.
       </p>
 
       <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
@@ -25,7 +26,7 @@ export default function AboutPage() {
       <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
         Passport photos, CNIC scans, PDF documents, and salary numbers are
         sensitive personal data. Unlike server-based converters that upload your
-        files to remote storage, FixMyDocs performs image resizing, A4 print
+        files to remote storage, {BRAND.name} performs image resizing, A4 print
         sheet generation, PDF merging/splitting, and financial calculations
         directly inside your browser.
       </p>

@@ -18,7 +18,7 @@ export default function SignatureMakerPage() {
       guidePoints={[
         "Upload a photo taken on plain white paper, then adjust Paper Cleanup Threshold until shadows disappear.",
         "Switch between Deep Black, Ballpoint Blue, or Original ink color, and choose 200 × 60 px (FPSC/NTS) or larger presets.",
-        "Enable transparent PNG export to reuse your signature cleanly inside FixMyDocs's PDF Editor.",
+        "Enable transparent PNG export to reuse your signature cleanly inside Docly's PDF Editor.",
       ]}
       faqs={[
         {

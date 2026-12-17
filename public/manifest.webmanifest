@@ -1,0 +1,9 @@
+{
+  "name": "Docly — Documents, sorted.",
+  "short_name": "Docly",
+  "description": "Fix photos, PDFs and forms in seconds. Your files never leave your phone.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#0B6B4F"
+}

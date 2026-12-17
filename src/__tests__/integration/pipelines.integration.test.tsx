@@ -134,7 +134,7 @@ describe("Calculator UI & clipboard integration", () => {
       expect(writeText).toHaveBeenCalledTimes(1);
     });
     const copied = writeText.mock.calls[0]?.[0] as string;
-    expect(copied).toContain("FixMyDocs Pakistan Salary Tax Summary");
+    expect(copied).toContain("Docly Pakistan Salary Tax Summary");
     expect(copied).toContain("PKR 200,000");
     expect(copied).toContain("PKR 13,500");
     expect(copied).toContain("PKR 2,400,000");
@@ -170,7 +170,7 @@ describe("Header, ThemeProvider, and Home directory integration", () => {
 
     await user.click(screen.getByRole("button", { name: /Use dark theme/i }));
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(localStorage.getItem("fixmydocs-theme")).toBe("dark");
+    expect(localStorage.getItem("docly-theme")).toBe("dark");
 
     const search = screen.getByRole("searchbox", { name: /search tools/i });
     await user.type(search, "pdf to word");

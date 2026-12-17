@@ -158,7 +158,7 @@ export async function renderCnicA4Sheet(
       return {
         blob: pdfBlob,
         previewBlob,
-        filename: "cnic-a4-print-fixmydocs.pdf",
+        filename: "cnic-a4-print-docly.pdf",
         width: A4_WIDTH,
         height: A4_HEIGHT,
       };
@@ -167,7 +167,7 @@ export async function renderCnicA4Sheet(
     return {
       blob: previewBlob,
       previewBlob,
-      filename: "cnic-a4-print-fixmydocs.jpg",
+      filename: "cnic-a4-print-docly.jpg",
       width: A4_WIDTH,
       height: A4_HEIGHT,
     };

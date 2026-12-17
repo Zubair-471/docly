@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Financial & Calculation Disclaimer",
   description:
-    "Important disclaimer regarding FBR tax slabs, electricity tariff estimates, PTA mobile duty estimates, and Zakat calculations on FixMyDocs.",
+    `Important disclaimer regarding FBR tax slabs, electricity tariff estimates, PTA mobile duty estimates, and Zakat calculations on ${BRAND.name}.`,
 };
 
 export default function DisclaimerPage() {
@@ -14,7 +15,7 @@ export default function DisclaimerPage() {
         Calculation &amp; Information Disclaimer
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-        All calculators on FixMyDocs—including the Pakistan Salary &amp;
+        All calculators on {BRAND.name}—including the Pakistan Salary &amp;
         Freelancer Tax Calculator, Electricity Bill Estimator, Zakat Calculator,
         PTA Mobile Tax Estimator, and Loan/EMI Calculator—are provided for{" "}
         <strong>general informational and estimation purposes only</strong>.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, FileSearch } from "lucide-react";
+import { BRAND } from "@/lib/brand";
 
 const POPULAR_TOOLS = [
   { href: "/tools/pdf-editor", label: "Edit & Sign PDF" },
@@ -26,7 +27,7 @@ export default function NotFound() {
         </h1>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)]">
           The page or tool link you opened does not exist or may have moved.
-          All FixMyDocs PDF, photo, and Pakistan tax tools remain available from
+          All {BRAND.name} PDF, photo, and Pakistan tax tools remain available from
           our main directory.
         </p>
 
@@ -42,7 +43,7 @@ export default function NotFound() {
 
         <div className="mt-8 border-t border-[var(--border-subtle)] pt-6 text-left">
           <h2 className="font-mono text-center text-[11px] font-semibold uppercase tracking-widest text-[var(--text-secondary)]">
-            Popular FixMyDocs Tools
+            Popular {BRAND.name} Tools
           </h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {POPULAR_TOOLS.map((tool) => (

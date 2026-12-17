@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import {
   CheckCircle2,
   Download,
@@ -90,7 +91,7 @@ export default function HomePage() {
       <ToolDirectory />
 
       {/* How It Works (3 Steps) */}
-      <section aria-label="How FixMyDocs works" className="mt-12">
+      <section aria-label={`How ${BRAND.name} works`} className="mt-12">
         <div className="mb-4">
           <h2 className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)] sm:text-xl">
             How it works
@@ -180,7 +181,7 @@ export default function HomePage() {
             <p className="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
               Yes. Most online converters send your CNIC copies, passport
               photos, bank PDFs, or resumes to an external server before
-              converting them. FixMyDocs works differently: your browser
+              converting them. {BRAND.name} works differently: your browser
               downloads the tool once and performs all cropping, PDF editing,
               compression, and calculations directly on your own phone or
               computer. Nothing is sent over the internet, no account is

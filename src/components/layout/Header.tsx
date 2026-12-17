@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { BRAND } from "@/lib/brand";
 
 const NAV_LINKS = [
   { href: "/#tools", label: "All Tools" },
@@ -26,7 +27,7 @@ export function Header() {
           className="group flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
         >
           <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--bg-inverted)] text-xs font-extrabold tracking-tight text-white shadow-xs transition-transform duration-200 group-hover:scale-105 dark:bg-[var(--accent-primary)]">
-            FD
+            {BRAND.name.slice(0, 1)}
             <span
               aria-hidden="true"
               className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--bg-surface)] bg-emerald-500"
@@ -34,10 +35,10 @@ export function Header() {
           </span>
           <div className="leading-none">
             <span className="font-display block text-[15px] font-bold tracking-tight text-[var(--text-primary)]">
-              FixMyDocs
+              {BRAND.name}
             </span>
-            <span className="font-mono hidden text-[10px] font-medium tracking-wider text-[var(--text-secondary)] uppercase sm:block">
-              Private Browser Tools
+            <span className="font-mono hidden text-[10px] font-medium tracking-wider text-[var(--text-secondary)] sm:block">
+              {BRAND.motto}
             </span>
           </div>
         </Link>

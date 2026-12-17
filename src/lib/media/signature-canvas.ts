@@ -176,7 +176,7 @@ export async function processSignatureOutput(
       blob,
       width: preset.widthPx,
       height: preset.heightPx,
-      filename: `signature-${preset.id}-fixmydocs.png`,
+      filename: `signature-${preset.id}-docly.png`,
       outputBytes: blob.size,
     };
   }
@@ -195,7 +195,7 @@ export async function processSignatureOutput(
     blob: bestBlob,
     width: preset.widthPx,
     height: preset.heightPx,
-    filename: `signature-${preset.id}-fixmydocs.jpg`,
+    filename: `signature-${preset.id}-docly.jpg`,
     outputBytes: bestBlob.size,
   };
 }

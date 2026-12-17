@@ -1,6 +1,6 @@
-# FixMyDocs — Online PDF, Word, Photo & Finance Tools
+# Docly — Documents, sorted.
 
-**FixMyDocs** is a 100% browser-local, AdSense-ready multi-tool utility portal combining **PDF, Word & Form Photo Tools** with **Pakistan & Global Finance Calculators** on static Next.js hosting (`output: "export"`).
+**Docly** is a 100% browser-local, mobile-friendly utility platform combining **PDF, Word & Form Photo Tools** with **Pakistan Finance Calculators** on static Next.js hosting (`output: "export"`). Your files never leave your phone.
 
 ## Included Tools
 

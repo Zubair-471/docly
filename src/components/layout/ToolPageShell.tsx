@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { BRAND } from "@/lib/brand";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
 export interface ToolFaqItem {
@@ -177,7 +178,7 @@ export function ToolPageShell({
       <section aria-label="Related utilities" className="mt-8">
         <div className="flex items-center justify-between">
           <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--text-secondary)]">
-            More FixMyDocs Tools
+            More {BRAND.name} Tools
           </h2>
           <Link
             href="/"

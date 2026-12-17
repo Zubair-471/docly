@@ -1,6 +1,7 @@
+import { BRAND } from "./brand";
 import type { ResolvedTheme, ThemeMode } from "@/lib/tools-registry";
 
-export const THEME_STORAGE_KEY = "fixmydocs-theme";
+export const THEME_STORAGE_KEY = BRAND.themeStorageKey;
 
 export function isThemeMode(value: unknown): value is ThemeMode {
   return value === "light" || value === "dark" || value === "system";

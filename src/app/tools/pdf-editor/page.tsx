@@ -24,7 +24,7 @@ export default function PdfEditorPage() {
         {
           question: "Can I draw or clean my signature before stamping it on a PDF?",
           answer:
-            "Yes. Use FixMyDocs's Signature Cleaner tool to draw or clean a phone photo into a transparent PNG, then upload it directly into the Sign / Stamp tool here.",
+            "Yes. Use Docly's Signature Cleaner tool to draw or clean a phone photo into a transparent PNG, then upload it directly into the Sign / Stamp tool here.",
         },
         {
           question: "Do rotated pages keep placed annotations aligned?",

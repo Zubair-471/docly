@@ -193,7 +193,7 @@ export async function imagesToPdf(
   const blob = new Blob([new Uint8Array(saved)], { type: "application/pdf" });
   return {
     blob,
-    filename: "images-fixmydocs.pdf",
+    filename: "images-docly.pdf",
     pageCount: pdfDoc.getPageCount(),
     outputBytes: blob.size,
   };
@@ -243,7 +243,7 @@ export async function mergePdfs(
   const blob = new Blob([new Uint8Array(saved)], { type: "application/pdf" });
   return {
     blob,
-    filename: "merged-fixmydocs.pdf",
+    filename: "merged-docly.pdf",
     pageCount: merged.getPageCount(),
     outputBytes: blob.size,
   };
@@ -275,7 +275,7 @@ export async function extractPdfPages(
     blob,
     filename: sanitizeDownloadFilename(file.name, "document", "pdf").replace(
       /\.pdf$/i,
-      "-pages-fixmydocs.pdf",
+      "-pages-docly.pdf",
     ),
     pageCount: outDoc.getPageCount(),
     outputBytes: blob.size,
@@ -341,8 +341,8 @@ export async function reorderAndRotatePdfPages(
   return {
     blob,
     filename: sanitizeDownloadFilename(
-      `${stem}-reordered-fixmydocs`,
-      "reordered-fixmydocs",
+      `${stem}-reordered-docly`,
+      "reordered-docly",
       "pdf",
     ),
     pageCount: outDoc.getPageCount(),

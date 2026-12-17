@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BRAND } from "@/lib/brand";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
 export function Footer() {
@@ -16,10 +17,10 @@ export function Footer() {
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-inverted)] text-xs font-extrabold text-white dark:bg-[var(--accent-primary)]">
-                FD
+                {BRAND.name.slice(0, 1)}
               </span>
               <span className="font-display text-base font-bold tracking-tight text-[var(--text-primary)]">
-                FixMyDocs
+                {BRAND.name}
               </span>
             </div>
             <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -78,7 +79,7 @@ export function Footer() {
                   href="/about"
                   className="transition-colors hover:text-[var(--accent-primary)]"
                 >
-                  About FixMyDocs
+                  About {BRAND.name}
                 </Link>
               </li>
               <li>
@@ -103,7 +104,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-6 text-[11px] text-[var(--text-secondary)] sm:flex-row sm:items-center">
           <span>
-            &copy; {new Date().getFullYear()} FixMyDocs · Free Browser Utilities
+            &copy; {new Date().getFullYear()} {BRAND.name} · {BRAND.motto}
           </span>
           <span className="font-mono">
             Your files stay on your device

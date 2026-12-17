@@ -24,7 +24,7 @@ export default function DocumentConverterPage() {
         {
           question: "What happens if my PDF is a scanned photo instead of selectable text?",
           answer:
-            "In Editable Text mode, FixMyDocs notifies you if no selectable text layer exists. Switching to Scanned Pages embeds crisp page images into a valid .docx Word document instead of outputting blank pages.",
+            "In Editable Text mode, Docly notifies you if no selectable text layer exists. Switching to Scanned Pages embeds crisp page images into a valid .docx Word document instead of outputting blank pages.",
         },
         {
           question: "Are my confidential Word or PDF documents uploaded anywhere?",
