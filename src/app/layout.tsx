@@ -30,6 +30,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-mono",
   weight: ["500", "600"],
   display: "swap",
+  preload: false,
 });
 
 const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
@@ -37,6 +38,7 @@ const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
   variable: "--font-urdu",
   weight: ["400", "700"],
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

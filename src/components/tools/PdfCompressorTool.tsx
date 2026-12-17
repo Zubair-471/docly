@@ -105,7 +105,7 @@ export function PdfCompressorTool() {
           }`}
         >
           <div className="flex items-start gap-3">
-            <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-primary)] sm:inline-flex">
+            <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-link)] sm:inline-flex">
               <Upload className="h-4 w-4" aria-hidden="true" />
             </span>
             <div>
@@ -160,7 +160,7 @@ export function PdfCompressorTool() {
                   <div className="text-[11px] uppercase tracking-wide text-[var(--text-secondary)]">
                     Compressed
                   </div>
-                  <div className="mt-0.5 text-sm font-bold text-[var(--accent-primary)]">
+                  <div className="mt-0.5 text-sm font-bold text-[var(--accent-link)]">
                     {formatBytes(result.outputBytes)}
                   </div>
                 </div>

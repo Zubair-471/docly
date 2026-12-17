@@ -43,10 +43,11 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
+                prefetch={false}
                 aria-current={active ? "page" : undefined}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-150 ${
                   active
-                    ? "bg-[var(--bg-surface)] font-semibold text-[var(--accent-primary)] shadow-xs"
+                    ? "bg-[var(--bg-surface)] font-semibold text-[var(--accent-link)] shadow-xs"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >

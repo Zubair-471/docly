@@ -280,7 +280,7 @@ export function WatermarkQrTool() {
                 className="sr-only"
               />
               <div className="flex items-start gap-3">
-                <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-primary)] sm:inline-flex">
+                <span className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--accent-link)] sm:inline-flex">
                   <Upload className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -316,7 +316,7 @@ export function WatermarkQrTool() {
                     />
                   ) : (
                     <div className="rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)]/30 px-6 py-8 text-center">
-                      <Shield className="mx-auto h-8 w-8 text-[var(--accent-primary)]" />
+                      <Shield className="mx-auto h-8 w-8 text-[var(--accent-link)]" />
                       <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
                         PDF Watermark Applied
                       </div>

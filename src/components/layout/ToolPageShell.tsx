@@ -185,7 +185,7 @@ export function ToolPageShell({
           </h2>
           <Link
             href="/"
-            className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+            className="text-xs font-semibold text-[var(--accent-link)] hover:underline"
           >
             View full studio →
           </Link>
@@ -199,11 +199,11 @@ export function ToolPageShell({
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)]">
+                  <span className="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-link)]">
                     {tool.shortTitle}
                   </span>
                   <ArrowUpRight
-                    className="h-3.5 w-3.5 text-[var(--text-secondary)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-primary)]"
+                    className="h-3.5 w-3.5 text-[var(--text-secondary)] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--accent-link)]"
                     aria-hidden="true"
                   />
                 </div>

@@ -49,7 +49,7 @@ export function CopySummaryButton({
     >
       {status === "copied" ? (
         <>
-          <Check className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+          <Check className="h-3.5 w-3.5 text-[var(--accent-link)]" aria-hidden="true" />
           <span>Copied</span>
         </>
       ) : (

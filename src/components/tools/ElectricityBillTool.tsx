@@ -215,7 +215,7 @@ export function ElectricityBillTool() {
             <div className="text-xs text-[var(--text-secondary)]">
               Estimated Monthly Bill
             </div>
-            <div className="mt-1 text-2xl font-bold text-[var(--accent-primary)]">
+            <div className="mt-1 text-2xl font-bold text-[var(--accent-link)]">
               {formatPKR(bill.estimatedTotalBill)}
             </div>
           </div>

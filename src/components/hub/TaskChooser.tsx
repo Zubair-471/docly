@@ -182,6 +182,7 @@ export function TaskChooser() {
             <Link
               key={`${activeTask.id}-${item.label}`}
               href={item.href}
+              prefetch={false}
               className="group flex min-h-12 items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2.5 transition-colors duration-150 hover:border-[var(--accent-primary)]"
             >
               <div>

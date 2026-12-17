@@ -36,7 +36,8 @@ export function Footer() {
                 <li key={tool.id}>
                   <Link
                     href={tool.href}
-                    className="transition-colors hover:text-[var(--accent-primary)]"
+                    prefetch={false}
+                    className="transition-colors hover:text-[var(--accent-link)]"
                   >
                     {tool.shortTitle}
                   </Link>
@@ -54,7 +55,8 @@ export function Footer() {
                 <li key={tool.id}>
                   <Link
                     href={tool.href}
-                    className="transition-colors hover:text-[var(--accent-primary)]"
+                    prefetch={false}
+                    className="transition-colors hover:text-[var(--accent-link)]"
                   >
                     {tool.shortTitle}
                   </Link>
@@ -71,7 +73,8 @@ export function Footer() {
               <li>
                 <Link
                   href="/about"
-                  className="transition-colors hover:text-[var(--accent-primary)]"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
                 >
                   About {BRAND.name}
                 </Link>
@@ -79,7 +82,8 @@ export function Footer() {
               <li>
                 <Link
                   href="/privacy"
-                  className="transition-colors hover:text-[var(--accent-primary)]"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
                 >
                   Privacy Policy
                 </Link>
@@ -87,7 +91,8 @@ export function Footer() {
               <li>
                 <Link
                   href="/disclaimer"
-                  className="transition-colors hover:text-[var(--accent-primary)]"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
                 >
                   Calculation Disclaimer
                 </Link>

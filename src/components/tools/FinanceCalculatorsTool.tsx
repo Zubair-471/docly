@@ -264,7 +264,7 @@ export function FinanceCalculatorsTool() {
                 <WhatsAppShareButton message={zakatSummaryText} label="Share" />
               </div>
             </div>
-            <div className="text-3xl font-bold text-[var(--accent-primary)]">
+            <div className="text-3xl font-bold text-[var(--accent-link)]">
               {formatPKR(zakat.zakatDuePkr)}
             </div>
             <div className="rounded-xl bg-[var(--bg-elevated)] p-3 text-xs">
@@ -357,7 +357,7 @@ export function FinanceCalculatorsTool() {
                 <WhatsAppShareButton message={ptaSummaryText} label="Share" />
               </div>
             </div>
-            <div className="mt-2 text-3xl font-bold text-[var(--accent-primary)]">
+            <div className="mt-2 text-3xl font-bold text-[var(--accent-link)]">
               {formatPKR(pta.estimatedDutyPkr)}
             </div>
             <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -416,7 +416,7 @@ export function FinanceCalculatorsTool() {
                 <div className="text-xs text-[var(--text-secondary)]">
                   Monthly Installment
                 </div>
-                <div className="mt-1 text-2xl font-bold text-[var(--accent-primary)]">
+                <div className="mt-1 text-2xl font-bold text-[var(--accent-link)]">
                   {formatPKR(emi.monthlyEmi)}
                 </div>
               </div>

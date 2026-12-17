@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to **Docly** are documented in this file.
+
+## [Phase R] — Brand Rebrand, Design System & UX Polish (2026-12-18)
+
+### Phase R6 — QA & Documentation
+- Re-verified `eslint .`, `tsc --noEmit`, `vitest run` (`16` files, `53/53` passing), `next build` (`21/21` static routes), headless Chrome E2E across all 12 tools + `360px` responsive checks (`0` console/page errors), and Mobile Lighthouse (`100` Accessibility, `100` Best Practices, `100` SEO, `CLS 0`).
+- Added explicit dimensions + compressed WebP previews for homepage sample outputs (`17 KB` total) and switched dark/light text highlights to `--accent-link` for full WCAG AA contrast.
+- Added [DESIGN.md](DESIGN.md) and initialized [CHANGELOG.md](CHANGELOG.md).
+
+### Phase R5 — Tool Page UX
+- Standardized all tool headers to a visible 3-step `01 Upload · 02 Adjust · 03 Download` workflow indicator.
+- Added sticky bottom mobile download bars (`MobileStickyDownloadBar`), subtle checkmark feedback, WhatsApp Share buttons (`WhatsAppShareButton`), and persistent last-used tool presets (`localStorage` wrapped in `try/catch` via `useRestoredToolPrefs` / `readToolPrefs` / `saveToolPrefs`).
+- Fixed unlabeled `<input type="file">` accessibility in `PassportPhotoTool` and `role="img"` on calculator proportion bars (`TaxCalculatorTool`, `ElectricityBillTool`, `FinanceCalculatorsTool`).
+- Replaced raw `pdf-lib`/JSZip parse exceptions in `WatermarkQrTool`, `DocumentConverterTool`, `PdfToolkit`, `PdfCompressorTool`, and `PdfEditorTool` with friendly actionable error messages.
+
+### Phase R4 — Homepage Redesign
+- Redesigned `/` with *"What do you need to do today?"* interactive 4-task selector (`TaskChooser`), horizontal-scroll Popular strip, varied layout cadence (hero, scroll row, directory grid, before/after sample showcase, numbered steps, privacy + maker block), Urdu touches (`آپ کی فائلز آپ کے پاس ہی رہتی ہیں`), and real sample sheets generated from Docly's CNIC & Passport Photo engines.
+
+### Phase R3 — Design System
+- Switched to the Docly palette (`#0B6B4F` primary, `#F5B83D` warm yellow, `#FAF7F2` canvas, `#1B1F1D` text) with light default + optional `.dark` mode, self-hosted `Plus Jakarta Sans`, `Inter` (`16px` min body), `JetBrains Mono`, and `Noto Nastaliq Urdu`, plus reusable accessible primitives in `src/components/ui/primitives.tsx`.
+
+### Phase R2 — Logo & Brand Assets
+- Designed original rounded geometric `"Docly"` SVG logo + corner-folded document checkmark mark (`icon-light.svg`, `icon-dark.svg`, `logo-light.svg`, `logo-dark.svg`), `favicon.ico`, `180×180` `apple-touch-icon.png`, `192/512` PWA icons, and `1200×630` `og-default.png` under `/public/brand/`.
+
+### Phase R1 — Brand Config & Full Rename
+- Added central [`src/lib/brand.ts`](src/lib/brand.ts) config (`Docly` · `"Documents, sorted."`), replaced all `FixMyDocs`/`FD` references across pages, metadata, downloads, docs, CI, and tests, and configured `SITE_CONFIG.url` strictly via `NEXT_PUBLIC_SITE_URL` with an explicit placeholder fallback.
+
+## [Phases 0–2] — Audit, Foundation & Cleanup (2026-12-18)
+- **Phase 2:** Simplified top navigation to 5 items, removed duplicate home tool grids/jargon, added 3-step *How it works* and visible *Is it really private?* sections.
+- **Phase 1:** Configured `/` root basePath, added `public/_headers` (CSP + HSTS), `public/_redirects`, custom `not-found.tsx`, `favicon.ico`, and GitHub Actions CI (`lint`, `typecheck`, `test`, `build`).
+- **Phase 0:** Completed read-only audit (`AUDIT.md`) covering dependencies, `out/` bundles, Mobile Lighthouse baselines, route SEO gaps, and `20.61 MB` / corrupted file edge testing.

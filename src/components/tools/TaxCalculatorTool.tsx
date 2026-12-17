@@ -174,7 +174,7 @@ export function TaxCalculatorTool() {
                 <div className="text-xs text-[var(--text-secondary)]">
                   Monthly Take-Home
                 </div>
-                <div className="mt-1 text-xl font-bold text-[var(--accent-primary)]">
+                <div className="mt-1 text-xl font-bold text-[var(--accent-link)]">
                   {formatPKR(salaried.monthlyNet)}
                 </div>
               </div>
@@ -243,7 +243,7 @@ export function TaxCalculatorTool() {
                 </div>
                 <div>
                   <dt className="text-[var(--text-secondary)]">Annual Net</dt>
-                  <dd className="mt-0.5 font-semibold text-[var(--accent-primary)]">
+                  <dd className="mt-0.5 font-semibold text-[var(--accent-link)]">
                     {formatPKR(salaried.annualNet)}
                   </dd>
                 </div>
@@ -317,7 +317,7 @@ export function TaxCalculatorTool() {
                   </div>
                   <div>
                     <dt className="text-[var(--text-secondary)]">Net Raise</dt>
-                    <dd className="font-semibold text-[var(--accent-primary)]">
+                    <dd className="font-semibold text-[var(--accent-link)]">
                       +{formatPKR(incrementImpact.netRaiseMonthly)}/mo
                     </dd>
                   </div>
@@ -370,7 +370,7 @@ export function TaxCalculatorTool() {
                 <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-soft-text)]">
                   PSEB Registered (0.25%)
                 </span>
-                <div className="mt-3 text-2xl font-bold text-[var(--accent-primary)]">
+                <div className="mt-3 text-2xl font-bold text-[var(--accent-link)]">
                   {formatPKR(freelancer.psebMonthlyTaxPkr)} / mo
                 </div>
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">

@@ -202,6 +202,7 @@ export function ToolDirectory() {
               <Link
                 key={tool.id}
                 href={tool.href}
+                prefetch={false}
                 className="studio-panel group flex flex-col justify-between rounded-2xl p-5 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)]"
               >
                 <div>
