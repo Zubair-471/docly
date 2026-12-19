@@ -12,6 +12,7 @@ import {
   TAX_YEAR_KEYS,
   type TaxYearKey,
 } from "@/lib/calculators/pk-tax";
+import { TaxHelpCta } from "@/components/monetization/TaxHelpCta";
 import { saveToolPrefs } from "@/lib/tool-storage";
 import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
 import { CopySummaryButton } from "./CopySummaryButton";
@@ -498,6 +499,21 @@ export function TaxCalculatorTool() {
           {yearConfig.sourceLabel}
         </a>
       </p>
+
+      <TaxHelpCta
+        taxYear={yearConfig.fiscalYear}
+        salaryBand={
+          mode === "salaried"
+            ? monthlySalary <= 100_000
+              ? "Up to PKR 100k/mo"
+              : monthlySalary <= 300_000
+                ? "PKR 100k–300k/mo"
+                : monthlySalary <= 700_000
+                  ? "PKR 300k–700k/mo"
+                  : "Above PKR 700k/mo"
+            : `Freelancer / IT Export`
+        }
+      />
     </div>
   );
 }

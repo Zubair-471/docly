@@ -1,0 +1,150 @@
+{
+  "lastVerified": "2026-12-20",
+  "note": "Reference undergraduate 4.0 scales compiled from HEC uniform guidelines and published Pakistani university handbooks. Always verify exact percentage cutoffs and relative grading rules with your own university.",
+  "scales": {
+    "hec": {
+      "id": "hec",
+      "name": "HEC Uniform (4.0)",
+      "shortName": "HEC",
+      "passingNote": "Min 50% (D = 1.00) per course; min 2.00 CGPA for BS graduation.",
+      "grades": [
+        { "letter": "A", "points": 4.0, "range": "85%+" },
+        { "letter": "A-", "points": 3.67, "range": "80–84%" },
+        { "letter": "B+", "points": 3.33, "range": "75–79%" },
+        { "letter": "B", "points": 3.0, "range": "71–74%" },
+        { "letter": "B-", "points": 2.67, "range": "68–70%" },
+        { "letter": "C+", "points": 2.33, "range": "64–67%" },
+        { "letter": "C", "points": 2.0, "range": "61–63%" },
+        { "letter": "C-", "points": 1.67, "range": "58–60%" },
+        { "letter": "D+", "points": 1.33, "range": "54–57%" },
+        { "letter": "D", "points": 1.0, "range": "50–53%" },
+        { "letter": "F", "points": 0.0, "range": "<50%" }
+      ]
+    },
+    "nust": {
+      "id": "nust",
+      "name": "NUST (0.50 step)",
+      "shortName": "NUST",
+      "passingNote": "Primarily relative grading for theory courses; no minus grades.",
+      "grades": [
+        { "letter": "A", "points": 4.0 },
+        { "letter": "B+", "points": 3.5 },
+        { "letter": "B", "points": 3.0 },
+        { "letter": "C+", "points": 2.5 },
+        { "letter": "C", "points": 2.0 },
+        { "letter": "D+", "points": 1.5 },
+        { "letter": "D", "points": 1.0 },
+        { "letter": "F", "points": 0.0 }
+      ]
+    },
+    "fast": {
+      "id": "fast",
+      "name": "FAST-NUCES",
+      "shortName": "FAST",
+      "passingNote": "Mix of absolute and relative grading; 50% (D) minimum to pass.",
+      "grades": [
+        { "letter": "A+/A", "points": 4.0 },
+        { "letter": "A-", "points": 3.67 },
+        { "letter": "B+", "points": 3.33 },
+        { "letter": "B", "points": 3.0 },
+        { "letter": "B-", "points": 2.67 },
+        { "letter": "C+", "points": 2.33 },
+        { "letter": "C", "points": 2.0 },
+        { "letter": "C-", "points": 1.67 },
+        { "letter": "D+", "points": 1.33 },
+        { "letter": "D", "points": 1.0 },
+        { "letter": "F", "points": 0.0 }
+      ]
+    },
+    "comsats": {
+      "id": "comsats",
+      "name": "COMSATS (CUI)",
+      "shortName": "COMSATS",
+      "passingNote": "Absolute percentage bands aligned closely with HEC (A- = 3.66, B- = 2.66).",
+      "grades": [
+        { "letter": "A", "points": 4.0, "range": "85%+" },
+        { "letter": "A-", "points": 3.66, "range": "80–84%" },
+        { "letter": "B+", "points": 3.33, "range": "75–79%" },
+        { "letter": "B", "points": 3.0, "range": "71–74%" },
+        { "letter": "B-", "points": 2.66, "range": "68–70%" },
+        { "letter": "C+", "points": 2.33, "range": "64–67%" },
+        { "letter": "C", "points": 2.0, "range": "61–63%" },
+        { "letter": "C-", "points": 1.66, "range": "58–60%" },
+        { "letter": "D+", "points": 1.3, "range": "54–57%" },
+        { "letter": "D", "points": 1.0, "range": "50–53%" },
+        { "letter": "F", "points": 0.0, "range": "<50%" }
+      ]
+    },
+    "qau": {
+      "id": "qau",
+      "name": "Quaid-i-Azam Univ (QAU)",
+      "shortName": "QAU",
+      "passingNote": "BS scale uses higher intermediate weights (A- = 3.80, B+ = 3.50, B- = 2.80).",
+      "grades": [
+        { "letter": "A", "points": 4.0, "range": "80%+" },
+        { "letter": "A-", "points": 3.8 },
+        { "letter": "B+", "points": 3.5 },
+        { "letter": "B", "points": 3.0 },
+        { "letter": "B-", "points": 2.8 },
+        { "letter": "C+", "points": 2.5 },
+        { "letter": "C", "points": 2.0 },
+        { "letter": "D", "points": 1.0, "range": "50%+" },
+        { "letter": "F", "points": 0.0, "range": "<50%" }
+      ]
+    },
+    "pu": {
+      "id": "pu",
+      "name": "Punjab University (PU)",
+      "shortName": "PU",
+      "passingNote": "Standard semester 4.0 scale (A- = 3.70, B+ = 3.30, B- = 2.70).",
+      "grades": [
+        { "letter": "A", "points": 4.0, "range": "85%+" },
+        { "letter": "A-", "points": 3.7 },
+        { "letter": "B+", "points": 3.3 },
+        { "letter": "B", "points": 3.0 },
+        { "letter": "B-", "points": 2.7 },
+        { "letter": "C+", "points": 2.3 },
+        { "letter": "C", "points": 2.0 },
+        { "letter": "C-", "points": 1.7 },
+        { "letter": "D", "points": 1.0 },
+        { "letter": "F", "points": 0.0 }
+      ]
+    },
+    "lums": {
+      "id": "lums",
+      "name": "LUMS",
+      "shortName": "LUMS",
+      "passingNote": "Relative grading by school/department on a standard 4.0 scale.",
+      "grades": [
+        { "letter": "A+/A", "points": 4.0 },
+        { "letter": "A-", "points": 3.7 },
+        { "letter": "B+", "points": 3.3 },
+        { "letter": "B", "points": 3.0 },
+        { "letter": "B-", "points": 2.7 },
+        { "letter": "C+", "points": 2.3 },
+        { "letter": "C", "points": 2.0 },
+        { "letter": "C-", "points": 1.7 },
+        { "letter": "D", "points": 1.0 },
+        { "letter": "F", "points": 0.0 }
+      ]
+    },
+    "uet": {
+      "id": "uet",
+      "name": "UET Lahore",
+      "shortName": "UET",
+      "passingNote": "Hybrid relative (theory) and absolute (labs) on a 4.0 scale.",
+      "grades": [
+        { "letter": "A+/A", "points": 4.0 },
+        { "letter": "A-", "points": 3.67 },
+        { "letter": "B+", "points": 3.33 },
+        { "letter": "B", "points": 3.0 },
+        { "letter": "B-", "points": 2.67 },
+        { "letter": "C+", "points": 2.33 },
+        { "letter": "C", "points": 2.0 },
+        { "letter": "C-", "points": 1.7 },
+        { "letter": "D", "points": 1.0 },
+        { "letter": "F", "points": 0.0 }
+      ]
+    }
+  }
+}

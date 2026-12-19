@@ -14,6 +14,8 @@ import {
   Wrench,
 } from "lucide-react";
 import { AdSlot } from "@/components/ads/AdSlot";
+import { AffiliateBox } from "@/components/monetization/AffiliateBox";
+import { TaxHelpCta } from "@/components/monetization/TaxHelpCta";
 import { BRAND } from "@/lib/brand";
 import {
   countGuideWords,
@@ -303,6 +305,15 @@ export default async function GuideArticlePage({
               {guide.urduTip.urdu}
             </p>
           </section>
+
+          <AffiliateBox guideSlug={guide.slug} />
+
+          {guide.primaryToolId === "tax-calculator" && <TaxHelpCta />}
+
+          <AdSlot
+            slotId={`guide-${guide.slug}-pre-faq`}
+            format="horizontal"
+          />
 
           {/* Guide FAQs */}
           <section

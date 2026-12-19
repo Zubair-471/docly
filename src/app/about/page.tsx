@@ -23,36 +23,65 @@ export default function AboutPage() {
       </p>
 
       <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
-        Why We Process Everything Locally
+        How {BRAND.name} Works (Local Processing)
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
         Passport photos, CNIC scans, PDF documents, and salary numbers are
         sensitive personal data. Unlike server-based converters that upload your
-        files to remote storage, {BRAND.name} performs image resizing, A4 print
-        sheet generation, PDF merging/splitting, and financial calculations
-        directly inside your browser.
+        files to remote storage, {BRAND.name} runs all image resizing, A4 print
+        generation, PDF merging/splitting, and financial calculations directly
+        inside your browser memory using client-side APIs (Canvas, WebAssembly,
+        and JavaScript). When you close the tab, temporary memory is cleared.
       </p>
 
       <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
-        Available Utilities
+        About the Maker
       </h2>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[var(--text-secondary)]">
-        <li>Passport, CNIC, FPSC/PPSC &amp; Visa Photo Maker with A4 sheets</li>
-        <li>Exact-KB Image Compressor for online job &amp; admission portals</li>
-        <li>PDF Editor (text, signatures, redaction) &amp; PDF Size Compressor</li>
-        <li>PDF ↔ Word (.docx), JPG, Text &amp; Image Format Converters</li>
-        <li>CNIC Front/Back A4 Print Maker, Signature Cleaner &amp; Watermark/QR Tools</li>
-        <li>Pakistan Salaried &amp; Freelancer FBR Tax Calculator</li>
-        <li>Pakistan Residential Electricity Bill Estimator</li>
-        <li>Zakat, PTA Mobile Tax &amp; Loan EMI Calculators</li>
-      </ul>
+      <div className="studio-card mt-3 rounded-2xl p-5 text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="font-semibold text-[var(--text-primary)]">
+          {BRAND.authorName} · {BRAND.authorLocation}
+        </p>
+        <p className="mt-1.5">{BRAND.authorBio}</p>
+        <p className="mt-2 text-xs">
+          Contact:{" "}
+          <a
+            href={`mailto:${BRAND.email}`}
+            className="font-mono font-semibold text-[var(--accent-link)] underline"
+          >
+            {BRAND.email}
+          </a>
+        </p>
+      </div>
 
-      <div className="mt-8">
+      <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
+        Contact &amp; Feedback
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+        Spot an outdated tax slab or bug? Visit our{" "}
+        <Link
+          href="/contact"
+          prefetch={false}
+          className="font-semibold text-[var(--accent-link)] underline"
+        >
+          Contact page
+        </Link>{" "}
+        for bug-report guidelines (please never email personal ID scans).
+      </p>
+
+      <div className="mt-8 flex flex-wrap gap-4 text-sm">
         <Link
           href="/"
-          className="text-sm font-semibold text-[var(--accent-primary)] hover:underline"
+          prefetch={false}
+          className="font-semibold text-[var(--accent-link)] hover:underline"
         >
-          ← Back to all tools
+          ← Home
+        </Link>
+        <Link
+          href="/contact"
+          prefetch={false}
+          className="font-semibold text-[var(--accent-link)] hover:underline"
+        >
+          Contact →
         </Link>
       </div>
     </article>

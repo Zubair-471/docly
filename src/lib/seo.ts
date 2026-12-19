@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BRAND } from "./brand";
+import { absoluteUrl, BRAND } from "./brand";
 import type { GuideDefinition } from "./guides/types";
 
 export const SEO_LAST_UPDATED_ISO = "2026-12-18";
@@ -56,7 +56,7 @@ export function buildToolMetadata(opts: {
   description: string;
 }): Metadata {
   const canonicalPath = `/tools/${opts.slug}`;
-  const ogImage = `/brand/og/${opts.slug}.png`;
+  const ogImage = absoluteUrl(`/brand/og/${opts.slug}.png`);
 
   return {
     title: opts.title,
@@ -66,7 +66,7 @@ export function buildToolMetadata(opts: {
     },
     openGraph: {
       type: "website",
-      url: `${BRAND.url}${canonicalPath}`,
+      url: absoluteUrl(canonicalPath),
       siteName: BRAND.name,
       title: `${opts.title} | ${BRAND.name}`,
       description: opts.description,
@@ -97,6 +97,7 @@ export function buildPageMetadata(opts: {
   const fullTitle = opts.title
     ? `${opts.title} | ${BRAND.name}`
     : `${BRAND.name} — ${BRAND.tagline}`;
+  const ogImage = absoluteUrl("/brand/og-default.png");
 
   return {
     ...(opts.title ? { title: opts.title } : {}),
@@ -106,13 +107,13 @@ export function buildPageMetadata(opts: {
     },
     openGraph: {
       type: "website",
-      url: `${BRAND.url}${canonicalPath === "/" ? "" : canonicalPath}`,
+      url: absoluteUrl(canonicalPath),
       siteName: BRAND.name,
       title: fullTitle,
       description: opts.description,
       images: [
         {
-          url: "/brand/og-default.png",
+          url: ogImage,
           width: 1200,
           height: 630,
           alt: `${BRAND.name} — ${BRAND.motto}`,
@@ -123,7 +124,7 @@ export function buildPageMetadata(opts: {
       card: "summary_large_image",
       title: fullTitle,
       description: opts.description,
-      images: ["/brand/og-default.png"],
+      images: [ogImage],
     },
   };
 }
@@ -199,7 +200,7 @@ export function buildToolJsonLd(opts: {
 
 export function buildGuideMetadata(guide: GuideDefinition): Metadata {
   const canonicalPath = `/guides/${guide.slug}`;
-  const ogImage = `/brand/og/${guide.primaryToolId}.png`;
+  const ogImage = absoluteUrl(`/brand/og/${guide.primaryToolId}.png`);
   const fullTitle = `${guide.metaTitle} | ${BRAND.name}`;
 
   return {
@@ -211,7 +212,7 @@ export function buildGuideMetadata(guide: GuideDefinition): Metadata {
     },
     openGraph: {
       type: "article",
-      url: `${BRAND.url}${canonicalPath}`,
+      url: absoluteUrl(canonicalPath),
       siteName: BRAND.name,
       title: fullTitle,
       description: guide.description,

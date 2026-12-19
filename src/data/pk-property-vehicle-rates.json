@@ -1,0 +1,35 @@
+{
+  "taxYear": "FY 2026–27",
+  "lastVerified": "2026-12-20",
+  "sourceLabel": "FBR Income Tax Ordinance 2001 / Finance Act 2026 (Sections 236C, 236K, 231B)",
+  "sourceUrl": "https://www.fbr.gov.pk/",
+  "provincialNote": "Provincial annual token tax (MVT) varies by province and vehicle age/invoice rules. Verify exact e-Pay token challans on your provincial Excise portal (e.g. excise.punjab.gov.pk).",
+  "property": {
+    "seller236C": {
+      "filerPercent": 2.75,
+      "nonFilerPercent": 11.5
+    },
+    "buyer236K": {
+      "filerPercent": 1.25,
+      "nonFilerSlabs": [
+        { "minExclusive": 0, "maxInclusive": 50000000, "ratePercent": 10.5, "label": "Up to PKR 50M" },
+        { "minExclusive": 50000000, "maxInclusive": 100000000, "ratePercent": 14.5, "label": "PKR 50M – 100M" },
+        { "minExclusive": 100000000, "maxInclusive": null, "ratePercent": 18.5, "label": "Above PKR 100M" }
+      ]
+    }
+  },
+  "vehicle231B": {
+    "slabs": [
+      { "id": "up-to-850", "label": "Up to 850cc", "filerPercent": 0.5, "nonFilerPercent": 1.5 },
+      { "id": "851-1000", "label": "851cc – 1000cc", "filerPercent": 1.0, "nonFilerPercent": 3.0 },
+      { "id": "1001-1300", "label": "1001cc – 1300cc", "filerPercent": 1.5, "nonFilerPercent": 4.5 },
+      { "id": "1301-1600", "label": "1301cc – 1600cc", "filerPercent": 2.0, "nonFilerPercent": 6.0 },
+      { "id": "1601-1800", "label": "1601cc – 1800cc", "filerPercent": 3.0, "nonFilerPercent": 9.0 },
+      { "id": "1801-2000", "label": "1801cc – 2000cc", "filerPercent": 5.0, "nonFilerPercent": 15.0 },
+      { "id": "2001-2500", "label": "2001cc – 2500cc", "filerPercent": 6.0, "nonFilerPercent": 18.0 },
+      { "id": "2501-3000", "label": "2501cc – 3000cc", "filerPercent": 8.0, "nonFilerPercent": 24.0 },
+      { "id": "above-3000", "label": "Above 3000cc", "filerPercent": 10.0, "nonFilerPercent": 30.0 },
+      { "id": "ev-5m-plus", "label": "EV / No Engine Size (≥ PKR 5M)", "filerPercent": 3.0, "nonFilerPercent": 9.0 }
+    ]
+  }
+}

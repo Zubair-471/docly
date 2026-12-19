@@ -19,10 +19,14 @@ const AD_SLOT_RE = /^[a-zA-Z0-9_-]{1,64}$/;
 
 /**
  * CLS-safe Google AdSense container.
- * Renders only when NEXT_PUBLIC_ADSENSE_CLIENT is a valid publisher ID.
+ * Renders only when NEXT_PUBLIC_ADSENSE_ID (or NEXT_PUBLIC_ADSENSE_CLIENT)
+ * is a valid publisher ID.
  */
 export function AdSlot({ slotId, format = "auto", className = "" }: AdSlotProps) {
-  const rawClientId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "";
+  const rawClientId =
+    process.env.NEXT_PUBLIC_ADSENSE_ID?.trim() ||
+    process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() ||
+    "";
   const clientId = ADSENSE_CLIENT_RE.test(rawClientId) ? rawClientId : "";
   const safeSlotId = AD_SLOT_RE.test(slotId) ? slotId : "";
 
@@ -42,10 +46,13 @@ export function AdSlot({ slotId, format = "auto", className = "" }: AdSlotProps)
     return null;
   }
 
+  const minHeightClass =
+    format === "rectangle" ? "min-h-[250px]" : "min-h-[90px]";
+
   return (
     <aside
       aria-label="Advertisement"
-      className={`min-h-[90px] w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-center ${className}`}
+      className={`${minHeightClass} w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-center ${className}`}
     >
       <ins
         className="adsbygoogle block"

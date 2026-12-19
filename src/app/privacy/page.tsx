@@ -7,8 +7,18 @@ export const metadata: Metadata = buildPageMetadata({
   path: "/privacy",
   title: "Privacy Policy",
   description:
-    `${BRAND.name} privacy policy: zero file uploads, browser-local processing, localStorage preferences, and advertising disclosures.`,
+    `${BRAND.name} privacy policy: zero file uploads, browser-local processing, conditional analytics/ads, affiliate disclosures, and localStorage.`,
 });
+
+const ADSENSE_ENV =
+  process.env.NEXT_PUBLIC_ADSENSE_CLIENT?.trim() ||
+  process.env.NEXT_PUBLIC_ADSENSE_ID?.trim() ||
+  "";
+const ADS_ENABLED = /^ca-pub-\d{10,20}$/.test(ADSENSE_ENV);
+const ANALYTICS_ENABLED = Boolean(
+  process.env.NEXT_PUBLIC_CF_ANALYTICS_TOKEN?.trim() ||
+    process.env.NEXT_PUBLIC_GOATCOUNTER_URL?.trim(),
+);
 
 export default function PrivacyPage() {
   return (
@@ -17,7 +27,7 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="mt-2 text-xs text-[var(--text-secondary)]">
-        Effective Date: December 17, 2026
+        Draft updated: December 20, 2026
       </p>
 
       <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
@@ -44,17 +54,22 @@ export default function PrivacyPage() {
       </p>
 
       <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
-        3. Third-Party Advertising, Cookies &amp; Consent
+        3. Privacy-Friendly Analytics
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-        To keep these utilities free without user accounts, {BRAND.name} may
-        display third-party advertisements (such as Google AdSense) once enabled.
-        Third-party vendors, including Google, may use cookies or device
-        identifiers to serve ads based on your prior visits to this or other
-        websites. Where required by law (including the EEA, UK, and similar
-        regions), a cookie consent prompt will let you choose whether to accept
-        personalized advertising. You may opt out of personalized advertising
-        anytime via{" "}
+        {ANALYTICS_ENABLED
+          ? `This build of ${BRAND.name} uses cookie-free, privacy-friendly analytics to count aggregate page views and tool usage (tool name only — never file names, document contents, or calculator values).`
+          : `Analytics are currently disabled in this build of ${BRAND.name}. If enabled later, only cookie-free aggregate page views and tool usage counts (never file names, document contents, or calculator values) will be recorded.`}
+      </p>
+
+      <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
+        4. Third-Party Advertising &amp; Cookies
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {ADS_ENABLED
+          ? `Third-party advertisements (Google AdSense) are enabled on guide and article pages only — never inside tool upload, preview, or download areas. Google and its partners may use cookies or device identifiers to serve ads. Where required by law, a consent prompt lets you manage personalized advertising.`
+          : `Third-party advertisements are currently disabled in this build of ${BRAND.name}. If enabled in the future (on guide and article pages only, never inside tool working areas), vendors such as Google AdSense may use cookies or device identifiers and honor applicable consent settings.`}{" "}
+        You may manage Google ad personalization via{" "}
         <a
           href="https://adssettings.google.com"
           target="_blank"
@@ -67,7 +82,19 @@ export default function PrivacyPage() {
       </p>
 
       <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
-        4. Offline Caching (Service Worker)
+        5. Affiliate Links
+      </h2>
+      <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+        Some guides may include clearly labeled affiliate links (marked{" "}
+        <strong>&ldquo;Affiliate link&rdquo;</strong> with{" "}
+        <code>rel=&quot;sponsored noopener&quot;</code>). If you choose to visit
+        or purchase through an affiliate link, the merchant may pay a small
+        commission at no extra cost to you. {BRAND.name} does not share your
+        files or inputs with affiliate partners.
+      </p>
+
+      <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
+        6. Offline Caching (Service Worker)
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
         {BRAND.name} may cache public app assets (HTML, CSS, scripts, icons, and
@@ -77,7 +104,7 @@ export default function PrivacyPage() {
       </p>
 
       <h2 className="mt-6 text-lg font-semibold text-[var(--text-primary)]">
-        5. Contact
+        7. Contact
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
         Questions about this policy? Visit our{" "}

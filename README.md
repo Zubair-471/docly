@@ -35,3 +35,17 @@ npm run lint       # ESLint check
 npm test           # Vitest unit & component tests
 npm run build      # Static export to out/
 ```
+
+## Switching to a Custom Domain (`CNAME` & Env Vars)
+
+All canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph URLs, and asset prefixes are driven from two environment variables (centralized in [src/lib/brand.ts](src/lib/brand.ts)):
+
+| Variable | GitHub Pages (`/docly`) | Custom Root Domain |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SITE_URL` | `https://<user>.github.io/docly` | `https://yourdomain.pk` |
+| `NEXT_PUBLIC_BASE_PATH` | `/docly` | *(empty / unset)* |
+
+**GitHub Pages custom domain (`CNAME`):**
+1. Add your custom domain in **Repository Settings → Pages → Custom domain** (this creates a `CNAME` record/file), or commit a `public/CNAME` file containing just your domain (e.g., `yourdomain.pk`).
+2. Point your DNS records to GitHub Pages (or Cloudflare proxy) and enable **Enforce HTTPS**.
+3. [deploy.yml](.github/workflows/deploy.yml) automatically sets `NEXT_PUBLIC_BASE_PATH=""` when Pages reports a custom domain, so all links, icons, and the PDF worker serve cleanly from root `/`.

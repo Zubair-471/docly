@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen, ShieldCheck, UserCheck } from "lucide-react";
-import { AdSlot } from "@/components/ads/AdSlot";
 import { TaskChooser } from "@/components/hub/TaskChooser";
 import { ToolDirectory } from "@/components/hub/ToolDirectory";
 import { BRAND, withBasePath } from "@/lib/brand";
@@ -102,8 +101,6 @@ export default function HomePage() {
         ))}
         </div>
       </section>
-
-      <AdSlot slotId="home-top-banner" format="horizontal" className="mt-5" />
 
       {/* Single Main Tool Grid */}
       <ToolDirectory />

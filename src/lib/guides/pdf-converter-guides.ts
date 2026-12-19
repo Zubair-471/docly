@@ -12,7 +12,7 @@ export const PDF_CONVERTER_GUIDES: readonly GuideDefinition[] = [
     publishedAt: "2026-12-18",
     updatedAt: "2026-12-18",
     primaryToolId: "pdf-compressor",
-    relatedToolIds: ["pdf-tools", "document-converter"],
+    relatedToolIds: ["pdf-tools", "document-converter", "cgpa-calculator"],
     relatedGuideSlugs: [
       "merge-split-scanned-documents-single-pdf",
       "compress-photo-under-20kb-50kb-without-blur",

@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ShieldCheck,
 } from "lucide-react";
-import { AdSlot } from "@/components/ads/AdSlot";
 import { BilingualSummary } from "@/components/tools/BilingualSummary";
 import { BRAND } from "@/lib/brand";
 import { getGuidesForTool } from "@/lib/guides";
@@ -170,12 +169,6 @@ export function ToolPageShell({
       </div>
 
       <div>{children}</div>
-
-      <AdSlot
-        slotId={`${toolId}-below-tool`}
-        format="horizontal"
-        className="mt-6"
-      />
 
       {/* Structured SEO Sections: How to use & Why use this tool */}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">

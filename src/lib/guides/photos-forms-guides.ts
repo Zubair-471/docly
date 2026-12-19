@@ -12,7 +12,7 @@ export const PHOTOS_FORMS_GUIDES: readonly GuideDefinition[] = [
     publishedAt: "2026-12-18",
     updatedAt: "2026-12-18",
     primaryToolId: "passport-photo",
-    relatedToolIds: ["image-compressor", "signature-maker"],
+    relatedToolIds: ["image-compressor", "signature-maker", "aggregate-calculator", "cv-builder"],
     relatedGuideSlugs: [
       "compress-photo-under-20kb-50kb-without-blur",
       "clean-transparent-signature-png-online-forms",

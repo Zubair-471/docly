@@ -1,0 +1,14 @@
+{
+  "pages": [
+    { "slug": "50k", "monthlyPkr": 50000, "label": "50,000", "shortLabel": "50k", "noindex": false },
+    { "slug": "75k", "monthlyPkr": 75000, "label": "75,000", "shortLabel": "75k", "noindex": false },
+    { "slug": "100k", "monthlyPkr": 100000, "label": "100,000", "shortLabel": "100k", "noindex": false },
+    { "slug": "125k", "monthlyPkr": 125000, "label": "125,000", "shortLabel": "125k", "noindex": false },
+    { "slug": "150k", "monthlyPkr": 150000, "label": "150,000", "shortLabel": "150k", "noindex": false },
+    { "slug": "200k", "monthlyPkr": 200000, "label": "200,000", "shortLabel": "200k", "noindex": false },
+    { "slug": "250k", "monthlyPkr": 250000, "label": "250,000", "shortLabel": "250k", "noindex": false },
+    { "slug": "300k", "monthlyPkr": 300000, "label": "300,000", "shortLabel": "300k", "noindex": false },
+    { "slug": "500k", "monthlyPkr": 500000, "label": "500,000", "shortLabel": "500k", "noindex": false },
+    { "slug": "1m", "monthlyPkr": 1000000, "label": "1,000,000", "shortLabel": "1M", "noindex": false }
+  ]
+}

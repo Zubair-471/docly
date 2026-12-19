@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ToolPageShell } from "@/components/layout/ToolPageShell";
 import { TaxCalculatorTool } from "@/components/tools/TaxCalculatorTool";
 import { DEFAULT_TAX_YEAR, getTaxYearConfig } from "@/lib/calculators/pk-tax";
@@ -106,6 +107,13 @@ export default function TaxCalculatorPage() {
       ]}
     >
       <TaxCalculatorTool />
+      <p className="mt-4 text-xs text-[var(--text-secondary)]">
+        Last verified against Finance Act / FBR:{" "}
+        <strong className="text-[var(--text-primary)]">{ACTIVE_TAX.lastVerified}</strong> ·{" "}
+        <Link href="/tax" className="font-semibold text-[var(--accent-link)] hover:underline">
+          Browse pre-computed salary tax tables (Rs 50k – 1M) →
+        </Link>
+      </p>
     </ToolPageShell>
   );
 }

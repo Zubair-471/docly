@@ -16,7 +16,7 @@ export const FINANCE_GUIDES: readonly GuideDefinition[] = [
     publishedAt: "2026-12-18",
     updatedAt: "2026-12-19",
     primaryToolId: "tax-calculator",
-    relatedToolIds: ["finance-calculators"],
+    relatedToolIds: ["finance-calculators", "property-vehicle-tax"],
     relatedGuideSlugs: [
       "pseb-freelancer-export-tax-025-vs-1-percent",
       "zakat-nisab-calculation-gold-silver-investments-pakistan",
@@ -118,7 +118,7 @@ export const FINANCE_GUIDES: readonly GuideDefinition[] = [
     publishedAt: "2026-12-18",
     updatedAt: "2026-12-18",
     primaryToolId: "tax-calculator",
-    relatedToolIds: ["document-converter", "pdf-editor"],
+    relatedToolIds: ["document-converter", "pdf-editor", "invoice-generator"],
     relatedGuideSlugs: [
       "pakistan-fbr-salary-tax-slabs-fy-2025-26-explained",
       "zakat-nisab-calculation-gold-silver-investments-pakistan",

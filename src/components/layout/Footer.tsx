@@ -81,6 +81,24 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/tax"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
+                >
+                  Salary Tax Tables
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/updates"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
+                >
+                  Updates &amp; Alerts
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/about"
                   prefetch={false}
                   className="transition-colors hover:text-[var(--accent-link)]"
@@ -124,6 +142,18 @@ export function Footer() {
                   Contact
                 </Link>
               </li>
+              {BRAND.supportUrl && (
+                <li>
+                  <a
+                    href={BRAND.supportUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[var(--accent-link)] transition-colors hover:underline"
+                  >
+                    Support {BRAND.name}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>

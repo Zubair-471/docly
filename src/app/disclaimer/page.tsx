@@ -17,10 +17,11 @@ export default function DisclaimerPage() {
         Calculation &amp; Information Disclaimer
       </h1>
       <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-        All calculators on {BRAND.name}—including the Pakistan Salary &amp;
+        All calculators and guides on {BRAND.name}—including the Pakistan Salary &amp;
         Freelancer Tax Calculator, Electricity Bill Estimator, Zakat Calculator,
         PTA Mobile Tax Estimator, and Loan/EMI Calculator—are provided for{" "}
-        <strong>general informational and estimation purposes only</strong>.
+        <strong>general informational and estimation purposes only</strong>.{" "}
+        {BRAND.name} is not a licensed tax, legal, or financial advisor.
       </p>
 
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -46,14 +47,21 @@ export default function DisclaimerPage() {
           background color, and pixel rules on the target portal (NADRA, FPSC,
           PPSC, embassy) before final submission.
         </li>
+        <li>
+          <strong>Affiliate Links &amp; External Services:</strong> Guides may
+          contain clearly labeled affiliate links or links to independent
+          third-party providers. {BRAND.name} is not responsible for external
+          pricing, terms, or services.
+        </li>
       </ul>
 
       <div className="mt-8">
         <Link
           href="/"
-          className="text-sm font-semibold text-[var(--accent-primary)] hover:underline"
+          prefetch={false}
+          className="text-sm font-semibold text-[var(--accent-link)] hover:underline"
         >
-          ← Back to all tools
+          ← Home
         </Link>
       </div>
     </article>

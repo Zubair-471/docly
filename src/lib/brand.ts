@@ -15,6 +15,17 @@ export function withBasePath(path: string): string {
 }
 
 /**
+ * Builds an absolute URL using BRAND.url without double slashes or trailing
+ * slash duplication (works for both root custom domains and /docly subpath).
+ */
+export function absoluteUrl(path = "/"): string {
+  const base = BRAND.url.replace(/\/+$/, "");
+  if (!path || path === "/") return base;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${base}${normalized}`;
+}
+
+/**
  * Central brand configuration for Docly.
  * Change `name`, `motto`, or set `NEXT_PUBLIC_SITE_URL` and
  * `NEXT_PUBLIC_CONTACT_EMAIL` when connecting a live custom domain.
@@ -40,8 +51,29 @@ export const BRAND = {
   email:
     process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ||
     "hello@your-docly-domain.example",
-  authorName: "Zubair",
+  /**
+   * Optional JazzCash / Easypaisa / Raast / Ko-fi support page URL.
+   * Leave unset until a real https:// URL is provided.
+   */
+  supportUrl: /^https:\/\/\S+$/i.test(
+    process.env.NEXT_PUBLIC_SUPPORT_URL?.trim() ?? "",
+  )
+    ? (process.env.NEXT_PUBLIC_SUPPORT_URL?.trim() ?? "")
+    : "",
+  /**
+   * Optional WhatsApp channel URL for budget/form updates.
+   * Leave unset until a real https:// URL is provided.
+   */
+  whatsappChannelUrl: /^https:\/\/\S+$/i.test(
+    process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL?.trim() ?? "",
+  )
+    ? (process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL?.trim() ?? "")
+    : "",
+  authorName: process.env.NEXT_PUBLIC_AUTHOR_NAME?.trim() || "Zubair",
   authorLocation: "CS student in Islamabad",
+  authorBio:
+    process.env.NEXT_PUBLIC_AUTHOR_BIO?.trim() ||
+    "TODO: Add your short bio here (or set NEXT_PUBLIC_AUTHOR_BIO).",
   themeStorageKey: "docly-theme",
   presetStoragePrefix: "docly-preset:",
 } as const;

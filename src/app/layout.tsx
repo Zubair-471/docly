@@ -6,10 +6,12 @@ import {
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import type { ReactNode } from "react";
+import { AnalyticsBeacon } from "@/components/analytics/AnalyticsBeacon";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { withBasePath } from "@/lib/brand";
 import { SITE_CONFIG } from "@/lib/tools-registry";
 import "./globals.css";
 
@@ -44,7 +46,7 @@ const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
-  manifest: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/manifest.webmanifest`,
+  manifest: withBasePath("/manifest.webmanifest"),
   title: {
     default: `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     template: `%s | ${SITE_CONFIG.name}`,
@@ -52,13 +54,13 @@ export const metadata: Metadata = {
   description: SITE_CONFIG.description,
   icons: {
     icon: [
-      { url: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/brand/favicon.ico`, sizes: "32x32" },
-      { url: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/brand/icon-light.svg`, type: "image/svg+xml" },
+      { url: withBasePath("/brand/favicon.ico"), sizes: "32x32" },
+      { url: withBasePath("/brand/icon-light.svg"), type: "image/svg+xml" },
     ],
-    shortcut: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/brand/favicon.ico`,
+    shortcut: withBasePath("/brand/favicon.ico"),
     apple: [
       {
-        url: `${process.env.NEXT_PUBLIC_BASE_PATH ? process.env.NEXT_PUBLIC_BASE_PATH.replace(/\/+$/, "") : ""}/brand/apple-touch-icon.png`,
+        url: withBasePath("/brand/apple-touch-icon.png"),
         sizes: "180x180",
         type: "image/png",
       },
@@ -128,6 +130,7 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
         </ThemeProvider>
+        <AnalyticsBeacon />
       </body>
     </html>
   );

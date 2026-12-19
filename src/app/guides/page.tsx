@@ -5,6 +5,7 @@ import {
   GuideDirectory,
   type GuideCardSummary,
 } from "@/components/guides/GuideDirectory";
+import { WhatsAppChannelCta } from "@/components/monetization/WhatsAppChannelCta";
 import { BRAND } from "@/lib/brand";
 import {
   countGuideWords,
@@ -98,6 +99,10 @@ export default function GuidesIndexPage() {
       </section>
 
       <GuideDirectory guides={summaries} />
+
+      <div className="mt-8">
+        <WhatsAppChannelCta />
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { CheckCircle2, Download } from "lucide-react";
+import { CheckCircle2, Download, Heart } from "lucide-react";
+import { BRAND } from "@/lib/brand";
 import { WhatsAppShareButton } from "./WhatsAppShareButton";
 
 interface MobileStickyDownloadBarProps {
@@ -49,6 +50,17 @@ export function MobileStickyDownloadBar({
             <span>{buttonLabel}</span>
           </button>
           <WhatsAppShareButton message={shareMessage} label="WhatsApp" />
+          {BRAND.supportUrl && (
+            <a
+              href={BRAND.supportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-link)] sm:inline-flex"
+            >
+              <Heart className="h-3.5 w-3.5 text-[var(--accent-link)]" aria-hidden="true" />
+              <span>Support {BRAND.name}</span>
+            </a>
+          )}
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BRAND } from "@/lib/brand";
+import { absoluteUrl, BRAND } from "@/lib/brand";
 import {
   buildPageMetadata,
   buildToolJsonLd,
@@ -28,13 +28,15 @@ describe("Phase 3 SEO helpers and assets", () => {
     expect(String(meta.description).length).toBeLessThanOrEqual(155);
     expect(meta.openGraph?.images).toEqual([
       {
-        url: "/brand/og/cnic-print.png",
+        url: absoluteUrl("/brand/og/cnic-print.png"),
         width: 1200,
         height: 630,
         alt: `CNIC Copy A4 Print Online (Front & Back) — ${BRAND.name}`,
       },
     ]);
-    expect(meta.twitter?.images).toEqual(["/brand/og/cnic-print.png"]);
+    expect(meta.twitter?.images).toEqual([
+      absoluteUrl("/brand/og/cnic-print.png"),
+    ]);
   });
 
   it("builds static page metadata with clean canonicals", () => {
@@ -88,7 +90,7 @@ describe("Phase 3 SEO helpers and assets", () => {
   });
 
   it("has a generated OG card asset in public/brand/og for every registered tool", () => {
-    expect(TOOLS_REGISTRY).toHaveLength(12);
+    expect(TOOLS_REGISTRY.length).toBeGreaterThanOrEqual(12);
     for (const tool of TOOLS_REGISTRY) {
       const ogFile = resolve(process.cwd(), "public", "brand", "og", `${tool.id}.png`);
       expect(existsSync(ogFile), `Missing OG image for ${tool.id}`).toBe(true);

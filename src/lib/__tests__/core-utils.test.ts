@@ -111,12 +111,12 @@ describe("theme preferences", () => {
 });
 
 describe("TOOLS_REGISTRY integrity", () => {
-  it("contains 12 uniquely keyed tools with valid routes and keywords", () => {
-    expect(TOOLS_REGISTRY).toHaveLength(12);
+  it("contains uniquely keyed tools with valid routes and keywords", () => {
+    expect(TOOLS_REGISTRY.length).toBeGreaterThanOrEqual(12);
     const ids = new Set(TOOLS_REGISTRY.map((t) => t.id));
     const hrefs = new Set(TOOLS_REGISTRY.map((t) => t.href));
-    expect(ids.size).toBe(12);
-    expect(hrefs.size).toBe(12);
+    expect(ids.size).toBe(TOOLS_REGISTRY.length);
+    expect(hrefs.size).toBe(TOOLS_REGISTRY.length);
 
     for (const tool of TOOLS_REGISTRY) {
       expect(tool.href.startsWith("/tools/")).toBe(true);
