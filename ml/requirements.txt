@@ -1,0 +1,2 @@
+# Offline ML evaluation dependencies (never bundled into the Next.js site)
+jiwer>=3.0.0

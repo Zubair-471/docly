@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   AlertCircle,
   Download,
@@ -27,6 +27,11 @@ import {
   validateImageUpload,
   validatePdfUpload,
 } from "@/lib/media/file-security";
+import {
+  getOcrDownloadSizeEstimate,
+  MAX_OCR_PAGES,
+  type OcrLanguage,
+} from "@/lib/media/pdf-ocr";
 import { formatFriendlyDocError } from "@/lib/tool-storage";
 import { CopySummaryButton } from "./CopySummaryButton";
 import { MobileStickyDownloadBar } from "./MobileStickyDownloadBar";
@@ -43,8 +48,14 @@ export function DocumentConverterTool() {
 
   // PDF -> Word / Text / Markdown
   const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [pdfWordMode, setPdfWordMode] =
-    useState<PdfToWordMode>("editable-text");
+  const [pdfWordMode, setPdfWordMode] = useState<PdfToWordMode | "ocr">(
+    "editable-text",
+  );
+  const [ocrLanguage, setOcrLanguage] = useState<OcrLanguage>("eng");
+  const [ocrDpi, setOcrDpi] = useState(200);
+  const [advancedLayout, setAdvancedLayout] = useState(false);
+  const ocrAbortRef = useRef<AbortController | null>(null);
+  const [ocrStatusLabel, setOcrStatusLabel] = useState<string | null>(null);
   const [pdfTarget, setPdfTarget] = useState<"docx" | "txt" | "md">("docx");
 
   // PDF -> Images
@@ -103,10 +114,30 @@ export function DocumentConverterTool() {
     setIsWorking(true);
     resetOutputs();
     try {
-      if (pdfTarget === "docx") {
+      if (pdfTarget === "docx" && pdfWordMode === "ocr") {
+        const controller = new AbortController();
+        ocrAbortRef.current = controller;
+        setOcrStatusLabel("Starting OCR worker…");
+        const { convertPdfWithOcrToDocx } = await import("@/lib/media/pdf-ocr");
+        const res = await convertPdfWithOcrToDocx({
+          file: pdfFile,
+          language: ocrLanguage,
+          dpi: ocrDpi,
+          signal: controller.signal,
+          onProgress: (info) => {
+            setProgress({ current: info.current, total: info.total });
+            setOcrStatusLabel(info.status);
+          },
+        });
+        setOutputs([res]);
+        setExtractedTextPreview(res.recognizedText);
+        setStatusNote(
+          `OCR completed for ${res.pageCount} page(s) (${res.extractedChars.toLocaleString()} characters recognized locally).`,
+        );
+      } else if (pdfTarget === "docx") {
         const res = await convertPdfToWordDocx(
           pdfFile,
-          pdfWordMode,
+          pdfWordMode as PdfToWordMode,
           (current, total) => setProgress({ current, total }),
         );
         setOutputs([res]);
@@ -131,6 +162,8 @@ export function DocumentConverterTool() {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Conversion failed.");
     } finally {
+      ocrAbortRef.current = null;
+      setOcrStatusLabel(null);
       setIsWorking(false);
       setProgress(null);
     }
@@ -154,6 +187,8 @@ export function DocumentConverterTool() {
         err instanceof Error ? err.message : "Failed to convert PDF pages.",
       );
     } finally {
+      ocrAbortRef.current = null;
+      setOcrStatusLabel(null);
       setIsWorking(false);
       setProgress(null);
     }
@@ -400,7 +435,53 @@ export function DocumentConverterTool() {
                       >
                         Scanned Pages
                       </button>
+                      <button
+                        type="button"
+                        aria-pressed={pdfWordMode === "ocr"}
+                        onClick={() => setPdfWordMode("ocr")}
+                        className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                          pdfWordMode === "ocr"
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                        }`}
+                      >
+                        OCR (Beta)
+                      </button>
                     </div>
+                    {pdfWordMode === "ocr" && (
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        <label className="text-xs">
+                          <span className="font-medium text-[var(--text-secondary)]">
+                            OCR Language
+                          </span>
+                          <select
+                            value={ocrLanguage}
+                            onChange={(e) =>
+                              setOcrLanguage(e.target.value as OcrLanguage)
+                            }
+                            className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium"
+                          >
+                            <option value="eng">English (eng)</option>
+                            <option value="urd">Urdu (urd)</option>
+                            <option value="eng+urd">Both (eng + urd)</option>
+                          </select>
+                        </label>
+                        <label className="text-xs">
+                          <span className="font-medium text-[var(--text-secondary)]">
+                            Scan DPI
+                          </span>
+                          <select
+                            value={ocrDpi}
+                            onChange={(e) => setOcrDpi(Number(e.target.value))}
+                            className="mt-1 min-h-9 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 text-xs font-medium"
+                          >
+                            <option value={150}>150 DPI (Fastest)</option>
+                            <option value={200}>200 DPI (Balanced)</option>
+                            <option value={300}>300 DPI (Sharper Urdu)</option>
+                          </select>
+                        </label>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -410,11 +491,33 @@ export function DocumentConverterTool() {
                 className="rounded-xl border border-amber-500/40 bg-[var(--status-warning-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--status-warning)]"
               >
                 {pdfTarget === "docx" && pdfWordMode === "editable-text" && (
-                  <span>
-                    <strong>Note:</strong> PDF → Word text extraction rebuilds
-                    headings, bullets, paragraphs, and 2-column order — complex
-                    tables, images, and Urdu RTL text order may still break.
-                  </span>
+                  <div className="space-y-2">
+                    <span>
+                      <strong>Note:</strong> PDF → Word text extraction rebuilds
+                      headings, bullets, paragraphs, and 2-column order — complex
+                      tables, images, and Urdu RTL text order may still break.
+                    </span>
+                    <label className="flex cursor-pointer items-start gap-2 pt-1 text-[11px] font-medium text-[var(--text-primary)]">
+                      <input
+                        type="checkbox"
+                        checked={advancedLayout}
+                        onChange={(e) => setAdvancedLayout(e.target.checked)}
+                        className="mt-0.5 accent-[var(--accent-primary)]"
+                      />
+                      <span>
+                        Advanced layout detection (opt-in ONNX, ~9–12 MB
+                        self-hosted <code>picodet_lcnet_x1_0_fgd_layout.onnx</code>
+                        , WebGPU with WASM fallback)
+                      </span>
+                    </label>
+                    {advancedLayout && (
+                      <p className="text-[11px] text-[var(--text-secondary)]">
+                        If the self-hosted ONNX model is not placed under{" "}
+                        <code>public/models/</code>, conversion safely falls back
+                        to Docly&apos;s rule-based layout reconstruction.
+                      </p>
+                    )}
+                  </div>
                 )}
                 {pdfTarget === "docx" && pdfWordMode === "layout-preserving" && (
                   <span>
@@ -430,6 +533,16 @@ export function DocumentConverterTool() {
                     <strong>Not OCR:</strong> &ldquo;Scanned Pages&rdquo; mode
                     embeds rendered page images inside the Word file. It preserves
                     visual appearance, but text is <strong>not editable</strong>.
+                  </span>
+                )}
+                {pdfTarget === "docx" && pdfWordMode === "ocr" && (
+                  <span>
+                    <strong>Advanced OCR Mode:</strong> Lazy-loads Tesseract.js
+                    in a Web Worker ({getOcrDownloadSizeEstimate(ocrLanguage)})
+                    only when you convert. Cached locally after first use.
+                    Limited to {MAX_OCR_PAGES} pages; Nastaliq Urdu works best
+                    at 300 DPI on clean scans. Your file never leaves your
+                    device.
                   </span>
                 )}
                 {pdfTarget === "md" && (
@@ -728,10 +841,21 @@ export function DocumentConverterTool() {
           className="studio-card space-y-2 rounded-2xl p-4"
         >
           <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-primary)] tabular-nums">
-            <span>Processing locally…</span>
-            <span>
-              Page {progress.current} of {progress.total}
-            </span>
+            <span>{ocrStatusLabel ?? "Processing locally…"}</span>
+            <div className="flex items-center gap-3">
+              <span>
+                Page {progress.current} of {progress.total}
+              </span>
+              {ocrStatusLabel && (
+                <button
+                  type="button"
+                  onClick={() => ocrAbortRef.current?.abort()}
+                  className="rounded-lg border border-red-500/40 px-2.5 py-1 text-[11px] font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
+                >
+                  Cancel OCR
+                </button>
+              )}
+            </div>
           </div>
           <div
             role="progressbar"
