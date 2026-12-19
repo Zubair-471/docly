@@ -1,5 +1,13 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { withBasePath } from "@/lib/brand";
+import {
+  detectFontStyle,
+  groupItemsIntoLines,
+  reconstructPageLayout,
+  type LayoutBlock,
+  type PdfTextItemMeta,
+  type ReconstructedLine,
+} from "./pdf-layout";
 
 let workerConfigured = false;
 
@@ -114,6 +122,62 @@ export async function extractPdfTextLines(
 
     page.cleanup();
     pages.push({ pageNumber: p, lines });
+  }
+
+  return pages;
+}
+
+export interface ExtractedPdfLayoutPage {
+  pageNumber: number;
+  pageWidth: number;
+  pageHeight: number;
+  blocks: LayoutBlock[];
+  lines: ReconstructedLine[];
+}
+
+export async function extractPdfLayoutPages(
+  pdfDoc: PDFDocumentProxy,
+  onProgress?: (current: number, total: number) => void,
+): Promise<ExtractedPdfLayoutPage[]> {
+  const pages: ExtractedPdfLayoutPage[] = [];
+
+  for (let p = 1; p <= pdfDoc.numPages; p += 1) {
+    onProgress?.(p, pdfDoc.numPages);
+    const page = await pdfDoc.getPage(p);
+    const viewport = page.getViewport({ scale: 1 });
+    const content = await page.getTextContent();
+    const styles = content.styles as Record<string, { fontFamily?: string } | undefined>;
+
+    const items: PdfTextItemMeta[] = [];
+    for (const raw of content.items) {
+      if (!("str" in raw)) continue;
+      if (!raw.str) continue;
+      const transform = raw.transform ?? [1, 0, 0, 10, 0, 0];
+      const height = Math.abs(raw.height || transform[3] || 10);
+      const styleInfo = styles[raw.fontName];
+      const { bold, italic } = detectFontStyle(raw.fontName ?? "", styleInfo?.fontFamily);
+      items.push({
+        str: raw.str,
+        x: transform[4] ?? 0,
+        y: transform[5] ?? 0,
+        width: Math.max(0, raw.width ?? 0),
+        height,
+        fontName: raw.fontName ?? "",
+        bold,
+        italic,
+      });
+    }
+
+    const lines = groupItemsIntoLines(items);
+    const blocks = reconstructPageLayout(items, viewport.width);
+    page.cleanup();
+    pages.push({
+      pageNumber: p,
+      pageWidth: viewport.width,
+      pageHeight: viewport.height,
+      blocks,
+      lines,
+    });
   }
 
   return pages;

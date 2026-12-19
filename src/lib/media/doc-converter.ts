@@ -8,13 +8,18 @@ import {
 } from "./file-security";
 import { renderFormattedHtmlToPdf } from "./rich-html-pdf";
 import {
+  analyzeExtractedTextQuality,
+  type TextQualityReport,
+} from "./pdf-layout";
+import {
   closePdfDocument,
+  extractPdfLayoutPages,
   extractPdfTextLines,
   openPdfDocument,
   renderPdfPageToCanvas,
 } from "./pdfjs-client";
 
-export type PdfToWordMode = "editable-text" | "page-images";
+export type PdfToWordMode = "editable-text" | "layout-preserving" | "page-images";
 export type ImageTargetFormat = "image/jpeg" | "image/png" | "image/webp";
 
 export interface ConvertedOutputItem {
@@ -51,27 +56,43 @@ export async function convertPdfToWordDocx(
   file: File,
   mode: PdfToWordMode,
   onProgress?: (current: number, total: number) => void,
-): Promise<ConvertedOutputItem & { extractedChars: number; pageCount: number }> {
+): Promise<
+  ConvertedOutputItem & {
+    extractedChars: number;
+    pageCount: number;
+    qualityReport?: TextQualityReport;
+  }
+> {
   const check = await validatePdfUpload(file);
   if (!check.ok) throw new Error(check.message);
 
   const pdfDoc = await openPdfDocument(file);
-  const { Document, ImageRun, Packer, PageBreak, Paragraph, TextRun } =
-    await import("docx");
+  const {
+    Document,
+    FrameAnchorType,
+    FrameWrap,
+    HeadingLevel,
+    ImageRun,
+    Packer,
+    PageBreak,
+    Paragraph,
+    TextRun,
+    TextWrappingType,
+  } = await import("docx");
 
   let extractedChars = 0;
   const pageCount = pdfDoc.numPages;
 
   try {
     if (mode === "editable-text") {
-      const pages = await extractPdfTextLines(pdfDoc);
+      const pages = await extractPdfLayoutPages(pdfDoc, onProgress);
       const children: InstanceType<typeof Paragraph>[] = [];
 
       pages.forEach((p, idx) => {
         if (idx > 0) {
           children.push(new Paragraph({ children: [new PageBreak()] }));
         }
-        if (p.lines.length === 0) {
+        if (p.blocks.length === 0) {
           children.push(
             new Paragraph({
               children: [
@@ -83,14 +104,48 @@ export async function convertPdfToWordDocx(
             }),
           );
         } else {
-          for (const line of p.lines) {
-            extractedChars += line.length;
-            children.push(
-              new Paragraph({
-                children: [new TextRun(line)],
-                spacing: { after: 120 },
-              }),
-            );
+          for (const block of p.blocks) {
+            const runs = block.segments.map((seg) => {
+              extractedChars += seg.text.length;
+              return new TextRun({
+                text: seg.text,
+                bold: seg.bold || undefined,
+                italics: seg.italic || undefined,
+              });
+            });
+
+            if (block.kind === "heading1") {
+              children.push(
+                new Paragraph({
+                  heading: HeadingLevel.HEADING_1,
+                  children: runs,
+                  spacing: { before: 160, after: 100 },
+                }),
+              );
+            } else if (block.kind === "heading2") {
+              children.push(
+                new Paragraph({
+                  heading: HeadingLevel.HEADING_2,
+                  children: runs,
+                  spacing: { before: 120, after: 80 },
+                }),
+              );
+            } else if (block.kind === "bullet") {
+              children.push(
+                new Paragraph({
+                  children: runs,
+                  bullet: { level: 0 },
+                  spacing: { after: 60 },
+                }),
+              );
+            } else {
+              children.push(
+                new Paragraph({
+                  children: runs,
+                  spacing: { after: 120 },
+                }),
+              );
+            }
           }
         }
       });
@@ -98,6 +153,9 @@ export async function convertPdfToWordDocx(
       const doc = new Document({ sections: [{ children }] });
       const blob = await Packer.toBlob(doc);
       const filename = sanitizeDownloadFilename(file.name, "converted", "docx");
+      const allText = pages
+        .flatMap((p) => p.lines.map((l) => l.text))
+        .join("\n");
       return {
         blob,
         filename,
@@ -105,6 +163,126 @@ export async function convertPdfToWordDocx(
         outputBytes: blob.size,
         extractedChars,
         pageCount,
+        qualityReport: analyzeExtractedTextQuality(allText, pageCount),
+      };
+    }
+
+    if (mode === "layout-preserving") {
+      const layoutPages = await extractPdfLayoutPages(pdfDoc);
+      const sections: {
+        properties: {
+          page: {
+            size: { width: number; height: number };
+            margin: { top: number; right: number; bottom: number; left: number };
+          };
+        };
+        children: InstanceType<typeof Paragraph>[];
+      }[] = [];
+
+      for (let i = 0; i < layoutPages.length; i += 1) {
+        const p = layoutPages[i]!;
+        onProgress?.(p.pageNumber, pageCount);
+        await yieldToUi();
+
+        const pageWidthPt = Math.max(200, p.pageWidth);
+        const pageHeightPt = Math.max(200, p.pageHeight);
+        const pageWidthTwips = Math.round(pageWidthPt * 20);
+        const pageHeightTwips = Math.round(pageHeightPt * 20);
+        const pxWidth = Math.round((pageWidthPt * 96) / 72);
+        const pxHeight = Math.round((pageHeightPt * 96) / 72);
+
+        const pageChildren: InstanceType<typeof Paragraph>[] = [];
+        const canvas = await renderPdfPageToCanvas(pdfDoc, p.pageNumber, 140);
+        try {
+          const pngBlob = await canvasToBlob(canvas, "image/png");
+          const pngBytes = new Uint8Array(await pngBlob.arrayBuffer());
+          pageChildren.push(
+            new Paragraph({
+              children: [
+                new ImageRun({
+                  type: "png",
+                  data: pngBytes,
+                  transformation: { width: pxWidth, height: pxHeight },
+                  floating: {
+                    horizontalPosition: { offset: 0 },
+                    verticalPosition: { offset: 0 },
+                    behindDocument: true,
+                    allowOverlap: true,
+                    wrap: { type: TextWrappingType.NONE },
+                  },
+                }),
+              ],
+            }),
+          );
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+
+        for (const line of p.lines) {
+          const xTwips = Math.max(0, Math.round(line.xMin * 20));
+          const yTwips = Math.max(
+            0,
+            Math.round((pageHeightPt - line.y - line.height) * 20),
+          );
+          const widthTwips = Math.max(
+            400,
+            Math.round(Math.max(20, line.xMax - line.xMin + 12) * 20),
+          );
+          const halfPoints = Math.max(12, Math.min(96, Math.round(line.height * 2)));
+
+          const runs = line.segments.map((seg) => {
+            extractedChars += seg.text.length;
+            return new TextRun({
+              text: seg.text,
+              bold: seg.bold || undefined,
+              italics: seg.italic || undefined,
+              size: halfPoints,
+            });
+          });
+
+          pageChildren.push(
+            new Paragraph({
+              frame: {
+                type: "absolute",
+                position: { x: xTwips, y: yTwips },
+                width: widthTwips,
+                anchor: {
+                  horizontal: FrameAnchorType.PAGE,
+                  vertical: FrameAnchorType.PAGE,
+                },
+                wrap: FrameWrap.NOT_BESIDE,
+              },
+              children: runs,
+            }),
+          );
+        }
+
+        sections.push({
+          properties: {
+            page: {
+              size: { width: pageWidthTwips, height: pageHeightTwips },
+              margin: { top: 0, right: 0, bottom: 0, left: 0 },
+            },
+          },
+          children: pageChildren,
+        });
+      }
+
+      const doc = new Document({ sections });
+      const blob = await Packer.toBlob(doc);
+      const filename = sanitizeDownloadFilename(file.name, "converted-layout", "docx");
+      const allText = layoutPages
+        .flatMap((p) => p.lines.map((l) => l.text))
+        .join("\n");
+      return {
+        blob,
+        filename,
+        label: "Layout-Preserving Word (.docx)",
+        outputBytes: blob.size,
+        extractedChars,
+        pageCount,
+        qualityReport: analyzeExtractedTextQuality(allText, pageCount),
       };
     }
 

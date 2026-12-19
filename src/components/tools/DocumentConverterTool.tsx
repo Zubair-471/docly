@@ -71,6 +71,7 @@ export function DocumentConverterTool() {
     string | null
   >(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [qualityReasons, setQualityReasons] = useState<string[]>([]);
   const [progress, setProgress] = useState<{
     current: number;
     total: number;
@@ -109,9 +110,14 @@ export function DocumentConverterTool() {
           (current, total) => setProgress({ current, total }),
         );
         setOutputs([res]);
+        setQualityReasons(
+          res.qualityReport?.shouldSuggestScanned
+            ? res.qualityReport.reasons
+            : [],
+        );
         setStatusNote(
           pdfWordMode === "editable-text" && res.extractedChars === 0
-            ? `Converted ${res.pageCount} pages, but no selectable text was found (likely a scanned PDF). Switch to "Visual Page Images (.docx)" for scanned PDFs.`
+            ? `Converted ${res.pageCount} pages, but no selectable text was found (likely a scanned PDF). Switch to "Scanned Pages" mode for scanned PDFs.`
             : `Converted ${res.pageCount} pages into Word (.docx) locally.`,
         );
       } else {
@@ -372,6 +378,18 @@ export function DocumentConverterTool() {
                       </button>
                       <button
                         type="button"
+                        aria-pressed={pdfWordMode === "layout-preserving"}
+                        onClick={() => setPdfWordMode("layout-preserving")}
+                        className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                          pdfWordMode === "layout-preserving"
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                        }`}
+                      >
+                        Layout-Preserving
+                      </button>
+                      <button
+                        type="button"
                         aria-pressed={pdfWordMode === "page-images"}
                         onClick={() => setPdfWordMode("page-images")}
                         className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
@@ -393,9 +411,18 @@ export function DocumentConverterTool() {
               >
                 {pdfTarget === "docx" && pdfWordMode === "editable-text" && (
                   <span>
-                    <strong>Note:</strong> PDF → Word text extraction does not
-                    preserve exact layout — tables, columns, images, and Urdu
-                    RTL text order may break.
+                    <strong>Note:</strong> PDF → Word text extraction rebuilds
+                    headings, bullets, paragraphs, and 2-column order — complex
+                    tables, images, and Urdu RTL text order may still break.
+                  </span>
+                )}
+                {pdfTarget === "docx" && pdfWordMode === "layout-preserving" && (
+                  <span>
+                    <strong>Layout-Preserving:</strong> Places each page as a
+                    behind-text background image and overlays editable Word
+                    frames at original coordinates. Rotation, custom fonts, and
+                    automatic text removal from the background image are not
+                    supported by the browser-side <code>docx</code> library.
                   </span>
                 )}
                 {pdfTarget === "docx" && pdfWordMode === "page-images" && (
@@ -752,6 +779,32 @@ export function DocumentConverterTool() {
               </button>
             )}
           </div>
+          {qualityReasons.length > 0 && (
+            <div
+              role="alert"
+              className="space-y-2 rounded-xl border border-amber-500/40 bg-[var(--status-warning-bg)] p-3.5 text-xs text-[var(--status-warning)]"
+            >
+              <p className="font-semibold">
+                Suggested: Switch to Scanned Pages mode
+              </p>
+              <ul className="list-inside list-disc space-y-1">
+                {qualityReasons.map((reason, idx) => (
+                  <li key={idx}>{reason}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => {
+                  setPdfWordMode("page-images");
+                  setQualityReasons([]);
+                }}
+                className="inline-flex min-h-8 items-center rounded-lg border border-amber-600/40 bg-[var(--bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)]"
+              >
+                Switch to Scanned Pages
+              </button>
+            </div>
+          )}
+
           {outputs.length > 1 && (
             <div className="grid gap-2.5 sm:grid-cols-2">
               {outputs.map((item, idx) => (
