@@ -51,18 +51,38 @@ export function wrapText(
 ): string[] {
   const words = sanitizeWinAnsi(text).split(/\s+/).filter(Boolean);
   if (words.length === 0) return [];
+  const breakLongWord = (word: string): string[] => {
+    if (font.widthOfTextAtSize(word, size) <= maxWidth) return [word];
+    const chunks: string[] = [];
+    let chunk = "";
+    for (const ch of word) {
+      const next = chunk + ch;
+      if (chunk && font.widthOfTextAtSize(next, size) > maxWidth) {
+        chunks.push(chunk);
+        chunk = ch;
+      } else {
+        chunk = next;
+      }
+    }
+    if (chunk) chunks.push(chunk);
+    return chunks;
+  };
+
   const lines: string[] = [];
-  let current = words[0]!;
-  for (let i = 1; i < words.length; i += 1) {
-    const candidate = `${current} ${words[i]}`;
-    if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
-      current = candidate;
-    } else {
-      lines.push(current);
-      current = words[i]!;
+  let current = "";
+  for (const rawWord of words) {
+    const parts = breakLongWord(rawWord);
+    for (const part of parts) {
+      const candidate = current ? `${current} ${part}` : part;
+      if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = part;
+      }
     }
   }
-  lines.push(current);
+  if (current) lines.push(current);
   return lines;
 }
 
@@ -151,18 +171,20 @@ export async function generateCvPdf(data: CvData): Promise<Blob> {
     .filter(Boolean);
   if (contactParts.length > 0) {
     const contactLine = contactParts.join("  |  ");
-    const cw = fontRegular.widthOfTextAtSize(contactLine, 8.8);
-    page.drawText(contactLine, {
-      x:
-        data.template === "classic"
-          ? Math.max(margin, (pageWidth - cw) / 2)
-          : margin,
-      y,
-      size: 8.8,
-      font: fontRegular,
-      color: muted,
-    });
-    y -= 12;
+    for (const line of wrapText(contactLine, contentWidth, fontRegular, 8.8)) {
+      const cw = fontRegular.widthOfTextAtSize(line, 8.8);
+      page.drawText(line, {
+        x:
+          data.template === "classic"
+            ? Math.max(margin, (pageWidth - cw) / 2)
+            : margin,
+        y,
+        size: 8.8,
+        font: fontRegular,
+        color: muted,
+      });
+      y -= 11.5;
+    }
   }
 
   if (data.template === "modern") {

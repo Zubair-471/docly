@@ -87,13 +87,20 @@ export async function generateInvoicePdf(
   const { PDFDocument, rgb, StandardFonts } = await import("pdf-lib");
 
   const pdfDoc = await PDFDocument.create();
-  const page = pdfDoc.addPage([595.28, 841.89]); // A4 in points
+  let page = pdfDoc.addPage([595.28, 841.89]); // A4 in points
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
   const margin = 48;
   const width = 595.28;
   let y = 790;
+
+  const ensureSpace = (needed: number) => {
+    if (y - needed < 64) {
+      page = pdfDoc.addPage([595.28, 841.89]);
+      y = 790;
+    }
+  };
 
   const brandGreen = rgb(0.043, 0.42, 0.31); // #0B6B4F
   const darkText = rgb(0.11, 0.12, 0.11);
@@ -277,8 +284,9 @@ export async function generateInvoicePdf(
   });
   y -= 26;
 
-  // Line items
-  for (const item of payload.items.slice(0, 14)) {
+  // Line items (multi-page safe — never silently drop items past 14)
+  for (const item of payload.items) {
+    ensureSpace(32);
     const qty = safeNonNegative(item.quantity);
     const rate = safeNonNegative(item.unitPrice);
     const amount = qty * rate;
@@ -303,8 +311,10 @@ export async function generateInvoicePdf(
       font: fontRegular,
       color: darkText,
     });
-    page.drawText(formatMoney(payload.currency, amount), {
-      x: 468,
+    const amountText = formatMoney(payload.currency, amount);
+    const amountWidth = fontBold.widthOfTextAtSize(amountText, 9.5);
+    page.drawText(amountText, {
+      x: width - margin - 8 - amountWidth,
       y,
       size: 9.5,
       font: fontBold,
@@ -320,6 +330,7 @@ export async function generateInvoicePdf(
   }
 
   y -= 12;
+  ensureSpace(95);
 
   // Totals block
   const drawTotalRow = (label: string, val: string, bold = false) => {

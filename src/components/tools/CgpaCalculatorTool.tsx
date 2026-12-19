@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import {
   calculateCumulativeGpa,
   GPA_SCALE_KEYS,
   GPA_SCALES,
   GPA_SCALES_METADATA,
   isGpaScaleKey,
-  type GpaCourseEntry,
   type GpaScaleKey,
   type SemesterGpaEntry,
 } from "@/lib/calculators/cgpa";
@@ -17,26 +16,62 @@ import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
 import { CopySummaryButton } from "./CopySummaryButton";
 import { WhatsAppShareButton } from "./WhatsAppShareButton";
 
-function createDefaultSemesters(): SemesterGpaEntry[] {
+interface EditableCourseRow {
+  id: string;
+  name: string;
+  credits: string;
+  gradePoints: string;
+}
+
+interface EditableSemester {
+  id: string;
+  label: string;
+  courses: EditableCourseRow[];
+}
+
+function createEmptyCourse(id: string): EditableCourseRow {
+  return {
+    id,
+    name: "",
+    credits: "",
+    gradePoints: "",
+  };
+}
+
+function createInitialSemesters(): EditableSemester[] {
   return [
     {
       id: "sem-1",
       label: "Semester 1",
-      courses: [
-        { id: "c-1", name: "Course 1", credits: 3, gradePoints: 3.67 },
-        { id: "c-2", name: "Course 2", credits: 3, gradePoints: 3.33 },
-        { id: "c-3", name: "Lab 1", credits: 1, gradePoints: 4.0 },
-      ],
+      courses: [createEmptyCourse("c-1")],
     },
   ];
 }
 
+function sanitizeNumericText(raw: string, allowDecimal: boolean): string {
+  const stripped = allowDecimal
+    ? raw.replace(/[^0-9.]/g, "")
+    : raw.replace(/[^0-9]/g, "");
+  if (stripped === "") return "";
+  if (allowDecimal) {
+    const firstDot = stripped.indexOf(".");
+    const normalized =
+      firstDot === -1
+        ? stripped
+        : `${stripped.slice(0, firstDot + 1)}${stripped
+            .slice(firstDot + 1)
+            .replace(/\./g, "")}`;
+    return normalized.replace(/^0+(?=\d)/, "");
+  }
+  return stripped.replace(/^0+(?=\d)/, "");
+}
+
 export function CgpaCalculatorTool() {
   const [scaleKey, setScaleKey] = useState<GpaScaleKey>("hec");
-  const [previousCgpa, setPreviousCgpa] = useState(0);
-  const [previousCredits, setPreviousCredits] = useState(0);
-  const [semesters, setSemesters] = useState<SemesterGpaEntry[]>(() =>
-    createDefaultSemesters(),
+  const [previousCgpaInput, setPreviousCgpaInput] = useState("");
+  const [previousCreditsInput, setPreviousCreditsInput] = useState("");
+  const [semesters, setSemesters] = useState<EditableSemester[]>(() =>
+    createInitialSemesters(),
   );
 
   useRestoredToolPrefs(
@@ -54,10 +89,41 @@ export function CgpaCalculatorTool() {
   }, [scaleKey]);
 
   const activeScale = GPA_SCALES[scaleKey];
+
+  const parsedPrevCredits =
+    previousCreditsInput.trim() === ""
+      ? 0
+      : Math.max(0, Number(previousCreditsInput) || 0);
+  const parsedPrevCgpa =
+    previousCgpaInput.trim() === ""
+      ? 0
+      : Math.max(0, Math.min(4, Number(previousCgpaInput) || 0));
+
+  const calculationSemesters: SemesterGpaEntry[] = semesters.map((sem) => ({
+    id: sem.id,
+    label: sem.label,
+    courses: sem.courses
+      .filter(
+        (c) =>
+          c.credits.trim() !== "" &&
+          c.gradePoints.trim() !== "" &&
+          Number(c.credits) > 0,
+      )
+      .map((c) => ({
+        id: c.id,
+        name: c.name.trim() || "Course",
+        credits: Number(c.credits),
+        gradePoints: Number(c.gradePoints),
+      })),
+  }));
+
+  const hasValidPrevOnly =
+    parsedPrevCredits > 0 && previousCgpaInput.trim() === "";
+
   const result = calculateCumulativeGpa({
-    previousCgpa,
-    previousCredits,
-    semesters,
+    previousCgpa: parsedPrevCgpa,
+    previousCredits: parsedPrevCredits,
+    semesters: calculationSemesters,
   });
 
   const addSemester = () => {
@@ -68,20 +134,15 @@ export function CgpaCalculatorTool() {
       {
         id: `sem-${uid}`,
         label: `Semester ${nextNum}`,
-        courses: [
-          {
-            id: `c-${uid}-1`,
-            name: "Course 1",
-            credits: 3,
-            gradePoints: activeScale.grades[0]?.points ?? 4.0,
-          },
-        ],
+        courses: [createEmptyCourse(`c-${uid}-1`)],
       },
     ]);
   };
 
   const removeSemester = (semId: string) => {
-    setSemesters((prev) => (prev.length > 1 ? prev.filter((s) => s.id !== semId) : prev));
+    setSemesters((prev) =>
+      prev.length > 1 ? prev.filter((s) => s.id !== semId) : prev,
+    );
   };
 
   const addCourse = (semId: string) => {
@@ -93,12 +154,7 @@ export function CgpaCalculatorTool() {
           ...sem,
           courses: [
             ...sem.courses,
-            {
-              id: `c-${Date.now()}-${nextIdx}`,
-              name: `Course ${nextIdx}`,
-              credits: 3,
-              gradePoints: 3.0,
-            },
+            createEmptyCourse(`c-${Date.now()}-${nextIdx}`),
           ],
         };
       }),
@@ -114,7 +170,7 @@ export function CgpaCalculatorTool() {
           courses:
             sem.courses.length > 1
               ? sem.courses.filter((c) => c.id !== courseId)
-              : sem.courses,
+              : [createEmptyCourse(courseId)],
         };
       }),
     );
@@ -123,7 +179,7 @@ export function CgpaCalculatorTool() {
   const updateCourse = (
     semId: string,
     courseId: string,
-    patch: Partial<GpaCourseEntry>,
+    patch: Partial<EditableCourseRow>,
   ) => {
     setSemesters((prev) =>
       prev.map((sem) => {
@@ -138,11 +194,19 @@ export function CgpaCalculatorTool() {
     );
   };
 
+  const handleReset = () => {
+    setPreviousCgpaInput("");
+    setPreviousCreditsInput("");
+    setSemesters(createInitialSemesters());
+  };
+
   const summaryText = [
     `Docly CGPA Summary (${activeScale.name})`,
-    ...result.semesterResults.map(
-      (s) => `${s.label}: SGPA ${s.sgpa.toFixed(2)} (${s.totalCredits} cr)`,
-    ),
+    ...result.semesterResults
+      .filter((s) => s.totalCredits > 0)
+      .map(
+        (s) => `${s.label}: SGPA ${s.sgpa.toFixed(2)} (${s.totalCredits} cr)`,
+      ),
     `Cumulative CGPA: ${result.cgpa.toFixed(2)} / 4.00 (${result.totalCredits} total credits)`,
   ].join("\n");
 
@@ -174,39 +238,51 @@ export function CgpaCalculatorTool() {
           </p>
         </div>
 
-        <div className="studio-card grid grid-cols-2 gap-3 rounded-2xl p-5 lg:col-span-6">
-          <label className="block text-xs">
-            <span className="font-semibold text-[var(--text-primary)]">
-              Previous CGPA (optional)
-            </span>
-            <input
-              type="number"
-              min={0}
-              max={4}
-              step={0.01}
-              value={previousCgpa}
-              onChange={(e) =>
-                setPreviousCgpa(Math.max(0, Math.min(4, Number(e.target.value) || 0)))
-              }
-              className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold tabular-nums"
-            />
-          </label>
-          <label className="block text-xs">
-            <span className="font-semibold text-[var(--text-primary)]">
-              Completed Credits
-            </span>
-            <input
-              type="number"
-              min={0}
-              max={300}
-              step={1}
-              value={previousCredits}
-              onChange={(e) =>
-                setPreviousCredits(Math.max(0, Number(e.target.value) || 0))
-              }
-              className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold tabular-nums"
-            />
-          </label>
+        <div className="studio-card space-y-2 rounded-2xl p-5 lg:col-span-6">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-xs">
+              <span className="font-semibold text-[var(--text-primary)]">
+                Previous CGPA (optional)
+              </span>
+              <input
+                type="text"
+                inputMode="decimal"
+                placeholder="e.g. 3.45"
+                value={previousCgpaInput}
+                onChange={(e) => {
+                  const cleaned = sanitizeNumericText(e.target.value, true);
+                  if (cleaned === "" || Number(cleaned) <= 4) {
+                    setPreviousCgpaInput(cleaned);
+                  }
+                }}
+                className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold tabular-nums placeholder:font-normal placeholder:text-[var(--text-secondary)]/60"
+              />
+            </label>
+            <label className="block text-xs">
+              <span className="font-semibold text-[var(--text-primary)]">
+                Completed Credits
+              </span>
+              <input
+                type="text"
+                inputMode="numeric"
+                placeholder="e.g. 34"
+                value={previousCreditsInput}
+                onChange={(e) => {
+                  const cleaned = sanitizeNumericText(e.target.value, false);
+                  if (cleaned === "" || Number(cleaned) <= 300) {
+                    setPreviousCreditsInput(cleaned);
+                  }
+                }}
+                className="mt-2 min-h-11 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold tabular-nums placeholder:font-normal placeholder:text-[var(--text-secondary)]/60"
+              />
+            </label>
+          </div>
+          {hasValidPrevOnly && (
+            <p className="text-[11px] text-amber-600 dark:text-amber-400">
+              Enter your Previous CGPA to calculate quality points for these{" "}
+              {parsedPrevCredits} completed credits.
+            </p>
+          )}
         </div>
       </div>
 
@@ -217,7 +293,7 @@ export function CgpaCalculatorTool() {
             Cumulative CGPA
           </div>
           <div className="mt-1 text-3xl font-bold text-[var(--accent-link)]">
-            {result.cgpa.toFixed(2)}{" "}
+            {result.totalCredits > 0 ? result.cgpa.toFixed(2) : "0.00"}{" "}
             <span className="text-sm font-semibold text-[var(--text-secondary)]">
               / 4.00
             </span>
@@ -233,11 +309,19 @@ export function CgpaCalculatorTool() {
         </div>
         <div className="studio-card flex flex-col justify-between gap-2 rounded-2xl p-5">
           <div className="text-xs text-[var(--text-secondary)]">
-            Share Result
+            Actions
           </div>
           <div className="flex flex-wrap gap-2">
             <CopySummaryButton text={summaryText} />
             <WhatsAppShareButton message={summaryText} label="Share" />
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Reset
+            </button>
           </div>
         </div>
       </div>
@@ -276,24 +360,25 @@ export function CgpaCalculatorTool() {
               </div>
 
               <div className="space-y-2.5">
-                {sem.courses.map((course) => (
+                {sem.courses.map((course, cIdx) => (
                   <div
                     key={course.id}
                     className="grid grid-cols-12 items-end gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-3"
                   >
                     <label className="col-span-12 text-xs sm:col-span-5">
                       <span className="font-medium text-[var(--text-secondary)]">
-                        Course Name
+                        Course Name (optional)
                       </span>
                       <input
                         type="text"
+                        placeholder={`e.g. Course ${cIdx + 1}`}
                         value={course.name}
                         onChange={(e) =>
                           updateCourse(sem.id, course.id, {
                             name: e.target.value,
                           })
                         }
-                        className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium"
+                        className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium placeholder:font-normal placeholder:text-[var(--text-secondary)]/60"
                       />
                     </label>
                     <label className="col-span-4 text-xs sm:col-span-2">
@@ -301,17 +386,22 @@ export function CgpaCalculatorTool() {
                         Credits
                       </span>
                       <input
-                        type="number"
-                        min={0.5}
-                        max={6}
-                        step={0.5}
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="e.g. 3"
                         value={course.credits}
-                        onChange={(e) =>
-                          updateCourse(sem.id, course.id, {
-                            credits: Math.max(0, Number(e.target.value) || 0),
-                          })
-                        }
-                        className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold tabular-nums"
+                        onChange={(e) => {
+                          const cleaned = sanitizeNumericText(
+                            e.target.value,
+                            true,
+                          );
+                          if (cleaned === "" || Number(cleaned) <= 12) {
+                            updateCourse(sem.id, course.id, {
+                              credits: cleaned,
+                            });
+                          }
+                        }}
+                        className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold tabular-nums placeholder:font-normal placeholder:text-[var(--text-secondary)]/60"
                       />
                     </label>
                     <label className="col-span-6 text-xs sm:col-span-4">
@@ -322,13 +412,17 @@ export function CgpaCalculatorTool() {
                         value={course.gradePoints}
                         onChange={(e) =>
                           updateCourse(sem.id, course.id, {
-                            gradePoints: Number(e.target.value),
+                            gradePoints: e.target.value,
                           })
                         }
                         className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-semibold tabular-nums"
                       >
+                        <option value="">Select grade</option>
                         {activeScale.grades.map((g) => (
-                          <option key={g.letter} value={g.points}>
+                          <option
+                            key={`${g.letter}-${g.points}`}
+                            value={String(g.points)}
+                          >
                             {g.letter} ({g.points.toFixed(2)})
                             {g.range ? ` · ${g.range}` : ""}
                           </option>
@@ -338,10 +432,9 @@ export function CgpaCalculatorTool() {
                     <div className="col-span-2 flex justify-end sm:col-span-1">
                       <button
                         type="button"
-                        disabled={sem.courses.length <= 1}
                         onClick={() => removeCourse(sem.id, course.id)}
-                        aria-label={`Remove ${course.name}`}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-red-600 disabled:opacity-40"
+                        aria-label={`Remove course ${cIdx + 1}`}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-red-600"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -380,7 +473,7 @@ export function CgpaCalculatorTool() {
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6 tabular-nums">
           {activeScale.grades.map((g) => (
             <div
-              key={g.letter}
+              key={`${g.letter}-${g.points}`}
               className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/65 px-2.5 py-1.5"
             >
               <div className="font-bold text-[var(--text-primary)]">

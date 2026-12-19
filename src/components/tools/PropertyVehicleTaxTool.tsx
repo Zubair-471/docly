@@ -221,6 +221,15 @@ export function PropertyVehicleTaxTool() {
                 className={inputCls}
               />
             </label>
+            {slabId === "ev-5m-plus" && (Number(vehicleValue) || 0) < 5000000 && (
+              <p
+                role="alert"
+                className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-[var(--text-primary)]"
+              >
+                Under Section 231B, the 3% EV / no-engine-size tier applies to
+                vehicles valued at <strong>PKR 5,000,000 or more</strong>.
+              </p>
+            )}
           </div>
 
           <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">

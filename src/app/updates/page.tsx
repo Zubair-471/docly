@@ -18,6 +18,28 @@ export const metadata: Metadata = {
   },
 };
 
+function renderInlineMarkdown(text: string) {
+  const cleaned = text.replace(/\*\*/g, "");
+  const parts = cleaned.split(/(\[[^\]]+\]\([^)]+\))/g);
+  return parts.map((part, i) => {
+    const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (!m) return part;
+    const [, label, href] = m;
+    if (href!.startsWith("/")) {
+      return (
+        <Link key={i} href={href!} className="font-semibold text-[var(--accent-link)] hover:underline">
+          {label}
+        </Link>
+      );
+    }
+    return (
+      <a key={i} href={href!} target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--accent-link)] hover:underline">
+        {label}
+      </a>
+    );
+  });
+}
+
 export default function UpdatesPage() {
   const updates = getAllUpdates();
 
@@ -82,12 +104,12 @@ export default function UpdatesPage() {
                   return (
                     <ul key={idx} className="list-inside list-disc space-y-1">
                       {lines.map((line, li) => (
-                        <li key={li}>{line.replace(/^- /, "").replace(/\*\*/g, "")}</li>
+                        <li key={li}>{renderInlineMarkdown(line.replace(/^- /, ""))}</li>
                       ))}
                     </ul>
                   );
                 }
-                return <p key={idx}>{block.replace(/\*\*/g, "")}</p>;
+                return <p key={idx}>{renderInlineMarkdown(block)}</p>;
               })}
             </div>
           </article>
