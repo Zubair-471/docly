@@ -138,7 +138,11 @@ export function GuideDirectory({ guides }: GuideDirectoryProps) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="studio-card mt-6 rounded-2xl p-8 text-center">
+        <div
+          role="status"
+          aria-live="polite"
+          className="studio-card mt-6 rounded-2xl p-8 text-center"
+        >
           <p className="text-base font-semibold text-[var(--text-primary)]">
             No matching guides found
           </p>
@@ -166,11 +170,11 @@ export function GuideDirectory({ guides }: GuideDirectoryProps) {
                 className="studio-card flex flex-col justify-between rounded-2xl p-5"
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent-soft-text)]">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                    <span className="shrink-0 rounded-lg bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-bold text-[var(--accent-soft-text)]">
                       {guide.categoryLabel}
                     </span>
-                    <span className="font-mono inline-flex items-center gap-1 text-xs text-[var(--text-secondary)] tabular-nums">
+                    <span className="font-mono inline-flex items-center gap-1 whitespace-nowrap text-xs text-[var(--text-secondary)] tabular-nums">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       {guide.readingMinutes} min · {guide.wordCount} words
                     </span>
@@ -195,6 +199,7 @@ export function GuideDirectory({ guides }: GuideDirectoryProps) {
                   <Link
                     href={`/guides/${guide.slug}`}
                     prefetch={false}
+                    aria-label={`Read guide: ${guide.headline}`}
                     className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-[var(--accent-link)] hover:underline"
                   >
                     <BookOpen className="h-4 w-4" aria-hidden="true" />

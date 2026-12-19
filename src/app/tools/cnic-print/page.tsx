@@ -24,10 +24,10 @@ export default function CnicPrintPage() {
         "Download the ready-to-print 300 DPI A4 JPG or A4 PDF sheet and print it at 100% actual scale on any shop or home printer.",
       ]}
       whyUse={[
-        "Many photocopy shops save customers' CNIC photos permanently on desktop folders—Docly builds the entire A4 print sheet strictly inside your browser's local RAM.",
-        "Both front and back card images are locked to ISO/IEC 7810 ID-1 (CR80) dimensions of 85.6 × 54 mm so banks, NADRA counters, and couriers accept the proportions.",
-        "A optional grayscale black-and-white print toggle reduces ink bleed on older laser printers and makes micro-text and serial numbers sharper.",
-        "Instant one-tap PDF export lets you send the exact A4 file to WhatsApp for printing without the shop owner manually resizing or cropping your ID.",
+        "Using a shared shop computer leaves extra copies on unfamiliar devices—Docly builds the entire A4 print sheet strictly inside your browser's local RAM.",
+        "Both front and back card images are locked to ISO/IEC 7810 ID-1 (CR80) dimensions of 85.6 × 54 mm to match physical ID card proportions (confirm specific requirements with your bank, NADRA counter, or courier).",
+        "An optional grayscale black-and-white print toggle reduces ink bleed on older laser printers and can make micro-text and serial numbers easier to read.",
+        "One-tap PDF export lets you prepare the exact A4 file yourself before printing (note: if you share a CNIC PDF over WhatsApp or to a shop's PC, delete the sent copy afterward since messaging apps keep their own copies).",
       ]}
       requirements={[
         {
@@ -80,7 +80,7 @@ export default function CnicPrintPage() {
         {
           question: "Why should I choose black-and-white vs. color output?",
           answer:
-            "Most Pakistani banks, universities, and courier hubs accept high-contrast black-and-white CNIC copies because office laser printers reproduce monochrome text and the 13-digit CNIC number clearly without color smudging.",
+            "Black-and-white copies are often preferred for routine forms because monochrome laser printers reproduce text clearly without color smudging—always confirm whether your specific bank, university, or courier requires color copies.",
         },
         {
           question: "Can I use this for a Driving License, University Card, or NICOP too?",

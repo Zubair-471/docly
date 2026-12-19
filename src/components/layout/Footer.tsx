@@ -106,6 +106,24 @@ export function Footer() {
                   Calculation Disclaimer
                 </Link>
               </li>
+              <li>
+                <Link
+                  href="/terms"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
+                >
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/contact"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
+                >
+                  Contact
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

@@ -1,0 +1,45 @@
+{
+  "lastVerified": "2026-12-18",
+  "sourceLabel": "NEPRA Residential Tariff Reference (Editable Estimator)",
+  "sourceUrl": "https://nepra.org.pk/",
+  "protectedCapUnits": 200,
+  "protectedSlabs": [
+    {
+      "cap": 100,
+      "ratePkr": 10.54,
+      "label": "1–100 Units (Protected)"
+    },
+    {
+      "cap": 100,
+      "ratePkr": 13.01,
+      "label": "101–200 Units (Protected)"
+    }
+  ],
+  "unprotectedSlabs": [
+    {
+      "cap": 100,
+      "ratePkr": 22.44,
+      "label": "1–100 Units (Unprotected)"
+    },
+    {
+      "cap": 100,
+      "ratePkr": 28.91,
+      "label": "101–200 Units"
+    },
+    {
+      "cap": 100,
+      "ratePkr": 33.1,
+      "label": "201–300 Units"
+    },
+    {
+      "cap": 400,
+      "ratePkr": 37.99,
+      "label": "301–700 Units"
+    },
+    {
+      "cap": null,
+      "ratePkr": 42.72,
+      "label": "Above 700 Units"
+    }
+  ]
+}

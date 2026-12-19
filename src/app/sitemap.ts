@@ -7,7 +7,15 @@ export const dynamic = "force-static";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = SITE_CONFIG.url;
-  const staticPages = ["", "/about", "/privacy", "/disclaimer", "/guides"].map(
+  const staticPages = [
+    "",
+    "/about",
+    "/contact",
+    "/privacy",
+    "/terms",
+    "/disclaimer",
+    "/guides",
+  ].map(
     (path) => ({
       url: `${base}${path}`,
       lastModified: SEO_LAST_UPDATED_ISO,
@@ -18,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const toolPages = TOOLS_REGISTRY.map((tool) => ({
     url: `${base}${tool.href}`,
-    lastModified: SEO_LAST_UPDATED_ISO,
+    lastModified: tool.lastUpdated,
     changeFrequency: "weekly" as const,
     priority: 0.9,
   }));

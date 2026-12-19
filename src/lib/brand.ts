@@ -25,7 +25,7 @@ export const BRAND = {
   motto: "Documents, sorted.",
   tagline: "Free PDF, Photo & Pakistan Tax Tools",
   heroSubline:
-    "Fix photos, PDFs and forms in seconds. Your files never leave your phone.",
+    "Fix photos, PDFs and forms in seconds. Your files never leave your device.",
   description:
     "Docly — Documents, sorted. Free browser-local PDF editor, Word & JPG converter, exact-KB photo resizer, CNIC print maker & Pakistan tax tools.",
   /**

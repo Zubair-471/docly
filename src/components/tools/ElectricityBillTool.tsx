@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { formatPKR } from "@/lib/download";
 import {
   calculateElectricityBill,
+  ELECTRICITY_TARIFF_METADATA,
   type ConsumerCategory,
 } from "@/lib/calculators/electricity-bill";
 import { saveToolPrefs } from "@/lib/tool-storage";
@@ -318,6 +319,21 @@ export function ElectricityBillTool() {
               <dd className="font-semibold">{formatPKR(bill.gstAmount)}</dd>
             </div>
           </dl>
+          <p className="mt-4 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-secondary)]">
+            Last verified:{" "}
+            <time dateTime={ELECTRICITY_TARIFF_METADATA.lastVerified}>
+              {ELECTRICITY_TARIFF_METADATA.lastVerified}
+            </time>{" "}
+            · Source:{" "}
+            <a
+              href={ELECTRICITY_TARIFF_METADATA.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[var(--accent-link)] underline"
+            >
+              {ELECTRICITY_TARIFF_METADATA.sourceLabel}
+            </a>
+          </p>
         </div>
       </div>
     </div>

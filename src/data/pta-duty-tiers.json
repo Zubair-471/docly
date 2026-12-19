@@ -1,0 +1,50 @@
+{
+  "lastVerified": "2026-12-18",
+  "sourceLabel": "PTA DIRBS (*8484#) & FBR Customs Tier Reference",
+  "sourceUrl": "https://dirbs.pta.gov.pk/",
+  "defaultUsdToPkr": 278,
+  "nisabGrams": {
+    "gold": 87.48,
+    "silver": 612.36
+  },
+  "tiers": [
+    {
+      "maxUsd": 30,
+      "label": "Entry Tier (≤ $30)",
+      "passportUsd": 4,
+      "cnicUsd": 6
+    },
+    {
+      "maxUsd": 100,
+      "label": "Budget Tier ($31 – $100)",
+      "passportUsd": 18,
+      "cnicUsd": 24
+    },
+    {
+      "maxUsd": 200,
+      "label": "Mid-Low Tier ($101 – $200)",
+      "passportUsd": 48,
+      "cnicUsd": 65
+    },
+    {
+      "maxUsd": 350,
+      "label": "Mid Tier ($201 – $350)",
+      "passportUsd": 85,
+      "cnicUsd": 115
+    },
+    {
+      "maxUsd": 500,
+      "label": "Upper-Mid Tier ($351 – $500)",
+      "passportUsd": 150,
+      "cnicUsd": 195
+    },
+    {
+      "maxUsd": null,
+      "label": "Flagship Tier (> $500)",
+      "passportUsd": 210,
+      "cnicUsd": 265,
+      "passportMinRatio": 0.34,
+      "cnicMinRatio": 0.42
+    }
+  ]
+}

@@ -1,16 +1,20 @@
+import { DEFAULT_TAX_YEAR, getTaxYearConfig } from "@/lib/calculators/pk-tax";
 import type { GuideDefinition } from "./types";
+
+const ACTIVE_TAX = getTaxYearConfig(DEFAULT_TAX_YEAR);
+const ACTIVE_YEAR_KEYWORDS = ACTIVE_TAX.key.replace("-", " 20");
 
 export const FINANCE_GUIDES: readonly GuideDefinition[] = [
   {
     slug: "pakistan-fbr-salary-tax-slabs-fy-2025-26-explained",
-    metaTitle: "Pakistan FBR Salary Tax Slabs FY 2025–26",
-    headline: "Pakistan FBR Salary Tax Slabs (FY 2025–26) Explained With Examples",
+    metaTitle: `Pakistan FBR Salary Tax Slabs ${ACTIVE_TAX.fiscalYear}`,
+    headline: `Pakistan FBR Salary Tax Slabs (${ACTIVE_TAX.fiscalYear}) Explained With Examples`,
     description:
       "Understand monthly and annual FBR salaried income tax slabs, taxable threshold (PKR 600,000), surcharge rules, and take-home salary math.",
     category: "finance",
     categoryLabel: "Pakistan Finance",
     publishedAt: "2026-12-18",
-    updatedAt: "2026-12-18",
+    updatedAt: "2026-12-19",
     primaryToolId: "tax-calculator",
     relatedToolIds: ["finance-calculators"],
     relatedGuideSlugs: [
@@ -19,7 +23,7 @@ export const FINANCE_GUIDES: readonly GuideDefinition[] = [
       "pakistan-electricity-bill-protected-vs-unprotected-slabs",
     ],
     keywords: [
-      "fbr salary tax slabs 2025 2026",
+      `fbr salary tax slabs ${ACTIVE_YEAR_KEYWORDS}`,
       "pakistan income tax calculator",
       "monthly salary tax deduction pakistan",
       "600000 tax exemption pakistan",
@@ -28,7 +32,7 @@ export const FINANCE_GUIDES: readonly GuideDefinition[] = [
     quickTakeaways: [
       "Annual taxable salary up to PKR 600,000 (PKR 50,000/month) carries 0% income tax.",
       "Marginal slab rates only tax the amount above each threshold—entering a higher slab never reduces your total take-home pay.",
-      "High earners crossing PKR 10 million annual taxable income face an additional 9% surcharge on total tax under FY 2025–26 reference rules.",
+      `The salaried surcharge above PKR 10 million was abolished for ${ACTIVE_TAX.fiscalYear} under Finance Act 2026 (9% remains selectable for FY 2025–26).`,
       "Always verify exact payroll exemptions (medical allowance, EOBI, provident fund) and current Finance Act notifications with FBR IRIS.",
     ],
     intro: [
@@ -41,13 +45,13 @@ export const FINANCE_GUIDES: readonly GuideDefinition[] = [
         heading: "How Progressive Salaried Tax Slabs Work (No Pay Cut Trap)",
         paragraphs: [
           "To estimate payroll tax, start by multiplying your monthly taxable salary by 12 to find annual taxable income. Because tax is defined annually in the Income Tax Ordinance, employers deduct one-twelfth of your estimated annual tax each month.",
-          "Under Docly's FY 2025–26 reference slab table, annual income up to PKR 600,000 pays zero tax. Income between PKR 600,001 and PKR 1,200,000 pays 1% solely on the amount exceeding PKR 600,000. Higher brackets combine a fixed base tax (the sum of prior completed slabs) plus a marginal percentage on the excess above that bracket's floor.",
+          `Under Docly's ${ACTIVE_TAX.fiscalYear} reference slab table, annual income up to PKR 600,000 pays zero tax. Income between PKR 600,001 and PKR 1,200,000 pays 1% solely on the amount exceeding PKR 600,000. Higher brackets combine a fixed base tax (the sum of prior completed slabs) plus a marginal percentage on the excess above that bracket's floor.`,
         ],
         bullets: [
           "PKR 50,000/month (PKR 600,000/year): PKR 0 annual tax (0% effective rate).",
           "PKR 100,000/month (PKR 1,200,000/year): 1% on excess over 600k = PKR 6,000/year (PKR 500/month).",
-          "PKR 200,000/month (PKR 2,400,000/year): PKR 116,000 base + 23% on PKR 200,000 excess over 2.2M = PKR 162,000/year (PKR 13,500/month).",
-          "Above PKR 10,000,000/year: A 9% surcharge applies on the computed income tax amount.",
+          "PKR 200,000/month (PKR 2,400,000/year): PKR 116,000 base + 20% on PKR 200,000 excess over 2.2M = PKR 156,000/year (PKR 13,000/month) in FY 2026–27.",
+          "Salaried surcharge above PKR 10,000,000/year: Abolished for FY 2026–27 (9% applies only in prior FY 2025–26).",
         ],
       },
       {
@@ -97,9 +101,9 @@ export const FINANCE_GUIDES: readonly GuideDefinition[] = [
           "No. All slab math executes instantaneously in your browser memory with zero network transmission.",
       },
       {
-        question: "Are the FY 2025–26 slabs guaranteed for future budgets?",
+        question: `Are the ${ACTIVE_TAX.fiscalYear} slabs guaranteed for future budgets?`,
         answer:
-          "Docly shows clearly labeled FY 2025–26 reference slabs and includes a Custom Effective Rate toggle so you can test updated percentages whenever a new Finance Act passes.",
+          `Docly defaults to ${ACTIVE_TAX.fiscalYear} reference slabs and lets you switch directly to prior tax years inside the calculator whenever comparing historical payroll or preparing returns for a different fiscal year.`,
       },
     ],
   },

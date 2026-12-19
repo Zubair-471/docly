@@ -23,6 +23,27 @@ export function CopySummaryButton({
     };
   }, []);
 
+  const fallbackCopy = (value: string): boolean => {
+    if (typeof document === "undefined") return false;
+    const textarea = document.createElement("textarea");
+    textarea.value = value;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    textarea.style.left = "-9999px";
+    document.body.appendChild(textarea);
+    textarea.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    } finally {
+      document.body.removeChild(textarea);
+    }
+    return ok;
+  };
+
   const handleCopy = async () => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
@@ -32,10 +53,10 @@ export function CopySummaryButton({
         await navigator.clipboard.writeText(text);
         setStatus("copied");
       } else {
-        setStatus("error");
+        setStatus(fallbackCopy(text) ? "copied" : "error");
       }
     } catch {
-      setStatus("error");
+      setStatus(fallbackCopy(text) ? "copied" : "error");
     }
     timerRef.current = window.setTimeout(() => setStatus("idle"), 2000);
   };

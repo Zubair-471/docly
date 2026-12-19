@@ -64,6 +64,19 @@ export async function validateImageUpload(
     };
   }
 
+  if (
+    lowerName.endsWith(".heic") ||
+    lowerName.endsWith(".heif") ||
+    lowerMime.includes("heic") ||
+    lowerMime.includes("heif")
+  ) {
+    return {
+      ok: false,
+      message:
+        "iPhone HEIC/HEIF photos are not supported directly in this browser. Please export or share the photo as JPG/PNG (or change iPhone Camera → Formats → Most Compatible) and try again.",
+    };
+  }
+
   let bytes: Uint8Array;
   try {
     bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
@@ -106,6 +119,18 @@ export async function validateImageUpload(
     readAscii(bytes, 8, 4) === "WEBP"
   ) {
     return { ok: true, mimeType: "image/webp" };
+  }
+
+  // HEIC / HEIF ISO BMFF container (ftyp + heic/heix/hevc/hevx/mif1/msf1)
+  if (bytes.length >= 12 && readAscii(bytes, 4, 4) === "ftyp") {
+    const brand = readAscii(bytes, 8, 4).toLowerCase();
+    if (["heic", "heix", "hevc", "hevx", "mif1", "msf1"].includes(brand)) {
+      return {
+        ok: false,
+        message:
+          "iPhone HEIC/HEIF photos are not supported directly in this browser. Please export or share the photo as JPG/PNG and try again.",
+      };
+    }
   }
 
   return {

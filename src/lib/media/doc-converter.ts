@@ -43,9 +43,14 @@ export async function validateDocxUpload(file: File): Promise<void> {
   }
 }
 
+function yieldToUi(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 export async function convertPdfToWordDocx(
   file: File,
   mode: PdfToWordMode,
+  onProgress?: (current: number, total: number) => void,
 ): Promise<ConvertedOutputItem & { extractedChars: number; pageCount: number }> {
   const check = await validatePdfUpload(file);
   if (!check.ok) throw new Error(check.message);
@@ -106,6 +111,8 @@ export async function convertPdfToWordDocx(
     // Visual page images mode (preserves scanned PDFs & complex tables cleanly)
     const children: InstanceType<typeof Paragraph>[] = [];
     for (let p = 1; p <= pageCount; p += 1) {
+      onProgress?.(p, pageCount);
+      await yieldToUi();
       if (p > 1) {
         children.push(new Paragraph({ children: [new PageBreak()] }));
       }
@@ -192,6 +199,7 @@ export async function convertPdfToImages(
   file: File,
   format: "image/jpeg" | "image/png",
   dpi = 150,
+  onProgress?: (current: number, total: number) => void,
 ): Promise<ConvertedOutputItem[]> {
   const check = await validatePdfUpload(file);
   if (!check.ok) throw new Error(check.message);
@@ -203,6 +211,8 @@ export async function convertPdfToImages(
   try {
     const pageBase = file.name.replace(/\.[^/.]+$/, "");
     for (let p = 1; p <= pdfDoc.numPages; p += 1) {
+      onProgress?.(p, pdfDoc.numPages);
+      await yieldToUi();
       const canvas = await renderPdfPageToCanvas(pdfDoc, p, dpi);
       try {
         const blob = await canvasToBlob(canvas, format, 0.92);
@@ -408,7 +418,7 @@ export async function convertImageFormat(
   file: File,
   targetFormat: ImageTargetFormat,
   quality = 0.92,
-): Promise<ConvertedOutputItem> {
+): Promise<ConvertedOutputItem & { fallbackNote?: string }> {
   const check = await validateImageUpload(file);
   if (!check.ok) throw new Error(check.message);
 
@@ -432,17 +442,26 @@ export async function convertImageFormat(
     ctx.drawImage(decoded.source, 0, 0, outW, outH);
 
     const blob = await canvasToBlob(canvas, targetFormat, quality);
+    const actualMime = (blob.type || targetFormat).toLowerCase();
+    const usedFallback =
+      targetFormat === "image/webp" && actualMime !== "image/webp";
+    const resolvedMime = usedFallback ? actualMime : targetFormat;
     const ext =
-      targetFormat === "image/png"
+      resolvedMime === "image/png"
         ? "png"
-        : targetFormat === "image/webp"
+        : resolvedMime === "image/webp"
           ? "webp"
           : "jpg";
+    const fallbackNote = usedFallback
+      ? `Your browser does not support WebP encoding and saved ${ext.toUpperCase()} instead.`
+      : undefined;
+
     return {
       blob,
       filename: sanitizeDownloadFilename(file.name, "converted", ext),
       label: `${ext.toUpperCase()} (${outW} × ${outH} px)`,
       outputBytes: blob.size,
+      ...(fallbackNote ? { fallbackNote } : {}),
     };
   } finally {
     canvas.width = 0;

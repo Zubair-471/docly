@@ -1,3 +1,5 @@
+import pkTaxData from "@/data/pk-tax-rates.json";
+
 export interface TaxSlab {
   minExclusive: number;
   maxInclusive: number;
@@ -6,56 +8,80 @@ export interface TaxSlab {
   label: string;
 }
 
-/**
- * Reference Pakistan FY 2025-26 Salaried Individual Income Tax Slabs.
- * Includes 9% surcharge on income tax when annual taxable salary exceeds PKR 10,000,000.
- */
-export const PK_SALARIED_SLABS_FY25_26: readonly TaxSlab[] = [
-  {
-    minExclusive: 0,
-    maxInclusive: 600_000,
-    baseTax: 0,
-    ratePercent: 0,
-    label: "Up to PKR 600,000 (0%)",
+export type TaxYearKey = keyof typeof pkTaxData.taxYears;
+
+export interface TaxYearConfig {
+  key: TaxYearKey;
+  fiscalYear: string;
+  effectiveFrom: string;
+  effectiveTo: string;
+  lastVerified: string;
+  sourceLabel: string;
+  sourceUrl: string;
+  surchargeThresholdPkr: number | null;
+  surchargeRatePercent: number;
+  freelancerRates: {
+    psebPercent: number;
+    standardPercent: number;
+    defaultUsdToPkr: number;
+  };
+  salariedSlabs: readonly TaxSlab[];
+}
+
+export const DEFAULT_TAX_YEAR: TaxYearKey =
+  pkTaxData.defaultTaxYear as TaxYearKey;
+
+export const TAX_YEAR_KEYS: readonly TaxYearKey[] = (
+  Object.keys(pkTaxData.taxYears) as TaxYearKey[]
+).sort((a, b) => b.localeCompare(a));
+
+export const TAX_YEARS: Record<TaxYearKey, TaxYearConfig> = {
+  "2025-26": {
+    ...pkTaxData.taxYears["2025-26"],
+    key: "2025-26",
+    salariedSlabs: pkTaxData.taxYears["2025-26"].salariedSlabs.map((slab) => ({
+      minExclusive: slab.minExclusive,
+      maxInclusive: slab.maxInclusive ?? Number.POSITIVE_INFINITY,
+      baseTax: slab.baseTax,
+      ratePercent: slab.ratePercent,
+      label: slab.label,
+    })),
   },
-  {
-    minExclusive: 600_000,
-    maxInclusive: 1_200_000,
-    baseTax: 0,
-    ratePercent: 1,
-    label: "PKR 600,001 – 1,200,000 (1% above 600k)",
+  "2026-27": {
+    ...pkTaxData.taxYears["2026-27"],
+    key: "2026-27",
+    salariedSlabs: pkTaxData.taxYears["2026-27"].salariedSlabs.map((slab) => ({
+      minExclusive: slab.minExclusive,
+      maxInclusive: slab.maxInclusive ?? Number.POSITIVE_INFINITY,
+      baseTax: slab.baseTax,
+      ratePercent: slab.ratePercent,
+      label: slab.label,
+    })),
   },
-  {
-    minExclusive: 1_200_000,
-    maxInclusive: 2_200_000,
-    baseTax: 6_000,
-    ratePercent: 11,
-    label: "PKR 1,200,001 – 2,200,000 (6,000 + 11%)",
-  },
-  {
-    minExclusive: 2_200_000,
-    maxInclusive: 3_200_000,
-    baseTax: 116_000,
-    ratePercent: 23,
-    label: "PKR 2,200,001 – 3,200,000 (116,000 + 23%)",
-  },
-  {
-    minExclusive: 3_200_000,
-    maxInclusive: 4_100_000,
-    baseTax: 346_000,
-    ratePercent: 30,
-    label: "PKR 3,200,001 – 4,100,000 (346,000 + 30%)",
-  },
-  {
-    minExclusive: 4_100_000,
-    maxInclusive: Number.POSITIVE_INFINITY,
-    baseTax: 616_000,
-    ratePercent: 35,
-    label: "Above PKR 4,100,000 (616,000 + 35%)",
-  },
-] as const;
+};
+
+export function isTaxYearKey(value: unknown): value is TaxYearKey {
+  return typeof value === "string" && value in TAX_YEARS;
+}
+
+export function getTaxYearConfig(
+  taxYear: TaxYearKey = DEFAULT_TAX_YEAR,
+): TaxYearConfig {
+  return TAX_YEARS[taxYear] ?? TAX_YEARS[DEFAULT_TAX_YEAR];
+}
+
+export const PK_TAX_METADATA = {
+  fiscalYear: TAX_YEARS[DEFAULT_TAX_YEAR].fiscalYear,
+  lastVerified: TAX_YEARS[DEFAULT_TAX_YEAR].lastVerified,
+  sourceLabel: TAX_YEARS[DEFAULT_TAX_YEAR].sourceLabel,
+  sourceUrl: TAX_YEARS[DEFAULT_TAX_YEAR].sourceUrl,
+} as const;
+
+export const PK_SALARIED_SLABS_FY25_26: readonly TaxSlab[] =
+  TAX_YEARS["2025-26"].salariedSlabs;
 
 export interface SalariedTaxResult {
+  taxYear: TaxYearKey;
   monthlyGross: number;
   annualGross: number;
   slabBaseTax: number;
@@ -70,7 +96,9 @@ export interface SalariedTaxResult {
 
 export function calculateSalariedTax(
   monthlyGrossPkr: number,
+  taxYear: TaxYearKey = DEFAULT_TAX_YEAR,
 ): SalariedTaxResult {
+  const config = getTaxYearConfig(taxYear);
   const safeMonthly = Math.max(
     0,
     Number.isFinite(monthlyGrossPkr) ? monthlyGrossPkr : 0,
@@ -78,17 +106,23 @@ export function calculateSalariedTax(
   const annualGross = safeMonthly * 12;
 
   const slab =
-    PK_SALARIED_SLABS_FY25_26.find(
+    config.salariedSlabs.find(
       (s) => annualGross > s.minExclusive && annualGross <= s.maxInclusive,
-    ) ?? PK_SALARIED_SLABS_FY25_26[0]!;
+    ) ?? config.salariedSlabs[0]!;
 
   const taxableExcess = Math.max(0, annualGross - slab.minExclusive);
   const slabBaseTax = slab.baseTax + (taxableExcess * slab.ratePercent) / 100;
-  const surcharge = annualGross > 10_000_000 ? slabBaseTax * 0.09 : 0;
+  const surcharge =
+    config.surchargeThresholdPkr !== null &&
+    config.surchargeRatePercent > 0 &&
+    annualGross > config.surchargeThresholdPkr
+      ? slabBaseTax * (config.surchargeRatePercent / 100)
+      : 0;
   const annualTax = slabBaseTax + surcharge;
   const monthlyTax = annualTax / 12;
 
   return {
+    taxYear: config.key,
     monthlyGross: safeMonthly,
     annualGross,
     slabBaseTax,
@@ -104,6 +138,7 @@ export function calculateSalariedTax(
 }
 
 export interface FreelancerExportTaxResult {
+  taxYear: TaxYearKey;
   monthlyUsd: number;
   usdToPkr: number;
   monthlyGrossPkr: number;
@@ -120,21 +155,25 @@ export interface FreelancerExportTaxResult {
 export function calculateFreelancerExportTax(params: {
   monthlyUsd: number;
   usdToPkr: number;
+  taxYear?: TaxYearKey;
 }): FreelancerExportTaxResult {
+  const config = getTaxYearConfig(params.taxYear);
   const safeUsd = Math.max(
     0,
     Number.isFinite(params.monthlyUsd) ? params.monthlyUsd : 0,
   );
   const safeRate = Math.max(
     1,
-    Number.isFinite(params.usdToPkr) ? params.usdToPkr : 278,
+    Number.isFinite(params.usdToPkr)
+      ? params.usdToPkr
+      : config.freelancerRates.defaultUsdToPkr,
   );
 
   const monthlyGrossPkr = safeUsd * safeRate;
   const annualGrossPkr = monthlyGrossPkr * 12;
 
-  const psebRatePercent = 0.25;
-  const standardRatePercent = 1.0;
+  const psebRatePercent = config.freelancerRates.psebPercent;
+  const standardRatePercent = config.freelancerRates.standardPercent;
 
   const psebMonthlyTaxPkr = monthlyGrossPkr * (psebRatePercent / 100);
   const standardMonthlyTaxPkr = monthlyGrossPkr * (standardRatePercent / 100);
@@ -142,6 +181,7 @@ export function calculateFreelancerExportTax(params: {
     (standardMonthlyTaxPkr - psebMonthlyTaxPkr) * 12;
 
   return {
+    taxYear: config.key,
     monthlyUsd: safeUsd,
     usdToPkr: safeRate,
     monthlyGrossPkr,
@@ -170,6 +210,7 @@ export interface SalaryIncrementImpactResult {
 export function calculateSalaryIncrementImpact(
   currentMonthlyGrossPkr: number,
   incrementPercent: number,
+  taxYear: TaxYearKey = DEFAULT_TAX_YEAR,
 ): SalaryIncrementImpactResult {
   const safeCurrent = Math.max(
     0,
@@ -180,9 +221,9 @@ export function calculateSalaryIncrementImpact(
     Number.isFinite(incrementPercent) ? incrementPercent : 0,
   );
 
-  const before = calculateSalariedTax(safeCurrent);
+  const before = calculateSalariedTax(safeCurrent, taxYear);
   const newMonthlyGross = safeCurrent * (1 + safePct / 100);
-  const after = calculateSalariedTax(newMonthlyGross);
+  const after = calculateSalariedTax(newMonthlyGross, taxYear);
 
   const grossRaiseMonthly = Math.max(0, after.monthlyGross - before.monthlyGross);
   const netRaiseMonthly = after.monthlyNet - before.monthlyNet;

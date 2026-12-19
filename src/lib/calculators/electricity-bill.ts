@@ -1,4 +1,13 @@
+import tariffData from "@/data/electricity-tariffs.json";
+
 export type ConsumerCategory = "protected" | "unprotected";
+
+export const ELECTRICITY_TARIFF_METADATA = {
+  lastVerified: tariffData.lastVerified,
+  sourceLabel: tariffData.sourceLabel,
+  sourceUrl: tariffData.sourceUrl,
+  protectedCapUnits: tariffData.protectedCapUnits,
+} as const;
 
 export interface ElectricitySlabLine {
   label: string;
@@ -40,51 +49,27 @@ export function calculateElectricityBill(
 ): ElectricityBillBreakdown {
   const units = Math.max(0, Math.round(Number.isFinite(input.units) ? input.units : 0));
   const effectiveCategory: ConsumerCategory =
-    units > 200 ? "unprotected" : input.category;
+    units > tariffData.protectedCapUnits ? "unprotected" : input.category;
 
   const slabLines: ElectricitySlabLine[] = [];
   let remaining = units;
 
-  if (effectiveCategory === "protected") {
-    const u1 = Math.min(remaining, 100);
-    if (u1 > 0) {
-      slabLines.push({
-        label: "1–100 Units (Protected)",
-        units: u1,
-        ratePkr: 10.54,
-        costPkr: u1 * 10.54,
-      });
-      remaining -= u1;
-    }
-    const u2 = Math.min(remaining, 100);
-    if (u2 > 0) {
-      slabLines.push({
-        label: "101–200 Units (Protected)",
-        units: u2,
-        ratePkr: 13.01,
-        costPkr: u2 * 13.01,
-      });
-    }
-  } else {
-    const tiers: readonly { cap: number; rate: number; label: string }[] = [
-      { cap: 100, rate: 22.44, label: "1–100 Units (Unprotected)" },
-      { cap: 100, rate: 28.91, label: "101–200 Units" },
-      { cap: 100, rate: 33.1, label: "201–300 Units" },
-      { cap: 400, rate: 37.99, label: "301–700 Units" },
-      { cap: Number.POSITIVE_INFINITY, rate: 42.72, label: "Above 700 Units" },
-    ];
+  const activeTiers =
+    effectiveCategory === "protected"
+      ? tariffData.protectedSlabs
+      : tariffData.unprotectedSlabs;
 
-    for (const tier of tiers) {
-      if (remaining <= 0) break;
-      const chunk = Math.min(remaining, tier.cap);
-      slabLines.push({
-        label: tier.label,
-        units: chunk,
-        ratePkr: tier.rate,
-        costPkr: chunk * tier.rate,
-      });
-      remaining -= chunk;
-    }
+  for (const tier of activeTiers) {
+    if (remaining <= 0) break;
+    const cap = tier.cap ?? Number.POSITIVE_INFINITY;
+    const chunk = Math.min(remaining, cap);
+    slabLines.push({
+      label: tier.label,
+      units: chunk,
+      ratePkr: tier.ratePkr,
+      costPkr: chunk * tier.ratePkr,
+    });
+    remaining -= chunk;
   }
 
   const baseEnergyCost = slabLines.reduce((acc, s) => acc + s.costPkr, 0);

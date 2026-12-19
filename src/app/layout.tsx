@@ -8,6 +8,7 @@ import {
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { SITE_CONFIG } from "@/lib/tools-registry";
 import "./globals.css";
@@ -122,6 +123,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-screen flex-col antialiased">
         <ThemeProvider>
+          <ServiceWorkerRegister />
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />

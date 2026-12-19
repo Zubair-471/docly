@@ -6,7 +6,11 @@ import {
   calculateFreelancerExportTax,
   calculateSalariedTax,
   calculateSalaryIncrementImpact,
-  PK_SALARIED_SLABS_FY25_26,
+  DEFAULT_TAX_YEAR,
+  getTaxYearConfig,
+  isTaxYearKey,
+  TAX_YEAR_KEYS,
+  type TaxYearKey,
 } from "@/lib/calculators/pk-tax";
 import { saveToolPrefs } from "@/lib/tool-storage";
 import { useRestoredToolPrefs } from "@/lib/use-tool-prefs";
@@ -16,6 +20,7 @@ import { WhatsAppShareButton } from "./WhatsAppShareButton";
 type TaxMode = "salaried" | "freelancer";
 
 export function TaxCalculatorTool() {
+  const [taxYear, setTaxYear] = useState<TaxYearKey>(DEFAULT_TAX_YEAR);
   const [mode, setMode] = useState<TaxMode>("salaried");
   const [monthlySalary, setMonthlySalary] = useState(150_000);
   const [incrementPercent, setIncrementPercent] = useState(15);
@@ -25,6 +30,7 @@ export function TaxCalculatorTool() {
   useRestoredToolPrefs(
     "tax-calculator",
     {
+      taxYear: DEFAULT_TAX_YEAR as string,
       mode: "salaried" as TaxMode,
       monthlySalary: 150_000,
       incrementPercent: 15,
@@ -32,6 +38,9 @@ export function TaxCalculatorTool() {
       usdRate: 278,
     },
     (saved) => {
+      if (isTaxYearKey(saved.taxYear)) {
+        setTaxYear(saved.taxYear);
+      }
       setMode(saved.mode === "freelancer" ? "freelancer" : "salaried");
       if (Number.isFinite(saved.monthlySalary) && saved.monthlySalary > 0) {
         setMonthlySalary(saved.monthlySalary);
@@ -50,22 +59,26 @@ export function TaxCalculatorTool() {
 
   useEffect(() => {
     saveToolPrefs("tax-calculator", {
+      taxYear,
       mode,
       monthlySalary,
       incrementPercent,
       monthlyUsd,
       usdRate,
     });
-  }, [mode, monthlySalary, incrementPercent, monthlyUsd, usdRate]);
+  }, [taxYear, mode, monthlySalary, incrementPercent, monthlyUsd, usdRate]);
 
-  const salaried = calculateSalariedTax(monthlySalary);
+  const yearConfig = getTaxYearConfig(taxYear);
+  const salaried = calculateSalariedTax(monthlySalary, taxYear);
   const incrementImpact = calculateSalaryIncrementImpact(
     monthlySalary,
     incrementPercent,
+    taxYear,
   );
   const freelancer = calculateFreelancerExportTax({
     monthlyUsd,
     usdToPkr: usdRate,
+    taxYear,
   });
 
   const salariedNetPct =
@@ -75,58 +88,101 @@ export function TaxCalculatorTool() {
   const salariedTaxPct = Math.max(0, 100 - salariedNetPct);
 
   const salariedSummaryText = [
-    "Docly Pakistan Salary Tax Summary (FY 2025-26 Reference)",
+    `Docly Pakistan Salary Tax Summary (${yearConfig.fiscalYear} Reference)`,
     `Monthly Gross: ${formatPKR(salaried.monthlyGross)}`,
-    `Monthly Tax: ${formatPKR(salaried.monthlyTax)} (${salaried.effectiveRatePercent}%)`,
+    `Monthly Tax: ${formatPKR(salaried.monthlyTax)} (${salaried.effectiveRatePercent.toFixed(1)}%)`,
     `Monthly Take-Home: ${formatPKR(salaried.monthlyNet)}`,
     `Annual Gross: ${formatPKR(salaried.annualGross)} | Annual Net: ${formatPKR(salaried.annualNet)}`,
+    "Estimate only, not tax advice.",
   ].join("\n");
 
   const freelancerSummaryText = [
-    "Docly Pakistan IT / Freelancer Export Tax Summary",
+    `Docly Pakistan IT / Freelancer Export Tax Summary (${yearConfig.fiscalYear})`,
     `Monthly Export Earnings: USD ${monthlyUsd.toLocaleString()} @ PKR ${usdRate}`,
     `Gross PKR: ${formatPKR(freelancer.monthlyGrossPkr)}`,
-    `PSEB (0.25%) Tax: ${formatPKR(freelancer.psebMonthlyTaxPkr)} | Take-Home: ${formatPKR(freelancer.psebMonthlyNetPkr)}`,
-    `Standard (1%) Tax: ${formatPKR(freelancer.standardMonthlyTaxPkr)} | Annual PSEB Savings: ${formatPKR(freelancer.annualSavingsWithPsebPkr)}`,
+    `PSEB (${freelancer.psebRatePercent}%) Tax: ${formatPKR(freelancer.psebMonthlyTaxPkr)} | Take-Home: ${formatPKR(freelancer.psebMonthlyNetPkr)}`,
+    `Standard (${freelancer.standardRatePercent}%) Tax: ${formatPKR(freelancer.standardMonthlyTaxPkr)} | Annual PSEB Savings: ${formatPKR(freelancer.annualSavingsWithPsebPkr)}`,
   ].join("\n");
 
   return (
     <div className="space-y-6">
-      <div
-        role="tablist"
-        aria-label="Tax calculator mode"
-        className="studio-card inline-flex rounded-2xl p-1"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "salaried"}
-          onClick={() => setMode("salaried")}
-          className={`min-h-11 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
-            mode === "salaried"
-              ? "bg-[var(--accent-primary)] text-white"
-              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          }`}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Tax calculator mode"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              e.preventDefault();
+              setMode((prev) => (prev === "salaried" ? "freelancer" : "salaried"));
+              const buttons = e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+              const nextIdx = mode === "salaried" ? 1 : 0;
+              buttons[nextIdx]?.focus();
+            }
+          }}
+          className="studio-card inline-flex rounded-2xl p-1"
         >
-          Salaried Individual
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "freelancer"}
-          onClick={() => setMode("freelancer")}
-          className={`min-h-11 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
-            mode === "freelancer"
-              ? "bg-[var(--accent-primary)] text-white"
-              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-          }`}
-        >
-          IT / Freelancer Export
-        </button>
+          <button
+            id="tax-tab-salaried"
+            type="button"
+            role="tab"
+            aria-selected={mode === "salaried"}
+            aria-controls="tax-panel-salaried"
+            tabIndex={mode === "salaried" ? 0 : -1}
+            onClick={() => setMode("salaried")}
+            className={`min-h-11 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+              mode === "salaried"
+                ? "bg-[var(--accent-primary)] text-white"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            Salaried Individual
+          </button>
+          <button
+            id="tax-tab-freelancer"
+            type="button"
+            role="tab"
+            aria-selected={mode === "freelancer"}
+            aria-controls="tax-panel-freelancer"
+            tabIndex={mode === "freelancer" ? 0 : -1}
+            onClick={() => setMode("freelancer")}
+            className={`min-h-11 rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
+              mode === "freelancer"
+                ? "bg-[var(--accent-primary)] text-white"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+          >
+            IT / Freelancer Export
+          </button>
+        </div>
+
+        <label className="studio-card inline-flex items-center gap-2 rounded-2xl px-3.5 py-1.5 text-xs">
+          <span className="font-semibold text-[var(--text-secondary)]">
+            Tax Year
+          </span>
+          <select
+            value={taxYear}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (isTaxYearKey(next)) setTaxYear(next);
+            }}
+            className="min-h-9 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-bold text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+          >
+            {TAX_YEAR_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {getTaxYearConfig(key).fiscalYear}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {mode === "salaried" ? (
-        <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div
+          id="tax-panel-salaried"
+          role="tabpanel"
+          aria-labelledby="tax-tab-salaried"
+          className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]"
+        >
           <div className="studio-card space-y-4 rounded-2xl p-5">
             <label className="block text-xs">
               <span className="font-semibold text-[var(--text-primary)]">
@@ -150,7 +206,9 @@ export function TaxCalculatorTool() {
                   onClick={() => setMonthlySalary(val)}
                   className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[11px] font-medium hover:border-[var(--accent-primary)]"
                 >
-                  {(val / 1000).toLocaleString()}k
+                  {val >= 1_000_000
+                    ? `${val / 1_000_000}M`
+                    : `${(val / 1000).toLocaleString()}k`}
                 </button>
               ))}
             </div>
@@ -183,15 +241,20 @@ export function TaxCalculatorTool() {
                   Effective Rate
                 </div>
                 <div className="mt-1 text-xl font-bold text-[var(--text-primary)]">
-                  {salaried.effectiveRatePercent}%
+                  {salaried.effectiveRatePercent.toFixed(1)}%
                 </div>
               </div>
             </div>
 
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              Estimate only, not tax advice. Verify final payroll deductions and
+              returns on FBR IRIS.
+            </p>
+
             <div className="studio-card rounded-2xl p-5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                  Annual Summary (FY 2025–26 Reference Slabs)
+                  Annual Summary ({yearConfig.fiscalYear} Reference Slabs)
                 </h2>
                 <div className="flex flex-wrap items-center gap-2">
                   <CopySummaryButton text={salariedSummaryText} />
@@ -235,10 +298,17 @@ export function TaxCalculatorTool() {
                 </div>
                 <div>
                   <dt className="text-[var(--text-secondary)]">
-                    9% Surcharge (&gt;10M)
+                    {yearConfig.surchargeRatePercent > 0 &&
+                    yearConfig.surchargeThresholdPkr !== null
+                      ? `${yearConfig.surchargeRatePercent}% Surcharge (>${(
+                          yearConfig.surchargeThresholdPkr / 1_000_000
+                        ).toFixed(0)}M)`
+                      : "Surcharge (Salaried)"}
                   </dt>
                   <dd className="mt-0.5 font-semibold">
-                    {formatPKR(salaried.surcharge)}
+                    {yearConfig.surchargeRatePercent > 0
+                      ? formatPKR(salaried.surcharge)
+                      : "Abolished"}
                   </dd>
                 </div>
                 <div>
@@ -258,7 +328,7 @@ export function TaxCalculatorTool() {
                     </tr>
                   </thead>
                   <tbody>
-                    {PK_SALARIED_SLABS_FY25_26.map((s) => (
+                    {yearConfig.salariedSlabs.map((s) => (
                       <tr
                         key={s.label}
                         className="border-b border-[var(--border-subtle)]/60"
@@ -324,7 +394,7 @@ export function TaxCalculatorTool() {
                   <div>
                     <dt className="text-[var(--text-secondary)]">Net Kept</dt>
                     <dd className="font-semibold">
-                      {incrementImpact.netCapturePercent}%
+                      {incrementImpact.netCapturePercent.toFixed(1)}%
                     </dd>
                   </div>
                 </dl>
@@ -333,7 +403,12 @@ export function TaxCalculatorTool() {
           </div>
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
+        <div
+          id="tax-panel-freelancer"
+          role="tabpanel"
+          aria-labelledby="tax-tab-freelancer"
+          className="grid gap-6 lg:grid-cols-[360px_minmax(0,1fr)]"
+        >
           <div className="studio-card space-y-4 rounded-2xl p-5">
             <label className="block text-xs">
               <span className="font-semibold text-[var(--text-primary)]">
@@ -397,13 +472,32 @@ export function TaxCalculatorTool() {
                 </p>
               </div>
             </div>
-            <div className="flex flex-wrap justify-end gap-2">
-              <CopySummaryButton text={freelancerSummaryText} />
-              <WhatsAppShareButton message={freelancerSummaryText} label="Share" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Estimate only, not tax advice. Verify final withholding with
+                your bank PRC &amp; FBR IRIS.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <CopySummaryButton text={freelancerSummaryText} />
+                <WhatsAppShareButton message={freelancerSummaryText} label="Share" />
+              </div>
             </div>
           </div>
         </div>
       )}
+      <p className="text-xs text-[var(--text-secondary)]">
+        Reference table: <strong>{yearConfig.fiscalYear}</strong> (
+        {yearConfig.effectiveFrom} to {yearConfig.effectiveTo}) · Last verified:{" "}
+        <time dateTime={yearConfig.lastVerified}>{yearConfig.lastVerified}</time> · Source:{" "}
+        <a
+          href={yearConfig.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[var(--accent-link)] underline"
+        >
+          {yearConfig.sourceLabel}
+        </a>
+      </p>
     </div>
   );
 }

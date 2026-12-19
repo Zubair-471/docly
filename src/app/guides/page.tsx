@@ -53,7 +53,7 @@ export default function GuidesIndexPage() {
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-semibold text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-link)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              All Tools
+              Home
             </Link>
             <span className="text-[var(--text-secondary)]" aria-hidden="true">
               /

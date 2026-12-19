@@ -7,6 +7,7 @@ import {
   calculateZakat,
   estimatePtaDuty,
   GOLD_NISAB_GRAMS,
+  PTA_DUTY_METADATA,
   SILVER_NISAB_GRAMS,
   type NisabStandard,
   type PtaRegistrationType,
@@ -470,6 +471,21 @@ export function FinanceCalculatorsTool() {
           </div>
         </div>
       )}
+      <p className="text-xs text-[var(--text-secondary)]">
+        PTA tier &amp; Nisab reference last verified:{" "}
+        <time dateTime={PTA_DUTY_METADATA.lastVerified}>
+          {PTA_DUTY_METADATA.lastVerified}
+        </time>{" "}
+        · Source:{" "}
+        <a
+          href={PTA_DUTY_METADATA.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-[var(--accent-link)] underline"
+        >
+          {PTA_DUTY_METADATA.sourceLabel}
+        </a>
+      </p>
     </div>
   );
 }

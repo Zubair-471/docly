@@ -30,6 +30,20 @@ export function BilingualSummary({
         <div
           role="tablist"
           aria-label="Language focus"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+            e.preventDefault();
+            const order: LangView[] = ["all", "roman", "urdu"];
+            const idx = order.indexOf(view);
+            const nextIdx =
+              e.key === "ArrowRight"
+                ? (idx + 1) % order.length
+                : (idx - 1 + order.length) % order.length;
+            setView(order[nextIdx]!);
+            const buttons =
+              e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+            buttons[nextIdx]?.focus();
+          }}
           className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
         >
           {(
@@ -44,6 +58,7 @@ export function BilingualSummary({
               type="button"
               role="tab"
               aria-selected={view === t.id}
+              tabIndex={view === t.id ? 0 : -1}
               onClick={() => setView(t.id)}
               className={`min-h-11 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 view === t.id

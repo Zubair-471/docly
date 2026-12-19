@@ -16,7 +16,29 @@ export async function openPdfDocument(file: Blob): Promise<PDFDocumentProxy> {
   const pdfjs = await getPdfJs();
   const data = new Uint8Array(await file.arrayBuffer());
   const task = pdfjs.getDocument({ data });
-  return task.promise;
+  try {
+    return await task.promise;
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "";
+    const msg = err instanceof Error ? err.message : "";
+    if (name === "PasswordException" || /password/i.test(msg)) {
+      throw new Error(
+        "This PDF is password-protected. Unlock or remove its password first, then try again.",
+      );
+    }
+    if (
+      name === "InvalidPDFException" ||
+      name === "FormatError" ||
+      /invalid pdf|corrupt/i.test(msg)
+    ) {
+      throw new Error(
+        "This file could not be read as a valid PDF. It may be corrupted or incomplete.",
+      );
+    }
+    throw new Error(
+      "Could not open this PDF in your browser. Please verify the file is valid and try again.",
+    );
+  }
 }
 
 export async function closePdfDocument(

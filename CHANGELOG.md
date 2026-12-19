@@ -2,6 +2,13 @@
 
 All notable changes to **Docly** are documented in this file.
 
+## [Phase 5] — Trust Pages, JSON Rate Tables, Progress UX & Offline PWA (2026-12-19)
+
+- Added `/contact` and `/terms` pages, updated `/privacy` (preset `localStorage`, AdSense consent clarity, offline caching disclosure), and wired both into `Footer` and `sitemap.xml`.
+- Extracted hardcoded Pakistan tax slabs, electricity tariffs, and PTA/Nisab thresholds into `src/data/*.json` with `lastVerified` dates and official source citations displayed in the calculator UIs.
+- Added page-by-page `role="progressbar"` feedback in `DocumentConverterTool` and cooperative UI-thread yielding in `doc-converter.ts` and `pdf-compress.ts`.
+- Added subpath-safe offline service worker (`public/sw.js`) and production registration via `ServiceWorkerRegister`.
+
 ## [Phase 4] — Guides Hub & Deployment Fixes (2026-12-18)
 
 - Added `/guides` hub (`GuideDirectory`) and 15 static-exported `/guides/<slug>` editorial guides (800+ words each) linked bidirectionally with all 12 tools via `ToolPageShell`, homepage featured guides, header/footer navigation, `sitemap.xml`, `Article`/`FAQPage`/`BreadcrumbList` JSON-LD, and bilingual Urdu tips.

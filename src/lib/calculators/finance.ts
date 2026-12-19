@@ -1,4 +1,13 @@
+import ptaData from "@/data/pta-duty-tiers.json";
+
 export type NisabStandard = "silver" | "gold";
+
+export const PTA_DUTY_METADATA = {
+  lastVerified: ptaData.lastVerified,
+  sourceLabel: ptaData.sourceLabel,
+  sourceUrl: ptaData.sourceUrl,
+  defaultUsdToPkr: ptaData.defaultUsdToPkr,
+} as const;
 
 export interface ZakatInput {
   cashAndBankPkr: number;
@@ -19,8 +28,8 @@ export interface ZakatResult {
   zakatDuePkr: number;
 }
 
-export const GOLD_NISAB_GRAMS = 87.48;
-export const SILVER_NISAB_GRAMS = 612.36;
+export const GOLD_NISAB_GRAMS = ptaData.nisabGrams.gold;
+export const SILVER_NISAB_GRAMS = ptaData.nisabGrams.silver;
 
 function safeNonNegative(n: number): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
@@ -76,40 +85,33 @@ export function estimatePtaDuty(params: {
   registrationType: PtaRegistrationType;
 }): PtaEstimateResult {
   const usd = safeNonNegative(params.phoneValueUsd);
-  const rate = Math.max(1, safeNonNegative(params.usdToPkr) || 278);
+  const rate = Math.max(
+    1,
+    safeNonNegative(params.usdToPkr) || ptaData.defaultUsdToPkr,
+  );
 
-  let baseUsdEstimate = 0;
-  let tierLabel = "";
+  const matchedTier =
+    ptaData.tiers.find((tier) => usd <= (tier.maxUsd ?? Number.POSITIVE_INFINITY)) ??
+    ptaData.tiers[ptaData.tiers.length - 1]!;
 
-  if (usd <= 30) {
-    baseUsdEstimate = params.registrationType === "passport" ? 4 : 6;
-    tierLabel = "Entry Tier (≤ $30)";
-  } else if (usd <= 100) {
-    baseUsdEstimate = params.registrationType === "passport" ? 18 : 24;
-    tierLabel = "Budget Tier ($31 – $100)";
-  } else if (usd <= 200) {
-    baseUsdEstimate = params.registrationType === "passport" ? 48 : 65;
-    tierLabel = "Mid-Low Tier ($101 – $200)";
-  } else if (usd <= 350) {
-    baseUsdEstimate = params.registrationType === "passport" ? 85 : 115;
-    tierLabel = "Mid Tier ($201 – $350)";
-  } else if (usd <= 500) {
-    baseUsdEstimate = params.registrationType === "passport" ? 150 : 195;
-    tierLabel = "Upper-Mid Tier ($351 – $500)";
-  } else {
-    baseUsdEstimate =
-      params.registrationType === "passport"
-        ? Math.max(210, usd * 0.34)
-        : Math.max(265, usd * 0.42);
-    tierLabel = "Flagship Tier (> $500)";
-  }
+  const isPassport = params.registrationType === "passport";
+  const floorUsd = isPassport ? matchedTier.passportUsd : matchedTier.cnicUsd;
+  const ratio = isPassport
+    ? "passportMinRatio" in matchedTier
+      ? matchedTier.passportMinRatio
+      : undefined
+    : "cnicMinRatio" in matchedTier
+      ? matchedTier.cnicMinRatio
+      : undefined;
+  const baseUsdEstimate =
+    typeof ratio === "number" ? Math.max(floorUsd, usd * ratio) : floorUsd;
 
   return {
     phoneValueUsd: usd,
     usdToPkr: rate,
     registrationType: params.registrationType,
     estimatedDutyPkr: Math.round(baseUsdEstimate * rate),
-    estimatedTierLabel: tierLabel,
+    estimatedTierLabel: matchedTier.label,
   };
 }
 

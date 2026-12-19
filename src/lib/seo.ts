@@ -5,6 +5,29 @@ import type { GuideDefinition } from "./guides/types";
 export const SEO_LAST_UPDATED_ISO = "2026-12-18";
 export const SEO_LAST_UPDATED_LABEL = "December 18, 2026";
 
+export function formatIsoDateLabel(isoDate: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate.trim());
+  if (!match) return isoDate;
+  const [, year, month, day] = match;
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  const monthLabel = months[Number(month) - 1];
+  if (!monthLabel) return isoDate;
+  return `${monthLabel} ${Number(day)}, ${year}`;
+}
+
 export interface ToolFaqItem {
   question: string;
   answer: string;
@@ -112,6 +135,7 @@ export function buildToolJsonLd(opts: {
   description: string;
   category: "photo-pdf" | "finance";
   faqs: readonly ToolFaqItem[];
+  dateModified?: string;
 }) {
   const fullUrl = `${BRAND.url}${opts.toolHref}`;
   const appCategory =
@@ -129,7 +153,7 @@ export function buildToolJsonLd(opts: {
         operatingSystem: "Any (Web Browser)",
         inLanguage: ["en", "ur"],
         isAccessibleForFree: true,
-        dateModified: SEO_LAST_UPDATED_ISO,
+        dateModified: opts.dateModified ?? SEO_LAST_UPDATED_ISO,
         offers: {
           "@type": "Offer",
           price: "0",

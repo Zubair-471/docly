@@ -25,7 +25,7 @@ import {
 import {
   buildGuideJsonLd,
   buildGuideMetadata,
-  SEO_LAST_UPDATED_LABEL,
+  formatIsoDateLabel,
 } from "@/lib/seo";
 import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
@@ -85,7 +85,7 @@ export default async function GuideArticlePage({
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-semibold text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-link)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              All Tools
+              Home
             </Link>
             <span className="text-[var(--text-secondary)]" aria-hidden="true">
               /
@@ -126,7 +126,9 @@ export default async function GuideArticlePage({
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
             Last updated:{" "}
-            <time dateTime={guide.updatedAt}>{SEO_LAST_UPDATED_LABEL}</time>
+            <time dateTime={guide.updatedAt}>
+              {formatIsoDateLabel(guide.updatedAt)}
+            </time>
           </span>
         </div>
       </div>

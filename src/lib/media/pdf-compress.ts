@@ -38,6 +38,7 @@ export async function compressPdfFile(
   try {
     for (let pageNum = 1; pageNum <= total; pageNum += 1) {
       options.onProgress?.(pageNum, total);
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
       const canvas = await renderPdfPageToCanvas(pdfDoc, pageNum, options.dpi);
       try {
         const jpgBlob = await canvasToBlob(

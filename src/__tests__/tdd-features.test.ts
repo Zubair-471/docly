@@ -86,9 +86,9 @@ describe("TDD Spec 3: Salary increment net-take-home analyzer", () => {
     const res = calculateSalaryIncrementImpact(150_000, 33.333333);
     expect(Math.round(res.newMonthlyGross)).toBe(200_000);
     expect(res.grossRaiseMonthly).toBeCloseTo(50_000, 0);
-    expect(res.incrementalTaxMonthly).toBeCloseTo(7_500, 0);
-    expect(res.netRaiseMonthly).toBeCloseTo(42_500, 0);
-    expect(res.netCapturePercent).toBeCloseTo(85, 0);
+    expect(res.incrementalTaxMonthly).toBeCloseTo(7_000, 0);
+    expect(res.netRaiseMonthly).toBeCloseTo(43_000, 0);
+    expect(res.netCapturePercent).toBeCloseTo(86, 0);
 
     // Zero or negative increment clamps cleanly to zero raise
     const zeroRes = calculateSalaryIncrementImpact(150_000, -10);

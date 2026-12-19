@@ -25,8 +25,17 @@ export function CnicPrintTool() {
   const [layout, setLayout] = useState<CnicPrintLayout>("stacked");
   const [exportFormat, setExportFormat] =
     useState<CnicExportFormat>("image/jpeg");
-  const [watermarkText, setWatermarkText] = useState("");
+  const [watermarkEnabled, setWatermarkEnabled] = useState(true);
+  const [watermarkText, setWatermarkText] = useState("FOR VERIFICATION ONLY");
+  const [watermarkDate, setWatermarkDate] = useState(() =>
+    new Date().toISOString().slice(0, 10),
+  );
   const [showCutGuides, setShowCutGuides] = useState(true);
+  const [grayscale, setGrayscale] = useState(false);
+
+  const combinedWatermark = watermarkEnabled
+    ? [watermarkText.trim(), watermarkDate.trim()].filter(Boolean).join(" · ")
+    : "";
 
   const [result, setResult] = useState<CnicPrintResult | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -45,6 +54,7 @@ export function CnicPrintTool() {
     {
       layout: "stacked" as CnicPrintLayout,
       exportFormat: "image/jpeg" as CnicExportFormat,
+      grayscale: false,
     },
     (saved) => {
       if (
@@ -60,6 +70,9 @@ export function CnicPrintTool() {
       ) {
         setExportFormat(saved.exportFormat);
       }
+      if (typeof saved.grayscale === "boolean") {
+        setGrayscale(saved.grayscale);
+      }
     },
   );
 
@@ -70,8 +83,8 @@ export function CnicPrintTool() {
   }, []);
 
   useEffect(() => {
-    saveToolPrefs("cnic-print", { layout, exportFormat });
-  }, [layout, exportFormat]);
+    saveToolPrefs("cnic-print", { layout, exportFormat, grayscale });
+  }, [layout, exportFormat, grayscale]);
 
   const runRender = async (
     nextFront: File | null,
@@ -81,6 +94,7 @@ export function CnicPrintTool() {
       exportFormat: CnicExportFormat;
       watermarkText: string;
       showCutGuides: boolean;
+      grayscale: boolean;
     }>,
   ) => {
     if (!nextFront) return;
@@ -93,8 +107,12 @@ export function CnicPrintTool() {
         frontFile: nextFront,
         backFile: nextBack,
         layout: overrides?.layout ?? layout,
-        watermarkText: overrides?.watermarkText ?? watermarkText,
+        watermarkText:
+          overrides?.watermarkText !== undefined
+            ? overrides.watermarkText
+            : combinedWatermark,
         showCutGuides: overrides?.showCutGuides ?? showCutGuides,
+        grayscale: overrides?.grayscale ?? grayscale,
         exportFormat: overrides?.exportFormat ?? exportFormat,
       });
 
@@ -112,6 +130,15 @@ export function CnicPrintTool() {
       setIsWorking(false);
     }
   };
+
+  useEffect(() => {
+    if (!frontFile) return;
+    const timer = window.setTimeout(() => {
+      void runRender(frontFile, backFile, { watermarkText: combinedWatermark });
+    }, 250);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- debounce live watermark typing only
+  }, [combinedWatermark]);
 
   const handleSelectSide = async (side: "front" | "back", file?: File) => {
     if (!file) return;
@@ -332,17 +359,57 @@ export function CnicPrintTool() {
           </div>
         </div>
 
-        <label className="block text-xs">
-          <span className="font-semibold text-[var(--text-primary)]">
-            Optional Privacy Watermark
-          </span>
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/55 p-3">
+          <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+            <input
+              type="checkbox"
+              checked={watermarkEnabled}
+              onChange={(e) => setWatermarkEnabled(e.target.checked)}
+              className="accent-[var(--accent-primary)]"
+            />
+            <span>Add privacy watermark (upper corner)</span>
+          </label>
+          {watermarkEnabled && (
+            <div className="space-y-2">
+              <label className="block text-xs">
+                <span className="font-medium text-[var(--text-secondary)]">
+                  Purpose Text
+                </span>
+                <input
+                  type="text"
+                  value={watermarkText}
+                  onChange={(e) => setWatermarkText(e.target.value)}
+                  placeholder="e.g. FOR SIM VERIFICATION ONLY"
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)]"
+                />
+              </label>
+              <label className="block text-xs">
+                <span className="font-medium text-[var(--text-secondary)]">
+                  Date
+                </span>
+                <input
+                  type="date"
+                  value={watermarkDate}
+                  onChange={(e) => setWatermarkDate(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs text-[var(--text-primary)]"
+                />
+              </label>
+            </div>
+          )}
+        </div>
+
+        <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--text-primary)]">
           <input
-            type="text"
-            value={watermarkText}
-            onChange={(e) => setWatermarkText(e.target.value)}
-            placeholder="e.g. FOR SIM VERIFICATION ONLY"
-            className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs text-[var(--text-primary)]"
+            type="checkbox"
+            checked={grayscale}
+            onChange={(e) => {
+              const checked = e.target.checked;
+              setGrayscale(checked);
+              void runRender(frontFile, backFile, { grayscale: checked });
+            }}
+            className="accent-[var(--accent-primary)]"
           />
+          <span>Black &amp; white (grayscale) print</span>
         </label>
 
         <label className="flex cursor-pointer items-center gap-2 text-xs text-[var(--text-primary)]">

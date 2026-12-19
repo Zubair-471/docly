@@ -32,7 +32,7 @@ export default function DocumentConverterPage() {
       whyUse={[
         "Eliminates risky third-party converter sites that ask for email addresses or store private CVs, legal drafts, and offer letters.",
         "Handles BOTH selectable-text PDFs (Editable Word mode) and scanned camera PDFs (Scanned Pages Word mode embedding crisp page snapshots).",
-        "Preserves headings, bold/italic styles, bullet lists, and tables when converting Word (.docx) files into shareable PDFs—with Unicode/Urdu glyph support via Canvas.",
+        "Supports basic formatting (headings, bold/italic, lists, simple tables) when converting Word (.docx) files into PDF—pages are rendered via Canvas for Unicode/Urdu glyph support, so output PDF text may not be selectable.",
         "Batch converts up to 20 images between JPG, PNG, and WebP without artificial daily caps.",
       ]}
       requirements={[
@@ -47,6 +47,10 @@ export default function DocumentConverterPage() {
         {
           label: "PDF to JPG / PNG",
           detail: "Exports every page at 120 DPI (compact), 150 DPI (standard), or 220 DPI (sharp presentation quality).",
+        },
+        {
+          label: "Text → PDF / Word (.docx)",
+          detail: "Paste plain text or notes to generate a printable A4 PDF or editable .docx document locally.",
         },
         {
           label: "Image Batch Limits",
@@ -74,9 +78,9 @@ export default function DocumentConverterPage() {
             "In Editable Text mode, Docly warns you if no selectable text layer exists. Switching to Scanned Pages embeds crisp rendered page images inside a valid .docx Word document instead of creating blank pages.",
         },
         {
-          question: "Why does Word (.docx) to PDF render headings, tables, and Urdu cleanly?",
+          question: "How does Word (.docx) to PDF handle formatting and selectable text?",
           answer:
-            "Docly parses .docx structure via mammoth into styled HTML blocks and renders Unicode-complete pages (including Urdu/Arabic and currency symbols) cleanly into PDF pages without losing formatting.",
+            "Docly parses .docx structure via mammoth into basic formatted HTML blocks (headings, bold/italic, lists, simple tables) and renders Unicode-complete pages (including Urdu/Arabic) via Canvas into PDF. Complex Word layouts may shift, and canvas-rendered PDF text may not be selectable.",
         },
         {
           question: "Can I convert old Microsoft Word .doc files?",

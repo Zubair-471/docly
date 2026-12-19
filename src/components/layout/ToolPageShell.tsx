@@ -14,8 +14,8 @@ import { BRAND } from "@/lib/brand";
 import { getGuidesForTool } from "@/lib/guides";
 import {
   buildToolJsonLd,
+  formatIsoDateLabel,
   SEO_LAST_UPDATED_ISO,
-  SEO_LAST_UPDATED_LABEL,
   type BilingualGuideContent,
   type ToolFaqItem,
   type ToolRequirementRow,
@@ -36,7 +36,9 @@ interface ToolPageShellProps {
   faqs: readonly ToolFaqItem[];
   bilingual: BilingualGuideContent;
   relatedIds?: readonly string[];
-  lastUpdatedLabel?: string;
+  lastUpdated?: string;
+  workflowSteps?: readonly [string, string, string];
+  privacyLabel?: string;
 }
 
 export function ToolPageShell({
@@ -51,10 +53,22 @@ export function ToolPageShell({
   faqs,
   bilingual,
   relatedIds,
-  lastUpdatedLabel = SEO_LAST_UPDATED_LABEL,
+  lastUpdated,
+  workflowSteps,
+  privacyLabel,
 }: ToolPageShellProps) {
   const currentTool = TOOLS_REGISTRY.find((t) => t.id === toolId);
   const currentCategory = currentTool?.category ?? "photo-pdf";
+  const resolvedSteps: readonly [string, string, string] =
+    workflowSteps ??
+    currentTool?.workflowSteps ?? ["Add file", "Adjust", "Download"];
+  const resolvedPrivacyLabel =
+    privacyLabel ??
+    currentTool?.privacyLabel ??
+    "Your files stay on your device";
+  const resolvedLastUpdated =
+    lastUpdated ?? currentTool?.lastUpdated ?? SEO_LAST_UPDATED_ISO;
+  const resolvedLastUpdatedLabel = formatIsoDateLabel(resolvedLastUpdated);
   const matchingGuides = getGuidesForTool(toolId).slice(0, 3);
   const pickedIds = relatedIds?.length
     ? TOOLS_REGISTRY.filter((t) => t.id !== toolId && relatedIds.includes(t.id))
@@ -73,6 +87,7 @@ export function ToolPageShell({
     description: subtitle,
     category: currentCategory,
     faqs,
+    dateModified: resolvedLastUpdated,
   });
 
   return (
@@ -93,7 +108,7 @@ export function ToolPageShell({
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 font-semibold text-[var(--text-primary)] shadow-xs transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-link)]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              All Tools
+              Home
             </Link>
             <span className="text-[var(--text-secondary)]" aria-hidden="true">
               /
@@ -112,7 +127,7 @@ export function ToolPageShell({
                 className="h-3.5 w-3.5 text-[var(--accent-link)]"
                 aria-hidden="true"
               />
-              Your files stay on your phone
+              {resolvedPrivacyLabel}
             </span>
           </div>
         </div>
@@ -129,7 +144,9 @@ export function ToolPageShell({
               <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
               <span>
                 Last updated:{" "}
-                <time dateTime={SEO_LAST_UPDATED_ISO}>{lastUpdatedLabel}</time>
+                <time dateTime={resolvedLastUpdated}>
+                  {resolvedLastUpdatedLabel}
+                </time>
               </span>
             </p>
           </div>
@@ -138,30 +155,16 @@ export function ToolPageShell({
             aria-label="3-step workflow"
             className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-center lg:col-span-4"
           >
-            <li className="rounded-xl bg-[var(--bg-surface)] px-2 py-2">
-              <div className="font-mono text-xs font-bold text-[var(--accent-link)]">
-                01
-              </div>
-              <div className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
-                Upload
-              </div>
-            </li>
-            <li className="rounded-xl bg-[var(--bg-surface)] px-2 py-2">
-              <div className="font-mono text-xs font-bold text-[var(--accent-link)]">
-                02
-              </div>
-              <div className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
-                Adjust
-              </div>
-            </li>
-            <li className="rounded-xl bg-[var(--bg-surface)] px-2 py-2">
-              <div className="font-mono text-xs font-bold text-[var(--accent-link)]">
-                03
-              </div>
-              <div className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
-                Download
-              </div>
-            </li>
+            {resolvedSteps.map((stepLabel, idx) => (
+              <li key={stepLabel} className="rounded-xl bg-[var(--bg-surface)] px-2 py-2">
+                <div className="font-mono text-xs font-bold text-[var(--accent-link)]">
+                  {String(idx + 1).padStart(2, "0")}
+                </div>
+                <div className="mt-0.5 text-xs font-bold text-[var(--text-primary)]">
+                  {stepLabel}
+                </div>
+              </li>
+            ))}
           </ol>
         </div>
       </div>

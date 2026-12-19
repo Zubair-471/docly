@@ -136,4 +136,16 @@ describe("file-security", () => {
       "fallback-file.png",
     );
   });
+
+  it("returns a friendly error for iPhone HEIC/HEIF images (extension or ftyp signature)", async () => {
+    const heicBytes = new Uint8Array([
+      0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x68, 0x65, 0x69, 0x63,
+    ]);
+    const file = new File([heicBytes], "IMG_1234.jpg", { type: "image/jpeg" });
+    const res = await validateImageUpload(file);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.message).toMatch(/HEIC\/HEIF/i);
+    }
+  });
 });

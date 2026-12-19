@@ -71,6 +71,10 @@ export function DocumentConverterTool() {
     string | null
   >(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [progress, setProgress] = useState<{
+    current: number;
+    total: number;
+  } | null>(null);
   const [isWorking, setIsWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -99,7 +103,11 @@ export function DocumentConverterTool() {
     resetOutputs();
     try {
       if (pdfTarget === "docx") {
-        const res = await convertPdfToWordDocx(pdfFile, pdfWordMode);
+        const res = await convertPdfToWordDocx(
+          pdfFile,
+          pdfWordMode,
+          (current, total) => setProgress({ current, total }),
+        );
         setOutputs([res]);
         setStatusNote(
           pdfWordMode === "editable-text" && res.extractedChars === 0
@@ -118,6 +126,7 @@ export function DocumentConverterTool() {
       setError(err instanceof Error ? err.message : "Conversion failed.");
     } finally {
       setIsWorking(false);
+      setProgress(null);
     }
   };
 
@@ -126,7 +135,12 @@ export function DocumentConverterTool() {
     setIsWorking(true);
     resetOutputs();
     try {
-      const items = await convertPdfToImages(pdfFile, pdfImgFormat, pdfImgDpi);
+      const items = await convertPdfToImages(
+        pdfFile,
+        pdfImgFormat,
+        pdfImgDpi,
+        (current, total) => setProgress({ current, total }),
+      );
       setOutputs(items);
       setStatusNote(`Rendered ${items.length} page image(s) at ${pdfImgDpi} DPI.`);
     } catch (err) {
@@ -135,6 +149,7 @@ export function DocumentConverterTool() {
       );
     } finally {
       setIsWorking(false);
+      setProgress(null);
     }
   };
 
@@ -207,11 +222,20 @@ export function DocumentConverterTool() {
     resetOutputs();
     try {
       const converted: ConvertedOutputItem[] = [];
+      let fallbackNote: string | undefined;
       for (const f of imageFiles) {
-        converted.push(await convertImageFormat(f, imgTarget));
+        const out = await convertImageFormat(f, imgTarget);
+        if (!fallbackNote && out.fallbackNote) {
+          fallbackNote = out.fallbackNote;
+        }
+        converted.push(out);
       }
       setOutputs(converted);
-      setStatusNote(`Converted ${converted.length} image(s) locally.`);
+      setStatusNote(
+        fallbackNote
+          ? `Converted ${converted.length} image(s) locally. Note: ${fallbackNote}`
+          : `Converted ${converted.length} image(s) locally.`,
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Image conversion failed.");
     } finally {
@@ -301,65 +325,100 @@ export function DocumentConverterTool() {
           </div>
 
           {tab === "pdf-to-word" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <span className="text-xs font-semibold">Output Format</span>
-                <div className="mt-1.5 flex gap-2">
-                  {(
-                    [
-                      { id: "docx", label: "Word (.docx)" },
-                      { id: "txt", label: "Text (.txt)" },
-                      { id: "md", label: "Markdown (.md)" },
-                    ] as const
-                  ).map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      aria-pressed={pdfTarget === f.id}
-                      onClick={() => setPdfTarget(f.id)}
-                      className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
-                        pdfTarget === f.id
-                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
-                      }`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {pdfTarget === "docx" && (
+            <div className="space-y-3">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <span className="text-xs font-semibold">PDF Type Mode</span>
+                  <span className="text-xs font-semibold">Output Format</span>
                   <div className="mt-1.5 flex gap-2">
-                    <button
-                      type="button"
-                      aria-pressed={pdfWordMode === "editable-text"}
-                      onClick={() => setPdfWordMode("editable-text")}
-                      className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
-                        pdfWordMode === "editable-text"
-                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
-                      }`}
-                    >
-                      Editable Text
-                    </button>
-                    <button
-                      type="button"
-                      aria-pressed={pdfWordMode === "page-images"}
-                      onClick={() => setPdfWordMode("page-images")}
-                      className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
-                        pdfWordMode === "page-images"
-                          ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
-                      }`}
-                    >
-                      Scanned Pages
-                    </button>
+                    {(
+                      [
+                        { id: "docx", label: "Word (.docx)" },
+                        { id: "txt", label: "Text (.txt)" },
+                        { id: "md", label: "Markdown (.md)" },
+                      ] as const
+                    ).map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        aria-pressed={pdfTarget === f.id}
+                        onClick={() => setPdfTarget(f.id)}
+                        className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                          pdfTarget === f.id
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                        }`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
-              )}
+
+                {pdfTarget === "docx" && (
+                  <div>
+                    <span className="text-xs font-semibold">PDF Type Mode</span>
+                    <div className="mt-1.5 flex gap-2">
+                      <button
+                        type="button"
+                        aria-pressed={pdfWordMode === "editable-text"}
+                        onClick={() => setPdfWordMode("editable-text")}
+                        className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                          pdfWordMode === "editable-text"
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                        }`}
+                      >
+                        Editable Text
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={pdfWordMode === "page-images"}
+                        onClick={() => setPdfWordMode("page-images")}
+                        className={`min-h-8 flex-1 rounded-lg border px-2 text-xs font-medium ${
+                          pdfWordMode === "page-images"
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/50"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+                        }`}
+                      >
+                        Scanned Pages
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div
+                role="note"
+                className="rounded-xl border border-amber-500/40 bg-[var(--status-warning-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--status-warning)]"
+              >
+                {pdfTarget === "docx" && pdfWordMode === "editable-text" && (
+                  <span>
+                    <strong>Note:</strong> PDF → Word text extraction does not
+                    preserve exact layout — tables, columns, images, and Urdu
+                    RTL text order may break.
+                  </span>
+                )}
+                {pdfTarget === "docx" && pdfWordMode === "page-images" && (
+                  <span>
+                    <strong>Not OCR:</strong> &ldquo;Scanned Pages&rdquo; mode
+                    embeds rendered page images inside the Word file. It preserves
+                    visual appearance, but text is <strong>not editable</strong>.
+                  </span>
+                )}
+                {pdfTarget === "md" && (
+                  <span>
+                    <strong>Note:</strong> PDF → Markdown exports plain text
+                    grouped by page headings (<code>## Page N</code>) — tables,
+                    links, and rich formatting are not reconstructed.
+                  </span>
+                )}
+                {pdfTarget === "txt" && (
+                  <span>
+                    <strong>Note:</strong> Plain text extraction reads selectable
+                    text only (no OCR for scanned image PDFs).
+                  </span>
+                )}
+              </div>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2">
@@ -474,6 +533,18 @@ export function DocumentConverterTool() {
               </button>
             ))}
           </div>
+
+          {wordTarget === "pdf" && (
+            <p
+              role="note"
+              className="rounded-xl border border-amber-500/40 bg-[var(--status-warning-bg)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--status-warning)]"
+            >
+              <strong>Note:</strong> Word → PDF supports basic formatting only
+              (headings, bold/italic, lists, simple tables). Because pages are
+              rendered via browser Canvas for Unicode/Urdu support, text in the
+              exported PDF may <strong>not be selectable</strong>.
+            </p>
+          )}
 
           <button
             type="button"
@@ -624,8 +695,40 @@ export function DocumentConverterTool() {
         </section>
       )}
 
+      {isWorking && progress && progress.total > 0 && (
+        <div
+          aria-live="polite"
+          className="studio-card space-y-2 rounded-2xl p-4"
+        >
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-primary)] tabular-nums">
+            <span>Processing locally…</span>
+            <span>
+              Page {progress.current} of {progress.total}
+            </span>
+          </div>
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={progress.total}
+            aria-valuenow={progress.current}
+            aria-label="Document conversion progress"
+            className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+          >
+            <div
+              className="h-full bg-[var(--accent-primary)] transition-all duration-150"
+              style={{
+                width: `${Math.min(100, Math.round((progress.current / progress.total) * 100))}%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
       {(statusNote || outputs.length > 0) && (
-        <div className="space-y-3 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)]/25 p-5">
+        <div
+          aria-live="polite"
+          className="space-y-3 rounded-xl border border-[var(--accent-primary)] bg-[var(--accent-soft)]/25 p-5"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             {statusNote && (
               <p className="text-xs font-medium text-[var(--text-primary)]">

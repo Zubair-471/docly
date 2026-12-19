@@ -1,0 +1,139 @@
+{
+  "defaultTaxYear": "2026-27",
+  "taxYears": {
+    "2025-26": {
+      "key": "2025-26",
+      "fiscalYear": "FY 2025–26",
+      "effectiveFrom": "2025-07-01",
+      "effectiveTo": "2026-06-30",
+      "lastVerified": "2026-12-18",
+      "sourceLabel": "FBR Income Tax Ordinance / Finance Act 2025 Reference",
+      "sourceUrl": "https://www.fbr.gov.pk/",
+      "surchargeThresholdPkr": 10000000,
+      "surchargeRatePercent": 9,
+      "freelancerRates": {
+        "psebPercent": 0.25,
+        "standardPercent": 1.0,
+        "defaultUsdToPkr": 278
+      },
+      "salariedSlabs": [
+        {
+          "minExclusive": 0,
+          "maxInclusive": 600000,
+          "baseTax": 0,
+          "ratePercent": 0,
+          "label": "Up to PKR 600,000 (0%)"
+        },
+        {
+          "minExclusive": 600000,
+          "maxInclusive": 1200000,
+          "baseTax": 0,
+          "ratePercent": 1,
+          "label": "PKR 600,001 – 1,200,000 (1% above 600k)"
+        },
+        {
+          "minExclusive": 1200000,
+          "maxInclusive": 2200000,
+          "baseTax": 6000,
+          "ratePercent": 11,
+          "label": "PKR 1,200,001 – 2,200,000 (6,000 + 11%)"
+        },
+        {
+          "minExclusive": 2200000,
+          "maxInclusive": 3200000,
+          "baseTax": 116000,
+          "ratePercent": 23,
+          "label": "PKR 2,200,001 – 3,200,000 (116,000 + 23%)"
+        },
+        {
+          "minExclusive": 3200000,
+          "maxInclusive": 4100000,
+          "baseTax": 346000,
+          "ratePercent": 30,
+          "label": "PKR 3,200,001 – 4,100,000 (346,000 + 30%)"
+        },
+        {
+          "minExclusive": 4100000,
+          "maxInclusive": null,
+          "baseTax": 616000,
+          "ratePercent": 35,
+          "label": "Above PKR 4,100,000 (616,000 + 35%)"
+        }
+      ]
+    },
+    "2026-27": {
+      "key": "2026-27",
+      "fiscalYear": "FY 2026–27",
+      "effectiveFrom": "2026-07-01",
+      "effectiveTo": "2027-06-30",
+      "lastVerified": "2026-12-19",
+      "sourceLabel": "FBR / Finance Act 2026 (First Schedule, Part I, Div I)",
+      "sourceUrl": "https://www.fbr.gov.pk/",
+      "surchargeThresholdPkr": null,
+      "surchargeRatePercent": 0,
+      "freelancerRates": {
+        "psebPercent": 0.25,
+        "standardPercent": 1.0,
+        "defaultUsdToPkr": 278
+      },
+      "salariedSlabs": [
+        {
+          "minExclusive": 0,
+          "maxInclusive": 600000,
+          "baseTax": 0,
+          "ratePercent": 0,
+          "label": "Up to PKR 600,000 (0%)"
+        },
+        {
+          "minExclusive": 600000,
+          "maxInclusive": 1200000,
+          "baseTax": 0,
+          "ratePercent": 1,
+          "label": "PKR 600,001 – 1,200,000 (1% above 600k)"
+        },
+        {
+          "minExclusive": 1200000,
+          "maxInclusive": 2200000,
+          "baseTax": 6000,
+          "ratePercent": 11,
+          "label": "PKR 1,200,001 – 2,200,000 (6,000 + 11%)"
+        },
+        {
+          "minExclusive": 2200000,
+          "maxInclusive": 3200000,
+          "baseTax": 116000,
+          "ratePercent": 20,
+          "label": "PKR 2,200,001 – 3,200,000 (116,000 + 20%)"
+        },
+        {
+          "minExclusive": 3200000,
+          "maxInclusive": 4100000,
+          "baseTax": 316000,
+          "ratePercent": 25,
+          "label": "PKR 3,200,001 – 4,100,000 (316,000 + 25%)"
+        },
+        {
+          "minExclusive": 4100000,
+          "maxInclusive": 5600000,
+          "baseTax": 541000,
+          "ratePercent": 29,
+          "label": "PKR 4,100,001 – 5,600,000 (541,000 + 29%)"
+        },
+        {
+          "minExclusive": 5600000,
+          "maxInclusive": 7000000,
+          "baseTax": 976000,
+          "ratePercent": 32,
+          "label": "PKR 5,600,001 – 7,000,000 (976,000 + 32%)"
+        },
+        {
+          "minExclusive": 7000000,
+          "maxInclusive": null,
+          "baseTax": 1424000,
+          "ratePercent": 35,
+          "label": "Above PKR 7,000,000 (1,424,000 + 35%)"
+        }
+      ]
+    }
+  }
+}

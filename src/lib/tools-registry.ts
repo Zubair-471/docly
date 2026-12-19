@@ -1,4 +1,7 @@
 import { BRAND } from "./brand";
+import { DEFAULT_TAX_YEAR, getTaxYearConfig } from "./calculators/pk-tax";
+
+const ACTIVE_TAX_YEAR_LABEL = getTaxYearConfig(DEFAULT_TAX_YEAR).fiscalYear;
 
 export type ThemeMode = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
@@ -13,6 +16,9 @@ export interface ToolDefinition {
   description: string;
   category: ToolCategory;
   badge: string;
+  lastUpdated: string;
+  workflowSteps: readonly [string, string, string];
+  privacyLabel: string;
   keywords: readonly string[];
 }
 
@@ -35,6 +41,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Crop to NADRA/Passport, FPSC/PPSC, US Visa, or UK/Schengen sizes and export a single photo or printable A4 sheet.",
     category: "photo-pdf",
     badge: "A4 Print Sheet",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Add photo", "Crop & align", "Download sheet"],
+    privacyLabel: "Photos stay on your device",
     keywords: [
       "passport",
       "cnic",
@@ -56,6 +65,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Compress photos to hit exact 15 KB, 20 KB, 50 KB, or 100 KB limits required by job, admission, and government forms.",
     category: "photo-pdf",
     badge: "Exact KB Target",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Add image", "Pick KB target", "Download file"],
+    privacyLabel: "Images stay on your device",
     keywords: [
       "compress",
       "kb",
@@ -77,6 +89,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Convert scanned photos to PDF, merge multiple PDF documents, or extract specific page ranges locally in your browser.",
     category: "photo-pdf",
     badge: "100% Private",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Add files", "Order or split", "Save PDF"],
+    privacyLabel: "PDFs stay on your device",
     keywords: ["pdf", "merge", "split", "jpg to pdf", "extract", "pages"],
   },
   {
@@ -88,6 +103,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Add text boxes, place PNG/JPEG signature stamps, tick checkboxes, whiteout numbers, rotate, and delete PDF pages offline.",
     category: "photo-pdf",
     badge: "Sign & Redact",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Open PDF", "Annotate & sign", "Export PDF"],
+    privacyLabel: "PDFs stay on your device",
     keywords: [
       "pdf edit",
       "edit pdf",
@@ -102,11 +120,14 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
     id: "document-converter",
     href: "/tools/document-converter",
     title: "PDF to Word, JPG & Document Converter",
-    shortTitle: "PDF ↔ Word & Converters",
+    shortTitle: "PDF & Word",
     description:
       "Convert PDF to Word (.docx), Text, Markdown, or JPG/PNG images, Word (.docx) to PDF/HTML, and batch convert JPG ↔ PNG ↔ WebP.",
     category: "photo-pdf",
     badge: "All-in-One",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Pick files", "Choose format", "Convert & save"],
+    privacyLabel: "Files stay on your device",
     keywords: [
       "pdf to word",
       "word to pdf",
@@ -127,6 +148,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Shrink scanned PDFs, degrees, and multi-page forms for HEC, NTS, scholarship, and visa portal file size limits.",
     category: "photo-pdf",
     badge: "Shrink PDF",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Add PDF", "Choose DPI", "Save smaller"],
+    privacyLabel: "PDFs stay on your device",
     keywords: ["compress pdf", "reduce pdf size", "shrink pdf", "hec", "1mb"],
   },
   {
@@ -138,6 +162,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Align CNIC or ID card front and back at exact 85.6 × 54 mm size on a 300 DPI A4 sheet or PDF with optional privacy watermark.",
     category: "photo-pdf",
     badge: "Exact ID Size",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Add front/back", "Align & mark", "Print A4 PDF"],
+    privacyLabel: "ID scans stay on your device",
     keywords: ["cnic", "id card", "front back", "a4 print", "nadra", "copy"],
   },
   {
@@ -149,6 +176,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Draw or upload a signature photo, remove grey paper shadows for crisp white or transparent PNG, and resize under 20 KB.",
     category: "photo-pdf",
     badge: "Transparent PNG",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Draw or upload", "Clean edges", "Save PNG/JPG"],
+    privacyLabel: "Signatures stay on your device",
     keywords: ["signature", "sign", "stamp", "transparent", "fpsc", "20kb"],
   },
   {
@@ -160,6 +190,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Stamp protective diagonal watermarks on CNIC images or PDFs, and create printable QR cards for WhatsApp, Wi-Fi, or URLs.",
     category: "photo-pdf",
     badge: "Protect & Share",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Choose mode", "Customize", "Download file"],
+    privacyLabel: "Processed on your device",
     keywords: ["watermark", "qr code", "whatsapp qr", "wifi qr", "protect"],
   },
   {
@@ -170,7 +203,10 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
     description:
       "Estimate monthly and annual FBR income tax for salaried individuals plus 0.25% PSEB vs 1% freelancer export tax.",
     category: "finance",
-    badge: "FY 2025–26",
+    badge: ACTIVE_TAX_YEAR_LABEL,
+    lastUpdated: "2026-12-19",
+    workflowSteps: ["Enter salary", "Review slabs", "Share summary"],
+    privacyLabel: "Calculated locally on your device",
     keywords: [
       "fbr",
       "tax",
@@ -190,6 +226,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Estimate residential LESCO, KE, IESCO, MEPCO & FESCO bills by units consumed across protected and unprotected slabs.",
     category: "finance",
     badge: "Slab Breakdown",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Enter units", "Check slabs", "Share estimate"],
+    privacyLabel: "Calculated locally on your device",
     keywords: [
       "electricity",
       "bill",
@@ -211,6 +250,9 @@ export const TOOLS_REGISTRY: readonly ToolDefinition[] = [
       "Calculate annual 2.5% Zakat with Nisab check, estimate PTA mobile registration duty tiers, and plan monthly loan/car EMIs.",
     category: "finance",
     badge: "3-in-1 Finance",
+    lastUpdated: "2026-12-18",
+    workflowSteps: ["Pick calculator", "Enter figures", "Share summary"],
+    privacyLabel: "Calculated locally on your device",
     keywords: ["zakat", "nisab", "pta", "mobile", "imei", "loan", "emi", "car"],
   },
 ] as const;

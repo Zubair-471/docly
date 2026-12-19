@@ -136,7 +136,7 @@ describe("Calculator UI & clipboard integration", () => {
     const copied = writeText.mock.calls[0]?.[0] as string;
     expect(copied).toContain("Docly Pakistan Salary Tax Summary");
     expect(copied).toContain("PKR 200,000");
-    expect(copied).toContain("PKR 13,500");
+    expect(copied).toContain("PKR 13,000");
     expect(copied).toContain("PKR 2,400,000");
   });
 
