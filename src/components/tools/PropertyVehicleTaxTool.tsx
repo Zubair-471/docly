@@ -10,6 +10,7 @@ import {
   type FilerStatus,
   type PropertyRole,
 } from "@/lib/calculators/property-vehicle-tax";
+import { selectZeroOnFocus, stripLeadingZeros } from "@/lib/input-helpers";
 
 function fmt(n: number): string {
   return `PKR ${Math.round(n).toLocaleString("en-PK")}`;
@@ -19,10 +20,10 @@ export function PropertyVehicleTaxTool() {
   const [tab, setTab] = useState<"property" | "vehicle">("property");
   const [role, setRole] = useState<PropertyRole>("buyer");
   const [status, setStatus] = useState<FilerStatus>("filer");
-  const [propertyValue, setPropertyValue] = useState("15000000");
+  const [propertyValue, setPropertyValue] = useState("");
 
   const [slabId, setSlabId] = useState("1301-1600");
-  const [vehicleValue, setVehicleValue] = useState("4500000");
+  const [vehicleValue, setVehicleValue] = useState("");
 
   const propResult = calculatePropertyTax({
     role,
@@ -142,8 +143,10 @@ export function PropertyVehicleTaxTool() {
                 type="number"
                 min={0}
                 step={100000}
+                placeholder="e.g. 15000000"
                 value={propertyValue}
-                onChange={(e) => setPropertyValue(e.target.value)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setPropertyValue(stripLeadingZeros(e.currentTarget))}
                 className={inputCls}
               />
             </label>
@@ -216,8 +219,10 @@ export function PropertyVehicleTaxTool() {
                 type="number"
                 min={0}
                 step={100000}
+                placeholder="e.g. 4500000"
                 value={vehicleValue}
-                onChange={(e) => setVehicleValue(e.target.value)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setVehicleValue(stripLeadingZeros(e.currentTarget))}
                 className={inputCls}
               />
             </label>

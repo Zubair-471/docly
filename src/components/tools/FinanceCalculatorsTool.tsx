@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatPKR } from "@/lib/download";
+import { selectZeroOnFocus, stripLeadingZeros } from "@/lib/input-helpers";
 import {
   calculateLoanEmi,
   calculateZakat,
@@ -155,7 +156,8 @@ export function FinanceCalculatorsTool() {
                 type="number"
                 min={0}
                 value={cash}
-                onChange={(e) => setCash(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setCash(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
               />
             </label>
@@ -166,7 +168,8 @@ export function FinanceCalculatorsTool() {
                 min={0}
                 step={0.5}
                 value={goldGrams}
-                onChange={(e) => setGoldGrams(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setGoldGrams(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
               />
             </label>
@@ -176,7 +179,8 @@ export function FinanceCalculatorsTool() {
                 type="number"
                 min={0}
                 value={goldRate}
-                onChange={(e) => setGoldRate(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setGoldRate(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
               />
             </label>
@@ -187,7 +191,8 @@ export function FinanceCalculatorsTool() {
                 min={0}
                 step={1}
                 value={silverGrams}
-                onChange={(e) => setSilverGrams(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setSilverGrams(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
               />
             </label>
@@ -197,7 +202,8 @@ export function FinanceCalculatorsTool() {
                 type="number"
                 min={0}
                 value={silverRate}
-                onChange={(e) => setSilverRate(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setSilverRate(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
               />
             </label>
@@ -209,7 +215,8 @@ export function FinanceCalculatorsTool() {
                 type="number"
                 min={0}
                 value={investments}
-                onChange={(e) => setInvestments(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setInvestments(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
               />
             </label>
@@ -219,7 +226,8 @@ export function FinanceCalculatorsTool() {
                 type="number"
                 min={0}
                 value={debts}
-                onChange={(e) => setDebts(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setDebts(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
               />
             </label>
@@ -303,7 +311,8 @@ export function FinanceCalculatorsTool() {
                 type="number"
                 min={0}
                 value={phoneUsd}
-                onChange={(e) => setPhoneUsd(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setPhoneUsd(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold"
               />
             </label>
@@ -313,7 +322,8 @@ export function FinanceCalculatorsTool() {
                 type="number"
                 min={1}
                 value={ptaUsdRate}
-                onChange={(e) => setPtaUsdRate(Number(e.target.value) || 278)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setPtaUsdRate(Number(stripLeadingZeros(e.currentTarget)) || 278)}
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold"
               />
             </label>
@@ -380,7 +390,8 @@ export function FinanceCalculatorsTool() {
                 min={0}
                 step={50000}
                 value={principal}
-                onChange={(e) => setPrincipal(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setPrincipal(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold"
               />
             </label>
@@ -392,7 +403,8 @@ export function FinanceCalculatorsTool() {
                 max={60}
                 step={0.5}
                 value={annualRate}
-                onChange={(e) => setAnnualRate(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setAnnualRate(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold"
               />
             </label>
@@ -403,8 +415,9 @@ export function FinanceCalculatorsTool() {
                 min={1}
                 max={360}
                 value={months}
+                onFocus={selectZeroOnFocus}
                 onChange={(e) =>
-                  setMonths(Math.max(1, Number(e.target.value) || 12))
+                  setMonths(Math.max(1, Number(stripLeadingZeros(e.currentTarget)) || 12))
                 }
                 className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold"
               />

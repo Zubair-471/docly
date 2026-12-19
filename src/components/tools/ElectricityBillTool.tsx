@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatPKR } from "@/lib/download";
+import { selectZeroOnFocus, stripLeadingZeros } from "@/lib/input-helpers";
 import {
   calculateElectricityBill,
   ELECTRICITY_TARIFF_METADATA,
@@ -100,7 +101,8 @@ export function ElectricityBillTool() {
             min={0}
             max={10000}
             value={units}
-            onChange={(e) => setUnits(Math.max(0, Number(e.target.value) || 0))}
+            onFocus={selectZeroOnFocus}
+            onChange={(e) => setUnits(Math.max(0, Number(stripLeadingZeros(e.currentTarget)) || 0))}
             className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm font-semibold"
           />
         </label>
@@ -159,7 +161,8 @@ export function ElectricityBillTool() {
               type="number"
               step={0.1}
               value={fcaPerUnit}
-              onChange={(e) => setFcaPerUnit(Number(e.target.value) || 0)}
+              onFocus={selectZeroOnFocus}
+              onChange={(e) => setFcaPerUnit(Number(stripLeadingZeros(e.currentTarget)) || 0)}
               className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
             />
           </label>
@@ -169,7 +172,8 @@ export function ElectricityBillTool() {
               type="number"
               min={0}
               value={fixedCharges}
-              onChange={(e) => setFixedCharges(Number(e.target.value) || 0)}
+              onFocus={selectZeroOnFocus}
+              onChange={(e) => setFixedCharges(Number(stripLeadingZeros(e.currentTarget)) || 0)}
               className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
             />
           </label>
@@ -180,7 +184,8 @@ export function ElectricityBillTool() {
               min={0}
               step={0.5}
               value={gstPercent}
-              onChange={(e) => setGstPercent(Number(e.target.value) || 0)}
+              onFocus={selectZeroOnFocus}
+              onChange={(e) => setGstPercent(Number(stripLeadingZeros(e.currentTarget)) || 0)}
               className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
             />
           </label>
@@ -190,7 +195,8 @@ export function ElectricityBillTool() {
               type="number"
               min={0}
               value={tvFee}
-              onChange={(e) => setTvFee(Number(e.target.value) || 0)}
+              onFocus={selectZeroOnFocus}
+              onChange={(e) => setTvFee(Number(stripLeadingZeros(e.currentTarget)) || 0)}
               className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
             />
           </label>
@@ -204,7 +210,8 @@ export function ElectricityBillTool() {
             min={0}
             step={0.1}
             value={dutyPercent}
-            onChange={(e) => setDutyPercent(Number(e.target.value) || 0)}
+            onFocus={selectZeroOnFocus}
+            onChange={(e) => setDutyPercent(Number(stripLeadingZeros(e.currentTarget)) || 0)}
             className="mt-1 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs"
           />
         </label>

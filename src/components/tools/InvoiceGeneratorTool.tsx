@@ -10,14 +10,37 @@ import {
   type InvoiceLineItem,
 } from "@/lib/media/invoice-pdf";
 
+interface EditableLineItem {
+  id: string;
+  description: string;
+  quantity: string;
+  unitPrice: string;
+}
+
+function sanitizeNumber(raw: string, allowDecimal: boolean): string {
+  const cleaned = allowDecimal
+    ? raw.replace(/[^0-9.]/g, "")
+    : raw.replace(/[^0-9]/g, "");
+  if (cleaned === "") return "";
+  if (allowDecimal) {
+    const dot = cleaned.indexOf(".");
+    const norm =
+      dot === -1
+        ? cleaned
+        : `${cleaned.slice(0, dot + 1)}${cleaned.slice(dot + 1).replace(/\./g, "")}`;
+    return norm.replace(/^0+(?=\d)/, "");
+  }
+  return cleaned.replace(/^0+(?=\d)/, "");
+}
+
 /**
  * Intentionally stores NO personal, client, NTN, or IBAN data in localStorage.
  */
 export function InvoiceGeneratorTool() {
   const today = new Date().toISOString().slice(0, 10);
-  const [invoiceNumber, setInvoiceNumber] = useState("INV-2026-001");
+  const [invoiceNumber, setInvoiceNumber] = useState("");
   const [issueDate, setIssueDate] = useState(today);
-  const [dueDate, setDueDate] = useState(today);
+  const [dueDate, setDueDate] = useState("");
   const [currency, setCurrency] = useState<InvoiceCurrency>("USD");
 
   const [fromName, setFromName] = useState("");
@@ -30,26 +53,34 @@ export function InvoiceGeneratorTool() {
   const [toEmail, setToEmail] = useState("");
   const [toAddress, setToAddress] = useState("");
 
-  const [paymentDetails, setPaymentDetails] = useState(
-    "Purpose Code: 9186 (IT / Software Export Services)\nBank / IBAN / SWIFT:",
-  );
-  const [notes, setNotes] = useState("Thank you for your business.");
-  const [taxPercent, setTaxPercent] = useState(0);
-  const [discountAmount, setDiscountAmount] = useState(0);
+  const [paymentDetails, setPaymentDetails] = useState("");
+  const [notes, setNotes] = useState("");
+  const [taxPercentInput, setTaxPercentInput] = useState("");
+  const [discountInput, setDiscountInput] = useState("");
 
-  const [items, setItems] = useState<InvoiceLineItem[]>([
+  const [items, setItems] = useState<EditableLineItem[]>([
     {
       id: "item-1",
-      description: "Web Development Services",
-      quantity: 1,
-      unitPrice: 500,
+      description: "",
+      quantity: "",
+      unitPrice: "",
     },
   ]);
 
   const [isWorking, setIsWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const totals = calculateInvoiceTotals(items, taxPercent, discountAmount);
+  const taxPercent = taxPercentInput === "" ? 0 : Math.max(0, Number(taxPercentInput) || 0);
+  const discountAmount = discountInput === "" ? 0 : Math.max(0, Number(discountInput) || 0);
+
+  const numericItems: InvoiceLineItem[] = items.map((item) => ({
+    id: item.id,
+    description: item.description,
+    quantity: item.quantity === "" ? 0 : Math.max(0, Number(item.quantity) || 0),
+    unitPrice: item.unitPrice === "" ? 0 : Math.max(0, Number(item.unitPrice) || 0),
+  }));
+
+  const totals = calculateInvoiceTotals(numericItems, taxPercent, discountAmount);
 
   const addItem = () => {
     setItems((prev) => [
@@ -57,17 +88,21 @@ export function InvoiceGeneratorTool() {
       {
         id: `item-${Date.now()}-${prev.length + 1}`,
         description: "",
-        quantity: 1,
-        unitPrice: 0,
+        quantity: "",
+        unitPrice: "",
       },
     ]);
   };
 
   const removeItem = (id: string) => {
-    setItems((prev) => (prev.length > 1 ? prev.filter((i) => i.id !== id) : prev));
+    setItems((prev) =>
+      prev.length > 1
+        ? prev.filter((i) => i.id !== id)
+        : [{ id, description: "", quantity: "", unitPrice: "" }],
+    );
   };
 
-  const updateItem = (id: string, patch: Partial<InvoiceLineItem>) => {
+  const updateItem = (id: string, patch: Partial<EditableLineItem>) => {
     setItems((prev) =>
       prev.map((i) => (i.id === id ? { ...i, ...patch } : i)),
     );
@@ -78,9 +113,9 @@ export function InvoiceGeneratorTool() {
     setError(null);
     try {
       const result = await generateInvoicePdf({
-        invoiceNumber,
+        invoiceNumber: invoiceNumber.trim() || "INV-001",
         issueDate,
-        dueDate,
+        dueDate: dueDate || issueDate,
         currency,
         fromName,
         fromEmail,
@@ -94,7 +129,7 @@ export function InvoiceGeneratorTool() {
         notes,
         taxPercent,
         discountAmount,
-        items,
+        items: numericItems,
       });
       triggerBlobDownload(result.blob, result.filename);
     } catch (err) {
@@ -115,9 +150,10 @@ export function InvoiceGeneratorTool() {
             <span className="font-semibold text-[var(--text-primary)]">Invoice #</span>
             <input
               type="text"
+              placeholder="e.g. INV-2026-001"
               value={invoiceNumber}
               onChange={(e) => setInvoiceNumber(e.target.value)}
-              className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-semibold"
+              className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-semibold placeholder:font-normal placeholder:text-[var(--text-secondary)]/60"
             />
           </label>
           <label className="text-xs">
@@ -161,21 +197,21 @@ export function InvoiceGeneratorTool() {
             </h2>
             <input
               type="text"
-              placeholder="Your Name / Studio"
+              placeholder="e.g. Your Name / Studio"
               value={fromName}
               onChange={(e) => setFromName(e.target.value)}
               className="min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
             />
             <input
               type="email"
-              placeholder="Email address"
+              placeholder="e.g. you@example.com"
               value={fromEmail}
               onChange={(e) => setFromEmail(e.target.value)}
               className="min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
             />
             <input
               type="text"
-              placeholder="City / Address (optional)"
+              placeholder="e.g. Lahore, Pakistan (optional)"
               value={fromAddress}
               onChange={(e) => setFromAddress(e.target.value)}
               className="min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
@@ -183,14 +219,14 @@ export function InvoiceGeneratorTool() {
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
-                placeholder="NTN (optional)"
+                placeholder="e.g. 1234567-8"
                 value={fromNtn}
                 onChange={(e) => setFromNtn(e.target.value)}
                 className="min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
               />
               <input
                 type="text"
-                placeholder="PSEB Reg # (optional)"
+                placeholder="e.g. PSEB Reg #"
                 value={fromPseb}
                 onChange={(e) => setFromPseb(e.target.value)}
                 className="min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
@@ -204,21 +240,21 @@ export function InvoiceGeneratorTool() {
             </h2>
             <input
               type="text"
-              placeholder="Client / Company Name"
+              placeholder="e.g. Client / Company Name"
               value={toName}
               onChange={(e) => setToName(e.target.value)}
               className="min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
             />
             <input
               type="email"
-              placeholder="Client Email"
+              placeholder="e.g. billing@client.com"
               value={toEmail}
               onChange={(e) => setToEmail(e.target.value)}
               className="min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
             />
             <input
               type="text"
-              placeholder="Client Country / Address (optional)"
+              placeholder="e.g. Country / Address (optional)"
               value={toAddress}
               onChange={(e) => setToAddress(e.target.value)}
               className="min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs"
@@ -239,7 +275,7 @@ export function InvoiceGeneratorTool() {
               >
                 <input
                   type="text"
-                  placeholder="Service description"
+                  placeholder="e.g. Web Development Services"
                   value={item.description}
                   onChange={(e) =>
                     updateItem(item.id, { description: e.target.value })
@@ -247,37 +283,36 @@ export function InvoiceGeneratorTool() {
                   className="col-span-12 min-h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs sm:col-span-6"
                 />
                 <input
-                  type="number"
-                  min={0}
-                  step={1}
+                  type="text"
+                  inputMode="decimal"
                   aria-label="Quantity"
+                  placeholder="e.g. 1"
                   value={item.quantity}
                   onChange={(e) =>
                     updateItem(item.id, {
-                      quantity: Math.max(0, Number(e.target.value) || 0),
+                      quantity: sanitizeNumber(e.target.value, true),
                     })
                   }
                   className="col-span-4 min-h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs tabular-nums sm:col-span-2"
                 />
                 <input
-                  type="number"
-                  min={0}
-                  step={1}
+                  type="text"
+                  inputMode="decimal"
                   aria-label="Unit price"
+                  placeholder="e.g. 500"
                   value={item.unitPrice}
                   onChange={(e) =>
                     updateItem(item.id, {
-                      unitPrice: Math.max(0, Number(e.target.value) || 0),
+                      unitPrice: sanitizeNumber(e.target.value, true),
                     })
                   }
                   className="col-span-6 min-h-10 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs tabular-nums sm:col-span-3"
                 />
                 <button
                   type="button"
-                  disabled={items.length <= 1}
                   onClick={() => removeItem(item.id)}
                   aria-label="Remove line item"
-                  className="col-span-2 inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-red-600 disabled:opacity-40 sm:col-span-1"
+                  className="col-span-2 inline-flex h-10 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-red-600 sm:col-span-1"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -302,6 +337,7 @@ export function InvoiceGeneratorTool() {
             </span>
             <textarea
               rows={3}
+              placeholder={"e.g. Purpose Code: 9186 (IT Services)\nBank / IBAN / SWIFT:"}
               value={paymentDetails}
               onChange={(e) => setPaymentDetails(e.target.value)}
               className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-xs"
@@ -313,6 +349,7 @@ export function InvoiceGeneratorTool() {
             </span>
             <textarea
               rows={3}
+              placeholder="e.g. Payment due within 14 days. Thank you!"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="mt-1.5 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-xs"
@@ -332,26 +369,28 @@ export function InvoiceGeneratorTool() {
             <label>
               <span className="text-[var(--text-secondary)]">Tax (%)</span>
               <input
-                type="number"
-                min={0}
-                max={100}
-                value={taxPercent}
-                onChange={(e) =>
-                  setTaxPercent(Math.max(0, Number(e.target.value) || 0))
-                }
-                className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-semibold tabular-nums"
+                type="text"
+                inputMode="decimal"
+                placeholder="e.g. 0"
+                value={taxPercentInput}
+                onChange={(e) => {
+                  const v = sanitizeNumber(e.target.value, true);
+                  if (v === "" || Number(v) <= 100) setTaxPercentInput(v);
+                }}
+                className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-semibold tabular-nums placeholder:font-normal placeholder:text-[var(--text-secondary)]/60"
               />
             </label>
             <label>
               <span className="text-[var(--text-secondary)]">Discount</span>
               <input
-                type="number"
-                min={0}
-                value={discountAmount}
+                type="text"
+                inputMode="decimal"
+                placeholder="e.g. 0"
+                value={discountInput}
                 onChange={(e) =>
-                  setDiscountAmount(Math.max(0, Number(e.target.value) || 0))
+                  setDiscountInput(sanitizeNumber(e.target.value, true))
                 }
-                className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-semibold tabular-nums"
+                className="mt-1 min-h-10 w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-semibold tabular-nums placeholder:font-normal placeholder:text-[var(--text-secondary)]/60"
               />
             </label>
           </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { formatPKR } from "@/lib/download";
+import { selectZeroOnFocus, stripLeadingZeros } from "@/lib/input-helpers";
 import {
   calculateFreelancerExportTax,
   calculateSalariedTax,
@@ -194,7 +195,8 @@ export function TaxCalculatorTool() {
                 min={0}
                 step={5000}
                 value={monthlySalary}
-                onChange={(e) => setMonthlySalary(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setMonthlySalary(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-2 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm font-semibold text-[var(--text-primary)]"
               />
             </label>
@@ -363,9 +365,10 @@ export function TaxCalculatorTool() {
                       min={0}
                       max={200}
                       value={incrementPercent}
+                      onFocus={selectZeroOnFocus}
                       onChange={(e) =>
                         setIncrementPercent(
-                          Math.max(0, Number(e.target.value) || 0),
+                          Math.max(0, Number(stripLeadingZeros(e.currentTarget)) || 0),
                         )
                       }
                       className="w-20 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-semibold tabular-nums"
@@ -420,7 +423,8 @@ export function TaxCalculatorTool() {
                 min={0}
                 step={100}
                 value={monthlyUsd}
-                onChange={(e) => setMonthlyUsd(Number(e.target.value) || 0)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setMonthlyUsd(Number(stripLeadingZeros(e.currentTarget)) || 0)}
                 className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm font-semibold"
               />
             </label>
@@ -434,7 +438,8 @@ export function TaxCalculatorTool() {
                 min={1}
                 step={1}
                 value={usdRate}
-                onChange={(e) => setUsdRate(Number(e.target.value) || 278)}
+                onFocus={selectZeroOnFocus}
+                onChange={(e) => setUsdRate(Number(stripLeadingZeros(e.currentTarget)) || 278)}
                 className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm font-semibold"
               />
             </label>

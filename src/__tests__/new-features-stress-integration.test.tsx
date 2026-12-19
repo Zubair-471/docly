@@ -210,6 +210,9 @@ describe("TDD Bug-Hunting Tests", () => {
 describe("Integration Tests (New Tool UIs)", () => {
   it("PropertyVehicleTaxTool switches tabs, status, and computes exact Filer vs Non-Filer tax", () => {
     render(<PropertyVehicleTaxTool />);
+    const propInput = screen.getByPlaceholderText("e.g. 15000000");
+    expect(propInput).toHaveValue(null);
+    fireEvent.change(propInput, { target: { value: "15000000" } });
     expect(screen.getByText(/PKR 187,500/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Non-Filer/i }));
