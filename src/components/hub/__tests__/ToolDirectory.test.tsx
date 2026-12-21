@@ -8,18 +8,27 @@ afterEach(() => {
 });
 
 describe("ToolDirectory", () => {
-  it("renders all 6 tools and filters by category and search query", async () => {
+  it("opens category dropdowns on click and filters by search query", async () => {
     const user = userEvent.setup();
     render(<ToolDirectory />);
 
+    // Initially clean: only category triggers are shown, not all 17 cards
+    expect(
+      screen.queryByText("Passport, CNIC & Visa Photo Maker"),
+    ).not.toBeInTheDocument();
+
+    // Open Photo, ID & Career dropdown
+    await user.click(
+      screen.getByRole("button", { name: /Photo, ID & Career/i }),
+    );
     expect(
       screen.getByText("Passport, CNIC & Visa Photo Maker"),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText("Pakistan Salary & Freelancer Tax Calculator"),
-    ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: /pakistan finance/i }));
+    // Switch to Pakistan Finance dropdown
+    await user.click(
+      screen.getByRole("button", { name: /Pakistan Finance & Study/i }),
+    );
     expect(
       screen.queryByText("Passport, CNIC & Visa Photo Maker"),
     ).not.toBeInTheDocument();
@@ -27,7 +36,7 @@ describe("ToolDirectory", () => {
       screen.getByText("Pakistan Electricity Bill Estimator"),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: /all tools/i }));
+    // Search filters directly across all categories
     const search = screen.getByRole("searchbox", { name: /search tools/i });
     await user.type(search, "50kb");
     expect(
