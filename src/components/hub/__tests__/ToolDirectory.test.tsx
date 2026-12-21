@@ -8,26 +8,18 @@ afterEach(() => {
 });
 
 describe("ToolDirectory", () => {
-  it("opens category dropdowns on click and filters by search query", async () => {
+  it("groups tools by task and filters cleanly via search", async () => {
     const user = userEvent.setup();
     render(<ToolDirectory />);
 
-    // Initially clean: only category triggers are shown, not all 17 cards
-    expect(
-      screen.queryByText("Passport, CNIC & Visa Photo Maker"),
-    ).not.toBeInTheDocument();
-
-    // Open Photo, ID & Career dropdown
-    await user.click(
-      screen.getByRole("button", { name: /Photo, ID & Career/i }),
-    );
+    // Photos & ID opens by default so primary tools are scannable immediately
     expect(
       screen.getByText("Passport, CNIC & Visa Photo Maker"),
     ).toBeInTheDocument();
 
-    // Switch to Pakistan Finance dropdown
+    // Switch to Money & Pakistan group
     await user.click(
-      screen.getByRole("button", { name: /Pakistan Finance & Study/i }),
+      screen.getByRole("button", { name: /Money & Pakistan/i }),
     );
     expect(
       screen.queryByText("Passport, CNIC & Visa Photo Maker"),
@@ -36,7 +28,7 @@ describe("ToolDirectory", () => {
       screen.getByText("Pakistan Electricity Bill Estimator"),
     ).toBeInTheDocument();
 
-    // Search filters directly across all categories
+    // Search filters directly across all 5 task groups
     const search = screen.getByRole("searchbox", { name: /search tools/i });
     await user.type(search, "50kb");
     expect(
