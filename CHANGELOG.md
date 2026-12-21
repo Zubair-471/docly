@@ -2,6 +2,15 @@
 
 All notable changes to **Docly** are documented in this file.
 
+## [UI/UX Redesign] — Warm Editorial Utility & Categorized Navigation (2026-12-21)
+
+- Audited current frontend in `FRONTEND_AUDIT.md` (`S1`) and generated `design-system/docly/MASTER.md` (`S2`) via `ui-ux-pro-max`.
+- Switched display typography to self-hosted `Newsreader` serif paired with `Inter`, `JetBrains Mono`, and `Noto Nastaliq Urdu` (`S2`).
+- Replaced flat header nav with 3 category dropdown menus (`PDF & Docs`, `Photo, ID & Career`, `Pakistan Finance`) plus mobile accordions.
+- Redesigned homepage (`S4`): asymmetric hero + 1-tap `TaskChooser`, real CNIC/Passport before/after samples moved higher, scannable task-grouped `ToolDirectory` (`Photos & ID`, `PDF`, `Convert`, `Money & Pakistan`, `Study & Career`), and a 3-column `Footer` (`S3`).
+- Simplified `ToolPageShell` (`S5–S6`) for faster mobile above-the-fold tool access, uniform `strokeWidth={1.75}` icons, `:focus-visible` rings, and logical RTL-safe properties.
+- Verified with `eslint .`, `tsc --noEmit`, `vitest run` (28 files, 103 tests), `next build` (56 static pages), and desktop/mobile headless Chrome screenshots in `docs/redesign/` (`S7`).
+
 ## [Phase 5] — Trust Pages, JSON Rate Tables, Progress UX & Offline PWA (2026-12-19)
 
 - Added `/contact` and `/terms` pages, updated `/privacy` (preset `localStorage`, AdSense consent clarity, offline caching disclosure), and wired both into `Footer` and `sitemap.xml`.
