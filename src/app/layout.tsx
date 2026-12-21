@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import {
   Inter,
   JetBrains_Mono,
+  Newsreader,
   Noto_Nastaliq_Urdu,
-  Plus_Jakarta_Sans,
 } from "next/font/google";
 import type { ReactNode } from "react";
 import { AnalyticsBeacon } from "@/components/analytics/AnalyticsBeacon";
@@ -15,10 +15,10 @@ import { withBasePath } from "@/lib/brand";
 import { SITE_CONFIG } from "@/lib/tools-registry";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const newsreader = Newsreader({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["600", "700", "800"],
+  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -121,7 +121,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${inter.variable} ${jetbrainsMono.variable} ${notoNastaliqUrdu.variable}`}
+      className={`${newsreader.variable} ${inter.variable} ${jetbrainsMono.variable} ${notoNastaliqUrdu.variable}`}
     >
       <body className="flex min-h-screen flex-col antialiased">
         <ThemeProvider>

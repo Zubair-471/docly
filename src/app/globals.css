@@ -21,7 +21,7 @@
   --accent-soft: #e6f3ee;
   --accent-soft-text: #08543e;
 
-  --accent-warm: #f5b83d;
+  --accent-warm: #e8a317;
   --accent-warm-soft: #fef5e1;
   --accent-warm-text: #6b4700;
 
@@ -126,10 +126,9 @@ h4,
 .font-display {
   font-family:
     var(--font-display),
-    var(--font-sans),
-    ui-sans-serif,
-    system-ui,
-    sans-serif;
+    Georgia,
+    "Times New Roman",
+    serif;
 }
 
 .font-mono,
@@ -167,6 +166,11 @@ select {
 
 button:disabled {
   cursor: not-allowed;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
 }
 
 .studio-card {
