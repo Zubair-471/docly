@@ -1,82 +1,54 @@
 import Link from "next/link";
 import { DoclyLogo } from "@/components/brand/DoclyLogo";
 import { BRAND } from "@/lib/brand";
-import { TOOLS_REGISTRY } from "@/lib/tools-registry";
 
 export function Footer() {
-  const pdfAndConverters = TOOLS_REGISTRY.filter((t) =>
-    ["pdf-editor", "document-converter", "pdf-compressor", "pdf-tools", "watermark-qr"].includes(t.id),
-  );
-  const photoAndFinance = TOOLS_REGISTRY.filter(
-    (t) => !pdfAndConverters.some((p) => p.id === t.id),
-  );
-
   return (
-    <footer className="mt-12 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+    <footer className="mt-14 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-8 sm:grid-cols-3">
           <div className="space-y-3">
             <DoclyLogo size="sm" showMotto />
-            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-              Free document, photo, and Pakistan finance utilities that work
-              right inside your browser—with zero uploads and no sign-ups.
+            <p className="max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
+              Browser-local document, photo, and Pakistan finance tools. Your
+              files stay on your device with zero server uploads.
             </p>
             <div className="font-mono inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 text-[10px] font-medium text-[var(--text-secondary)]">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              PRIVATE IN-BROWSER TOOLS
+              <span className="h-2 w-2 rounded-full bg-[var(--accent-primary)]" />
+              100% CLIENT-SIDE
             </div>
           </div>
 
           <div>
             <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--text-primary)]">
-              PDF &amp; Converters
-            </h2>
-            <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
-              {pdfAndConverters.map((tool) => (
-                <li key={tool.id}>
-                  <Link
-                    href={tool.href}
-                    prefetch={false}
-                    className="transition-colors hover:text-[var(--accent-link)]"
-                  >
-                    {tool.shortTitle}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--text-primary)]">
-              Forms &amp; Finance
-            </h2>
-            <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
-              {photoAndFinance.map((tool) => (
-                <li key={tool.id}>
-                  <Link
-                    href={tool.href}
-                    prefetch={false}
-                    className="transition-colors hover:text-[var(--accent-link)]"
-                  >
-                    {tool.shortTitle}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--text-primary)]">
-              Guides &amp; Legal
+              Popular &amp; Hubs
             </h2>
             <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
               <li>
                 <Link
-                  href="/guides"
+                  href="/#tools"
                   prefetch={false}
                   className="transition-colors hover:text-[var(--accent-link)]"
                 >
-                  Guides &amp; Tutorials
+                  All Tools Directory
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tools/cnic-print"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
+                >
+                  CNIC Front/Back A4 Print
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/tools/document-converter"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
+                >
+                  PDF &amp; Word Converter
                 </Link>
               </li>
               <li>
@@ -90,6 +62,15 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/guides"
+                  prefetch={false}
+                  className="transition-colors hover:text-[var(--accent-link)]"
+                >
+                  Guides &amp; Tutorials
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/updates"
                   prefetch={false}
                   className="transition-colors hover:text-[var(--accent-link)]"
@@ -97,6 +78,14 @@ export function Footer() {
                   Updates &amp; Alerts
                 </Link>
               </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--text-primary)]">
+              Trust &amp; Legal
+            </h2>
+            <ul className="mt-3 space-y-2 text-xs text-[var(--text-secondary)]">
               <li>
                 <Link
                   href="/about"
@@ -162,9 +151,7 @@ export function Footer() {
           <span>
             &copy; {new Date().getFullYear()} {BRAND.name} · {BRAND.motto}
           </span>
-          <span className="font-mono">
-            Your files stay on your device
-          </span>
+          <span className="font-mono">Your files stay on your device</span>
         </div>
       </div>
     </footer>
